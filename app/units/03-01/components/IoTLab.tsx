@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { SectionHeading } from './LessonParts';
+import { SectionHeading, StudyTerms } from './LessonParts';
 
 type Snapshot = { brightness: number; roomTemp: number; light: boolean; ac: boolean; inventory: string[] };
 const initialInventory = ['牛乳', '卵', '野菜'];
@@ -54,7 +54,7 @@ export function IoTLab() {
     setMessage('家のスイッチとスマホの両方から操作できます。自動化すると、センサの値を見て家が判断します。');
   };
 
-  return <section className="learning-section" id="iot">
+  return <section className="learning-section u27-section" id="iot">
     <SectionHeading number="04" label="IoT · 教科書 p.71" title="家のモノを、スマホとプログラムで動かそう。" question="家のスイッチ、遠くのスマホ、自動化プログラムでは、操作の届き方がどう変わる？" />
     <div className="hw-panel iot-home-panel">
       <div className="hw-panel-heading"><div><p className="step-label">SMART HOME LAB</p><h3>IoTスマートホーム実験</h3></div><span className="hw-model-badge">実機を使わない模擬実験</span></div>
@@ -104,5 +104,6 @@ export function IoTLab() {
       <div className="hw-controls"><button type="button" onClick={reset}>最初の状態に戻す</button></div>
       <aside className="hw-writeback"><b>プリント「IoT」へ</b><p>「何を測り、どこへ伝え、何を自動化する？」家や学校の例を1つ考え、モノ・ネットワーク・アプリ・条件を対応させて説明しよう。</p></aside>
     </div>
+    <StudyTerms number={4} />
   </section>;
 }

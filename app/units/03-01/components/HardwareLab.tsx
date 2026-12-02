@@ -2,7 +2,7 @@
 
 import { useState, type CSSProperties } from 'react';
 import { hardwareSteps } from './lessonData';
-import { PrintTerms, SectionHeading } from './LessonParts';
+import { SectionHeading, StudyTerms } from './LessonParts';
 import { ConnectionsLab } from './ConnectionsLab';
 import { SystemMascot, type SystemMascotName } from './SystemMascot';
 
@@ -30,7 +30,7 @@ export function HardwareLab() {
   const numericPacket = [2, 4, 6, 8, 10].includes(step);
   const speaker = cast.find(character => current.speaker.startsWith(character.label.replace('くん', '').replace('ちゃん', '').replace('お母さん', ''))) ?? cast.find(character => (current.actors as readonly string[]).includes(character.name))!;
   const packetStyle = { '--sx': `${sx}%`, '--sy': `${sy}%`, '--ex': `${ex}%`, '--ey': `${ey}%` } as CSSProperties;
-  return <section className="learning-section" id="hardware">
+  return <section className="learning-section u27-section" id="hardware">
     <SectionHeading number="01" label="ハードウェアと接続 · 教科書 p.68" title="コンピュータの中を、キャラクターで追跡！" question="「3＋5」を入力してから「8」を保存するまで、誰が誰に何を頼むのだろう？" />
     <div className="hw-panel hw-story-panel">
       <div className="hw-panel-heading"><div><p className="step-label">CHARACTER STORY</p><h3>「3＋5」のお仕事リレー</h3></div><span className="print-badge"><small>プリント</small><b>1–3</b></span></div>
@@ -45,10 +45,12 @@ export function HardwareLab() {
       </div>
       {!started ? <div className="hw-story-start" role="status"><SystemMascot name="input" label="入力装置さん" portrait /><div className="speech-balloon"><span>入力前</span><h4>まず、ユーザーが式を入力</h4><p>まだデータは動いていません。下のボタンを押すと、入力装置さんから制御装置くんへ「3＋5」が届きます。</p><button type="button" className="hw-primary" onClick={() => { setStep(0); setStarted(true); }}>3＋5を入力する</button></div></div> : <div className="hw-story-speech" role="status"><SystemMascot name={speaker.name} label={current.speaker} portrait /><div className="speech-balloon"><span>{step + 1} / {hardwareSteps.length}</span><h4>{current.speaker}</h4><p>{current.line}</p><div className="speech-data"><b>運んでいるデータ：{current.packet}</b><strong>{current.route}</strong><small>主記憶・保存：{current.memory}</small></div></div></div>}
       <div className="fixed-step-controls"><div className="hw-controls" aria-label="キャラクターの処理を進める"><button type="button" disabled={!started || step === 0} onClick={() => setStep(step - 1)}>← 前へ</button><output>{started ? `${step + 1} / ${hardwareSteps.length}` : '入力前'}</output><button type="button" disabled={!started || step === hardwareSteps.length - 1} onClick={() => setStep(step + 1)}>次へ →</button><button type="button" onClick={() => { setStep(0); setStarted(false); }}>入力前に戻す</button></div></div>
-      <div className="hw-role-recap"><b>この物語で覚えたいこと</b><ul><li><strong>入力</strong>されたデータを、<strong>制御</strong>が整理して各装置へ指示する。</li><li><strong>演算</strong>の前に主記憶から値を読み出し、結果はいったん<strong>主記憶</strong>へ返す。</li><li><strong>出力装置</strong>は結果を人へ伝える。保存するときは、主記憶のデータを<strong>補助記憶</strong>へ移す。</li><li>処理後はOSなどが主記憶の作業領域を<strong>解放</strong>し、次の処理で再利用できるようにする。この物語では制御装置くんが指示を代表する。</li></ul></div>
-      <div className="memory-family-visual"><h4>主記憶ちゃんと補助記憶お母さんは、何が違う？</h4><div className="memory-family-cards"><div><SystemMascot name="memory" label="主記憶ちゃん" portrait /><div className="speech-balloon"><b>作業中はすばやく覚えるよ！</b><span className="power-off">🔌 電源OFF → <strong>忘れる</strong></span><small>主記憶装置（RAMなど）</small></div></div><div><SystemMascot name="storage" label="補助記憶お母さん" portrait /><div className="speech-balloon"><b>電源を切っても預かるよ！</b><span className="keep-data">💾 データを<strong>長く保管</strong></span><small>SSD・HDDなど</small></div></div></div><p>2人とも記憶装置の家族です。主記憶はCPUの近くで作業し、残したいデータは補助記憶へ保存します。</p></div>
-      <PrintTerms numbers={[1, 2, 3]} />
+      <div className="hw-story-review">
+        <div className="hw-role-recap"><b>この物語で覚えたいこと</b><ul><li><strong>入力</strong>されたデータを、<strong>制御</strong>が整理して各装置へ指示する。</li><li><strong>演算</strong>の前に主記憶から値を読み出し、結果はいったん<strong>主記憶</strong>へ返す。</li><li><strong>出力装置</strong>は結果を人へ伝える。保存するときは、主記憶のデータを<strong>補助記憶</strong>へ移す。</li><li>処理後はOSなどが主記憶の作業領域を<strong>解放</strong>し、次の処理で再利用できるようにする。この物語では制御装置くんが指示を代表する。</li></ul></div>
+        <div className="memory-family-visual"><h4>主記憶ちゃんと補助記憶お母さんは、何が違う？</h4><div className="memory-family-cards"><div><SystemMascot name="memory" label="主記憶ちゃん" portrait /><div className="speech-balloon"><b>作業中はすばやく覚えるよ！</b><span className="power-off">🔌 電源OFF → <strong>忘れる</strong></span><small>主記憶装置（RAMなど）</small></div></div><div><SystemMascot name="storage" label="補助記憶お母さん" portrait /><div className="speech-balloon"><b>電源を切っても預かるよ！</b><span className="keep-data">💾 データを<strong>長く保管</strong></span><small>SSD・HDDなど</small></div></div></div><p>2人とも記憶装置の家族です。主記憶はCPUの近くで作業し、残したいデータは補助記憶へ保存します。</p></div>
+      </div>
     </div>
     <ConnectionsLab />
+    <StudyTerms number={1} />
   </section>;
 }

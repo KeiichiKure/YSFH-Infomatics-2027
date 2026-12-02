@@ -1,0 +1,26 @@
+.binary-unit .u27-content .binary-panel { padding: 15px 18px; margin-bottom: 18px; }
+.binary-unit .u27-content .binary-panel :is(.stage-ready span,.binary-discovery p,.error-foundation p,.shot-caption) { font-size: var(--u27-body); }
+.binary-unit .u27-content :is(.fixed-step-controls,.embedded-step-controls) { min-height: 0; margin-block: 8px 0; }
+.binary-unit .u27-content :is(.fixed-step-controls,.embedded-step-controls) output { font-size: var(--u27-control); }
+.binary-unit .u27-content :is(.worksheet-practice,.normalization-quiz,.rounding-lab) input { min-width: 0; max-width: 100%; }
+.binary-unit .u27-content .input-message { margin-block: 6px 10px; }
+.binary-unit .u27-content .custom-bit-inputs > * { min-width: 0; }
+.binary-unit .u27-content .school-workspace { margin-block: 0; }
+.binary-unit .u27-content :is(.practice-grid,.rounding-results,.error-card-grid,.number-inputs) > * { min-width: 0; }
+.binary-unit .u27-content :is(.stage-ready,.micro-moment) { overflow-wrap: anywhere; }
+
+@media (min-width: 900px) {
+  .binary-unit .u27-content .arithmetic-workspace {
+    display: grid;
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+    gap: 12px;
+    align-items: start;
+  }
+  .binary-unit .u27-content .arithmetic-workspace .calculation-stage { margin: 0; }
+}
+
+@media (max-width: 700px) {
+  .binary-unit .u27-content .binary-panel { padding-inline: 10px; }
+  .binary-unit .u27-content .binary-tabs { display: flex; }
+  .binary-unit .u27-content .binary-tabs button { min-width: 0; flex: 1; }
+}

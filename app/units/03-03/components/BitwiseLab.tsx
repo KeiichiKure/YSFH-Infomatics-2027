@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from 'react';
 import { ColorMaskLab } from './ColorMaskLab';
-import { Note, PrintBadge, SectionHeading } from './LessonParts';
+import { Note, PrintBadge, SectionHeading, StudyTerms } from './LessonParts';
 import { bitwiseOperation, type BitwiseOperation } from './logicModels';
 
 const operationInfo: Record<BitwiseOperation, { defaultMask: string; term: string; shortAction: string; action: string; badge: string }> = {
@@ -25,7 +25,7 @@ export function BitwiseLab() {
   const chooseOperation = (next: BitwiseOperation) => { setOperation(next); setExecutedResult(null); };
   const reset = () => { setSource('11001011'); setMasks(previous => ({ ...previous, [operation]: info.defaultMask })); setExecutedResult(null); };
 
-  return <section className="logic-learning-section" id="bitwise">
+  return <section className="logic-learning-section u27-section" id="bitwise">
     <SectionHeading number="04" label="論理演算 · 教科書 p.79" title="8個の回路で、ビット列を一気に操作。" question="元のビットとマスクを変え、実行ボタンで8桁をまとめて計算しよう。" />
     <div className="logic-panel bitwise-lab">
       <div className="logic-panel-heading"><div><p className="logic-step-label">BIT MASK LAB</p><h3>ビットクリア・ビットセット・ビット反転</h3></div><div className="badge-pair"><PrintBadge numbers="42" /><PrintBadge numbers="43" /></div></div>
@@ -44,5 +44,6 @@ export function BitwiseLab() {
       <ColorMaskLab />
       <Note title="NOTとXORの「反転」は、何が違う？"><p><strong>NOT</strong>は入力したすべてのビットを反転します。<strong>XOR</strong>はマスクが1の場所だけを反転できるので、変えたい位置を選べます。</p></Note>
     </div>
+    <StudyTerms number={4} />
   </section>;
 }

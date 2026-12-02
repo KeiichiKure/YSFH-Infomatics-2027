@@ -1,0 +1,56 @@
+.logic-unit .u27-content .logic-panel { padding: 15px 18px; margin-block: 16px; }
+.logic-unit .u27-foundation-menu .nav-note { background: var(--logic-soft); padding: 10px; border-radius: 10px; }
+.logic-unit .u27-course-support .arithmetic-confession { grid-template-columns: 82px minmax(0,1fr); padding: 10px; gap: 10px; }
+.logic-unit .u27-course-support .arithmetic-confession > img { width: 82px; height: 90px; }
+.logic-unit .u27-course-support .speech-balloon { padding: 10px; }
+.logic-unit .u27-course-support .speech-balloon::before { top: 28px; }
+.logic-unit .u27-course-support .speech-balloon h2 { font-size: var(--u27-heading); }
+.logic-unit .u27-course-support .speech-balloon p { font-size: var(--u27-body); }
+.logic-unit .u27-course-support .metaphor-note { font-size: var(--u27-small); }
+.logic-unit .u27-content :is(.gate-workspace,.gate-explanation,.color-studio-workspace,.interactive-circuit-stage) > * { min-width: 0; }
+.logic-unit .u27-content :is(.gate-choice-title strong,.input-switches span,.logic-lamp span,.truth-table-wrap th,.truth-table-wrap td) {
+  font-size: var(--u27-control);
+}
+.logic-unit .u27-content :is(.logic-lamp small,.input-switches small,.venn-logic span) { font-size: var(--u27-small); }
+.logic-unit .u27-content .gate-diagram text { font-size: 14px; }
+.logic-unit .u27-content :is(.bit-row,.color-mask-bits,.circuit-binary-inputs) button { padding-inline: 2px; }
+.logic-unit .u27-content .bit-row button { font-size: clamp(18px, 3.2vw, 24px); }
+.logic-unit .u27-content .bit-row strong { font-size: var(--u27-control); }
+.logic-unit .u27-content .color-mask-studio { min-width: 0; }
+.logic-unit .u27-content .circuit-width-note { display: none; }
+
+@media (min-width: 960px) {
+  .logic-unit .u27-content .gate-lab {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    gap: 8px 16px;
+    align-items: start;
+    padding-block: 12px;
+  }
+  .logic-unit .u27-content .gate-lab > :is(.logic-panel-heading,.gate-picker) { grid-column: 1 / -1; }
+  .logic-unit .u27-content .gate-lab .gate-picker { grid-template-columns: repeat(6,minmax(0,1fr)); }
+  .logic-unit .u27-content .gate-lab .gate-choice { min-height: 0; padding: 6px; }
+  .logic-unit .u27-content .gate-lab .gate-choice-title { display: grid !important; gap: 0; }
+  .logic-unit .u27-content .gate-lab .gate-symbol-small { height: 51px; margin-top: 1px; }
+  .logic-unit .u27-content .gate-lab .gate-workspace { grid-column: 1; margin: 0; }
+  .logic-unit .u27-content .gate-lab .truth-table-wrap { grid-column: 2; grid-row: 3 / span 2; margin: 0; }
+  .logic-unit .u27-content .gate-lab .gate-explanation { grid-column: 1; gap: 10px; }
+  .logic-unit .u27-content .gate-lab .gate-explanation > div { padding: 9px; }
+  .logic-unit .u27-content .gate-lab .gate-explanation .venn-logic { min-height: 145px; }
+  .logic-unit .u27-content .gate-lab .gate-stage { min-height: 190px; padding: 8px; }
+  .logic-unit .u27-content .gate-lab .gate-diagram { max-height: 180px; }
+  .logic-unit .u27-content .gate-lab .input-switches button { min-height: 86px; padding: 6px; }
+  .logic-unit .u27-content .gate-lab .logic-panel-heading { margin-bottom: 0; }
+  .logic-unit .u27-content .gate-lab .logic-panel-heading h3 { line-height: 1.35; }
+}
+
+@media (max-width: 700px) {
+  .logic-unit .u27-content .logic-panel { padding-inline: 10px; }
+  .logic-unit .u27-course-support .logic-mission { grid-template-columns: minmax(0,1fr); gap: 4px; }
+  .logic-unit .u27-content .bit-matrix { padding: 10px 8px; }
+  .logic-unit .u27-content .bit-row { min-width: 0; grid-template-columns: repeat(8,minmax(0,1fr)); gap: 4px; }
+  .logic-unit .u27-content .bit-row > strong { grid-column: 1 / -1; }
+  .logic-unit .u27-content .bit-operator { min-width: 0; grid-template-columns: auto minmax(0,1fr); }
+  .logic-unit .u27-content .bit-row :is(button,span) { min-width: 0; min-height: 44px; border-width: 2px; }
+  .logic-unit .u27-content .circuit-width-note { display: block; margin-block: 0 4px; font-size: var(--u27-small); }
+}

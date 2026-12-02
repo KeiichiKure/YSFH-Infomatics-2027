@@ -4,7 +4,7 @@ import Image from 'next/image';
 import { useEffect, useMemo, useState } from 'react';
 import arithmeticMascot from '@/public/images/03-01-mascot-arithmetic.png';
 import { buildAdditionTrace, buildSchoolSubtractionTrace, normalizeBits, type ArithmeticOperation } from './binaryModels';
-import { PracticeCelebration, PrintBadge, SectionHeading } from './LessonParts';
+import { PracticeCelebration, PrintBadge, SectionHeading, StudyTerms } from './LessonParts';
 
 const worksheetProblems = [
   { id: '1', operation: 'add', left: '1001', right: '0101', answer: '1110' },
@@ -108,7 +108,7 @@ export function ArithmeticLab() {
     setChecks(previous => ({ ...previous, [id]: value.length !== 4 ? 'empty' : value === answer ? 'correct' : 'wrong' }));
   }
 
-  return <section className="learning-section" id="arithmetic">
+  return <section className="learning-section u27-section" id="arithmetic">
     <SectionHeading number="01" label="2進数の加算と減算 · 教科書 p.72" title="右の桁から、1つずつ確かめよう。" question="見る、計算する、2進数へ変える、筆算へ置く。4段階に分けて進めます。" />
     <div className="binary-panel arithmetic-panel" id="arithmetic-animation">
       <div className="binary-panel-heading"><div><p className="step-label">CUSTOM ANIMATION</p><h3>好きな4ビットで筆算を動かす</h3></div><span className="binary-model-badge">説明用アニメーション</span></div>
@@ -116,20 +116,23 @@ export function ArithmeticLab() {
       <div className="custom-bit-inputs"><label>上の数<input value={leftInput} onChange={event => setLeftInput(cleanBits(event.target.value))} inputMode="numeric" maxLength={4} aria-label="筆算の上の4ビット" /></label><b>{operation === 'add' ? '＋' : '－'}</b><label>下の数<input value={rightInput} onChange={event => setRightInput(cleanBits(event.target.value))} inputMode="numeric" maxLength={4} aria-label="筆算の下の4ビット" /></label><button type="button" onClick={() => applyInputs()}>この数で準備</button></div>
       <p className="input-message" role="status">{inputError || `${left} ${operation === 'add' ? '＋' : '－'} ${right} を右端から計算します。`}</p>
 
-      <div className="column-workspace school-workspace" aria-label={`${left}${operation === 'add' ? '足す' : '引く'}${right}の筆算`}>
-        <div className="column-row place-head-row five-column-row">{displayPlaces.map(place => <span key={place}>{place}の位</span>)}</div>
-        {operation === 'add' && <><div className="column-label">桁上がりは0でも省略せず、本来入る左隣の位へ</div><div className="column-row transfer-row five-column-row"><span>{carryOutValue && <b>{carryOutValue}</b>}</span>{[0, 1, 2, 3].map(column => <span key={column}>{carryForColumn(column) && <b>{carryForColumn(column)}</b>}</span>)}</div></>}
-        <div className="column-row operand-row changing-top-row five-column-row"><span aria-hidden="true" />{topDigits.map((digit, column) => <span className={activeColumn === column ? 'is-active' : ''} key={column}>{operation === 'subtract' && digit !== Number(left[column]) ? <><del>{left[column]}</del><b className="updated-digit">{digit}</b></> : digit}</span>)}</div>
-        <div className="column-row operand-row second-row five-column-row"><span className="operation-cell" aria-hidden="true">{operation === 'add' ? '＋' : '－'}</span>{[...right].map((bit, column) => <span className={activeColumn === column ? 'is-active' : ''} key={column}>{bit}</span>)}</div>
-        <div className="column-rule" />
-        <div className="column-row result-row five-column-row" aria-live="polite"><span className={carryOutVisible ? 'result-pop' : ''}>{carryOutVisible ? '1' : ''}</span>{[0, 1, 2, 3].map(column => <span className={activeColumn === column && moment.kind === 'place' ? 'is-active result-pop' : ''} key={column}>{resultForColumn(column)}</span>)}</div>
-      </div>
+      <div className="arithmetic-workspace">
+        <div className="column-workspace school-workspace" aria-label={`${left}${operation === 'add' ? '足す' : '引く'}${right}の筆算`}>
+          <div className="column-row place-head-row five-column-row">{displayPlaces.map(place => <span key={place}>{place}の位</span>)}</div>
+          {operation === 'add' && <><div className="column-label">桁上がりは0でも省略せず、本来入る左隣の位へ</div><div className="column-row transfer-row five-column-row"><span>{carryOutValue && <b>{carryOutValue}</b>}</span>{[0, 1, 2, 3].map(column => <span key={column}>{carryForColumn(column) && <b>{carryForColumn(column)}</b>}</span>)}</div></>}
+          <div className="column-row operand-row changing-top-row five-column-row"><span aria-hidden="true" />{topDigits.map((digit, column) => <span className={activeColumn === column ? 'is-active' : ''} key={column}>{operation === 'subtract' && digit !== Number(left[column]) ? <><del>{left[column]}</del><b className="updated-digit">{digit}</b></> : digit}</span>)}</div>
+          <div className="column-row operand-row second-row five-column-row"><span className="operation-cell" aria-hidden="true">{operation === 'add' ? '＋' : '－'}</span>{[...right].map((bit, column) => <span className={activeColumn === column ? 'is-active' : ''} key={column}>{bit}</span>)}</div>
+          <div className="column-rule" />
+          <div className="column-row result-row five-column-row" aria-live="polite"><span className={carryOutVisible ? 'result-pop' : ''}>{carryOutVisible ? '1' : ''}</span>{[0, 1, 2, 3].map(column => <span className={activeColumn === column && moment.kind === 'place' ? 'is-active result-pop' : ''} key={column}>{resultForColumn(column)}</span>)}</div>
+        </div>
 
-      <div className="calculation-stage slow-stage" aria-live="polite">{momentIndex < 0 ? <div className="stage-ready"><Image src={arithmeticMascot} alt="計算を担当する演算装置のマスコット" /><div><b>「開始」を押して、1動作ずつ見よう。</b><span>自動では進みません。数字がどう変わったか確認してから「次へ」を押します。</span></div></div> : operation === 'add' ? <AdditionMoment moment={moment} step={addStep} /> : <SubtractionMoment moment={moment} step={subStep!} place={placeNames[subStep!.column]} />}</div>
+        <div className="calculation-stage slow-stage" aria-live="polite">{momentIndex < 0 ? <div className="stage-ready"><Image src={arithmeticMascot} alt="計算を担当する演算装置のマスコット" /><div><b>「開始」を押して、1動作ずつ見よう。</b><span>自動では進みません。数字がどう変わったか確認してから「次へ」を押します。</span></div></div> : operation === 'add' ? <AdditionMoment moment={moment} step={addStep} /> : <SubtractionMoment moment={moment} step={subStep!} place={placeNames[subStep!.column]} />}</div>
+      </div>
       <div className="fixed-step-controls"><div className="binary-step-controls"><button type="button" disabled={momentIndex < 0} onClick={() => setMomentIndex(Math.max(-1, momentIndex - 1))}>← 1つ戻る</button><output>{momentIndex < 0 ? '開始前' : `${momentIndex + 1} / ${moments.length}`}</output><button type="button" className={momentIndex < 0 ? 'is-primary' : ''} disabled={momentIndex === moments.length - 1} onClick={() => setMomentIndex(momentIndex + 1)}>{momentIndex < 0 ? '開始' : '次へ →'}</button><button type="button" onClick={() => setMomentIndex(-1)}>最初に戻す</button></div></div>
     </div>
 
-    <div className="binary-panel worksheet-practice"><div className="binary-panel-heading"><div><p className="step-label">YOUR TURN</p><h3>プリントを解いて、答えを入力しよう</h3></div><PrintBadge kind="練習" numbers="1〜4" /></div><p className="practice-instruction">まず自分で答えます。間違えたときだけ、その問題を上のアニメーションへ読み込めます。</p><div className="practice-grid">{worksheetProblems.map(problem => { const state = checks[problem.id]; return <article className={state ? `is-${state}` : ''} key={problem.id}><small>プリント練習{problem.id}</small><h4>{problem.left} {problem.operation === 'add' ? '＋' : '－'} {problem.right}</h4><label><span>4ビットの答え</span><input value={answers[problem.id] ?? ''} onChange={event => updateAnswer(problem.id, event.target.value)} inputMode="numeric" maxLength={4} placeholder="0000" aria-label={`プリント練習${problem.id}の答え`} /></label><button type="button" onClick={() => checkAnswer(problem.id, problem.answer)}>答え合わせ</button>{state === 'wrong' && <button type="button" className="secondary-practice-button" onClick={() => loadProblem(problem)}>上のアニメーションで確認</button>}<p role="status">{state === 'correct' ? '✓ 正解！' : state === 'wrong' ? '× もう一度。アニメーションで途中を確認できます。' : state === 'empty' ? '4桁すべてを入力してください。' : '　'}</p></article>; })}</div>{allPracticeCorrect && <PracticeCelebration message="加算と減算の4問を、自分の力で解き切りました。" />}</div>
+    <div className="binary-panel worksheet-practice" id="arithmetic-practice"><div className="binary-panel-heading"><div><p className="step-label">YOUR TURN</p><h3>プリントを解いて、答えを入力しよう</h3></div><PrintBadge kind="練習" numbers="1〜4" /></div><p className="practice-instruction">まず自分で答えます。間違えたときだけ、その問題を上のアニメーションへ読み込めます。</p><div className="practice-grid">{worksheetProblems.map(problem => { const state = checks[problem.id]; return <article className={state ? `is-${state}` : ''} key={problem.id}><small>プリント練習{problem.id}</small><h4>{problem.left} {problem.operation === 'add' ? '＋' : '－'} {problem.right}</h4><label><span>4ビットの答え</span><input value={answers[problem.id] ?? ''} onChange={event => updateAnswer(problem.id, event.target.value)} inputMode="numeric" maxLength={4} placeholder="0000" aria-label={`プリント練習${problem.id}の答え`} /></label><button type="button" onClick={() => checkAnswer(problem.id, problem.answer)}>答え合わせ</button>{state === 'wrong' && <button type="button" className="secondary-practice-button" onClick={() => loadProblem(problem)}>上のアニメーションで確認</button>}<p role="status">{state === 'correct' ? '✓ 正解！' : state === 'wrong' ? '× もう一度。アニメーションで途中を確認できます。' : state === 'empty' ? '4桁すべてを入力してください。' : '　'}</p></article>; })}</div>{allPracticeCorrect && <PracticeCelebration message="加算と減算の4問を、自分の力で解き切りました。" />}</div>
+    <StudyTerms number={1} />
   </section>;
 }
 

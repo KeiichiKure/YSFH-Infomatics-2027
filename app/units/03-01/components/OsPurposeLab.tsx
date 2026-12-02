@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Note, PrintTerms, SectionHeading } from './LessonParts';
+import { Note, SectionHeading, StudyTerms } from './LessonParts';
 import { SystemMascot } from './SystemMascot';
 
 const createdFiles = [
@@ -50,7 +50,6 @@ function FileLab() {
     </div>
     <div className={`file-app-dialogue ${opened ? (matches ? 'is-correct' : 'is-wrong') : ''}`} role="status"><AppCharacter kind={association.kind} name={association.app} upset={opened && !matches} /><div className="speech-balloon">{opened ? matches ? <><b>{association.app}</b><p>{association.kind === 'music' ? '「♪ 音声を再生できたよ！」' : `「うん、${association.accepts}として正しく開けたよ！」`}</p></> : <><b>{association.app}</b><p>{appFailureLine(association.kind)}</p><small>アプリは自分が扱える形式として読み取ろうとします。ファイル名の拡張子だけを変えても、中身の形式は変換されません。</small></> : <><b>まだ開いていません</b><p>正しい拡張子、またはわざと違う拡張子を選び、アプリの表情と反応を比べよう。</p></>}</div></div>
     <Note title="拡張子を変えることと、形式を変換すること"><p>JPEG画像をPDF文書にしたい場合は、対応するアプリで「PDFとして書き出す」などの<strong>変換</strong>が必要です。ファイル名を「写真.pdf」にするだけでは、保存されているJPEGのデータは変わりません。</p><p>実際のOSやアプリには中身を調べて開けるものもあります。この実験では、拡張子による関連付けをわかりやすく単純化しています。</p></Note>
-    <PrintTerms numbers={[18, 19, 20, 21]} />
   </div>;
 }
 
@@ -158,5 +157,5 @@ function ResourceManagerLab() {
 }
 
 export function OsPurposeLab() {
-  return <section className="learning-section" id="os-purpose"><SectionHeading number="03" label="OSの目的とファイル · 教科書 pp.70–71" title="OSがいると、何が楽になる？" question="ファイルを開く、違う端末で入力する、複数の仕事を進める。OSの助けを比べよう。" /><FileLab /><ApiAbstractionLab /><ResourceManagerLab /></section>;
+  return <section className="learning-section u27-section" id="os-purpose"><SectionHeading number="03" label="OSの目的とファイル · 教科書 pp.70–71" title="OSがいると、何が楽になる？" question="ファイルを開く、違う端末で入力する、複数の仕事を進める。OSの助けを比べよう。" /><FileLab /><ApiAbstractionLab /><ResourceManagerLab /><StudyTerms number={3} /></section>;
 }

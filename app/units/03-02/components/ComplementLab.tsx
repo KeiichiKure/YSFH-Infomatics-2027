@@ -4,7 +4,7 @@ import Image from 'next/image';
 import { useMemo, useState } from 'react';
 import arithmeticMascot from '@/public/images/03-01-mascot-arithmetic.png';
 import { buildAdditionTrace, normalizeBits, signedValue, subtractWithComplement, twosComplement } from './binaryModels';
-import { PracticeCelebration, PrintBadge, SectionHeading } from './LessonParts';
+import { PracticeCelebration, PrintBadge, SectionHeading, StudyTerms } from './LessonParts';
 
 const complementProblems = [
   { id: '8', value: '0001', answer: '1111' }, { id: '9', value: '0110', answer: '1010' }, { id: '10', value: '0111', answer: '1001' },
@@ -81,7 +81,7 @@ export function ComplementLab() {
     document.getElementById('arithmetic-animation')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
-  return <section className="learning-section" id="complement">
+  return <section className="learning-section u27-section" id="complement">
     <SectionHeading number="02" label="補数 · 教科書 pp.72–73" title="元の数を残し、コピーを反転しよう。" question="1桁ずつ反転し、式を作ってから1を加える筆算まで確認します。" />
     <div className="why-complement-scene">
       <Image src={arithmeticMascot} alt="加算回路だけで計算したい演算装置のマスコット" />
@@ -162,6 +162,7 @@ export function ComplementLab() {
     </div>
 
     <div className="binary-panel worksheet-practice"><div className="binary-panel-heading"><div><p className="step-label">YOUR TURN</p><h3>プリントの計算を自分で確かめよう</h3></div><PrintBadge kind="練習" numbers="11〜16" /></div><p className="practice-method-note"><strong>減算は補数を使って求めよう。</strong>引く数の2の補数を作り、引かれる数との加算に直して計算します。</p><div className="practice-grid three-columns">{calculationProblems.map(problem => <BitAnswerInput key={problem.id} id={problem.id} label={`${problem.left} ${problem.operator} ${problem.right}`} answer={problem.answer} onAnimate={problem.operator === '－' ? () => loadSubtraction(problem.left, problem.right) : () => loadAddition(problem.left, problem.right)} onStateChange={(id, state) => setCalculationChecks(previous => ({ ...previous, [id]: state }))} />)}</div>{calculationComplete && <PracticeCelebration message="補数を使う減算まで、6問すべて正解です。" />}</div>
+    <StudyTerms number={2} />
   </section>;
 }
 

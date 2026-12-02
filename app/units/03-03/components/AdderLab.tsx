@@ -5,7 +5,7 @@ import { useMemo, useState } from 'react';
 import arithmeticMascot from '@/public/images/03-01-mascot-arithmetic.png';
 import { buildAdditionTrace, normalizeBits } from '../../03-02/components/binaryModels';
 import { AdderCircuitDiagram } from './CircuitVisuals';
-import { PracticeCelebration, PrintBadge, SectionHeading } from './LessonParts';
+import { PracticeCelebration, PrintBadge, SectionHeading, StudyTerms } from './LessonParts';
 import { fullAdder, fullAdderRows, halfAdder, type Bit } from './logicModels';
 
 function BitToggle({ label, value, onChange }: { label: 'A' | 'B' | 'X'; value: Bit; onChange: (value: Bit) => void }) {
@@ -139,7 +139,7 @@ export function AdderLab() {
     }
   };
 
-  return <section className="logic-learning-section" id="adders">
+  return <section className="logic-learning-section u27-section" id="adders">
     <SectionHeading number="03" label="半加算回路・全加算回路 · 教科書 pp.78–79" title="足し算をするための回路を動かそう。" question="半加算回路と全加算回路は、0と1を足して、桁上がりCとその桁の和Sを作ります。" />
     <div className="adder-purpose"><strong>これを組み合わせると、コンピュータが2進数の足し算をできる。</strong><span>半加算回路：A＋B　／　全加算回路：A＋B＋下位から来たX</span></div>
     <div className="logic-panel adder-lab" id="adder-simulator">
@@ -152,12 +152,13 @@ export function AdderLab() {
           <button type="button" className={basis === 'nand' ? 'is-selected' : ''} aria-pressed={basis === 'nand'} onClick={() => { setBasis('nand'); setSimulationNotice('同じ足し算をNANDだけでも作れたよ。部品が1種類なら、ぼくも楽だなあ。'); }}><b>NANDだけで見る</b><small>1種類へ置き換え</small></button>
         </div>
       </div>
-      <div className="interactive-circuit-stage adder-interactive-stage"><div className="adder-inputs"><BitToggle label="A" value={a} onChange={setA} /><BitToggle label="B" value={b} onChange={setB} />{mode === 'full' && <BitToggle label="X" value={x} onChange={setX} />}</div><div className="circuit-scroll"><div className={`adder-diagram-frame ${circuitFocusKey ? 'is-confirmed' : ''}`} key={circuitFocusKey}><AdderCircuitDiagram basis={basis} mode={mode} a={a} b={b} x={x} carry={carry} sum={sum} firstSum={full.firstSum} firstCarry={full.firstCarry} secondCarry={full.secondCarry} /></div></div></div>
+      <div className="interactive-circuit-stage adder-interactive-stage"><div className="adder-inputs"><BitToggle label="A" value={a} onChange={setA} /><BitToggle label="B" value={b} onChange={setB} />{mode === 'full' && <BitToggle label="X" value={x} onChange={setX} />}</div><div><small className="circuit-width-note">回路図は横にスクロールできます。</small><div className="circuit-scroll" role="region" aria-label="加算回路の図" tabIndex={0}><div className={`adder-diagram-frame ${circuitFocusKey ? 'is-confirmed' : ''}`} key={circuitFocusKey}><AdderCircuitDiagram basis={basis} mode={mode} a={a} b={b} x={x} carry={carry} sum={sum} firstSum={full.firstSum} firstCarry={full.firstCarry} secondCarry={full.secondCarry} /></div></div></div></div>
       <div className="adder-equivalence" role="status"><b>{basis === 'basic' ? 'AND・OR・NOTで計算中' : 'NANDだけで計算中'}</b><span>どちらの回路でも　C={carry}・S={sum}　になります。</span></div>
       <AdditionMeaning mode={mode} a={a} b={b} x={x} carry={carry} sum={sum} value={value} />
       <div className="fixed-adder-dialogue"><Image src={arithmeticMascot} alt="演算装置くん" /><p className="speech-balloon" role="status">{simulationNotice}<br /><strong>いまの答えは C={carry}、S={sum} だよ。</strong></p></div>
       <FourBitCircuitAddition basis={basis} onColumnChange={setFromFourBitAddition} />
       <FullAdderPractice onSimulate={setFromPractice} />
     </div>
+    <StudyTerms number={3} />
   </section>;
 }

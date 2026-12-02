@@ -1,3 +1,5 @@
+import { SectionTerms } from '@/app/components/revision2027/ImportantTerms';
+import { sections, importantTerms } from './lessonData';
 import Image from 'next/image';
 import type { ReactNode } from 'react';
 import celebratingMascot from '@/public/mascots/student-celebrating.png';
@@ -20,4 +22,8 @@ export function PracticeCelebration({ message }: { message: string }) {
     <span aria-hidden="true">🎉</span><div><strong>全問正解！</strong><p>{message}</p></div>
     <Image src={celebratingMascot} alt="両手を上げて全問正解を喜ぶ生徒のマスコット" />
   </div>;
+}
+
+export function StudyTerms({ number }: { number: number }) {
+  return <SectionTerms section={sections[number - 1]} terms={importantTerms} />;
 }

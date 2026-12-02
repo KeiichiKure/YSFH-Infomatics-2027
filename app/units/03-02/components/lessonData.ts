@@ -1,3 +1,5 @@
+import type { ImportantTerm, LearningSection } from '@/app/components/revision2027/ImportantTerms';
+
 export const worksheetLinks = [
   { number: '1〜4', kind: '練習', section: 1, label: '4ビットの加算・減算' },
   { number: '5', kind: '空欄', section: 2, label: '減算' },
@@ -23,3 +25,20 @@ export const reviewTerms = [
   { section: 4, term: '丸め誤差', meaning: '有限の桁数へ丸めた近似値と、元の値との差。' },
   { section: 4, term: 'オーバーフロー', meaning: '決められたビット数で表せる最大値を超えて生じる誤差。' },
 ] as const;
+
+export const sections: LearningSection[] = [
+  { id: 'arithmetic', number: 1, label: '加算と減算', worksheetLabel: '05 · 練習1〜4' },
+  { id: 'complement', number: 2, label: '補数', worksheetLabel: '05 · 空欄5〜7・練習8〜16' },
+  { id: 'real-numbers', number: 3, label: '実数の表現', worksheetLabel: '05 · 空欄17〜21' },
+  { id: 'errors', number: 4, label: '演算誤差', worksheetLabel: '05 · 空欄22' },
+];
+
+const termBlanks: Partial<Record<string, string[]>> = {
+  符号ビット: ['7'],
+  '符号部・指数部・仮数部': ['19〜21'],
+  丸め誤差: ['22'],
+};
+
+export const importantTerms: ImportantTerm[] = reviewTerms.map(({ section, term, meaning }) => ({
+  id: term, term, definition: meaning, sectionId: sections[section - 1].id, worksheetBlanks: termBlanks[term],
+}));

@@ -1,0 +1,51 @@
+.hw-unit .u27-content .hw-panel { padding: 14px 18px; }
+.hw-unit .u27-content .hw-story-guide { margin-block: 0 8px; }
+.hw-unit .u27-content :is(.hw-story-panel,.software-story-panel) .fixed-step-controls { min-height: 0; }
+.hw-unit .u27-content .hw-controls { margin-top: 8px; }
+.hw-unit .u27-content :is(.hw-feedback,.hw-role-recap,.hw-quiz-feedback,.speech-balloon) {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.hw-unit .u27-content :is(.hw-role-recap li,.speech-data,.memory-family-visual .speech-balloon b) {
+  font-size: var(--u27-body);
+}
+.hw-unit .u27-content :is(.hw-controls output,.hw-connection-grid button strong,.connection-options strong,.hw-file-grid button strong) {
+  font-size: var(--u27-control);
+}
+.hw-unit .u27-content :is(.software-role-summary,.recall-scene,.file-routing-lab,.iot-lab-layout) > * { min-width: 0; }
+.hw-unit .u27-content .iot-phone-controls button { padding-inline: 0; }
+.hw-unit .u27-content .hw-role-recap { margin-top: 14px; }
+.hw-unit .u27-content .memory-family-visual { margin-top: 14px; }
+.hw-unit .u27-content .hw-story-panel :is(.hw-story-speech,.hw-story-start),
+.hw-unit .u27-content .hw-story-panel :is(.hw-story-speech,.hw-story-start) .speech-balloon {
+  height: auto;
+  min-height: 0;
+  overflow: visible;
+}
+.hw-unit .u27-content .hw-story-panel :is(.hw-story-speech,.hw-story-start) .speech-balloon > p {
+  font-size: var(--u27-body);
+}
+
+@media (min-width: 960px) {
+  .hw-unit .u27-content .hw-story-panel .hw-character-stage { margin-bottom: 10px; }
+  .hw-unit .u27-content .hw-story-review {
+    display: grid;
+    grid-template-columns: minmax(0, .78fr) minmax(0, 1fr);
+    align-items: start;
+    gap: 10px 16px;
+  }
+  .hw-unit .u27-content .hw-story-review .memory-family-cards { grid-template-columns: minmax(0, 1fr); }
+  .hw-unit .u27-content .hw-story-review .memory-family-cards > div { grid-template-columns: 100px minmax(0, 1fr); }
+  .hw-unit .u27-content .hw-story-review .memory-family-cards img { max-width: 100%; }
+  .hw-unit .u27-content .management-recall { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 10px; }
+  .hw-unit .u27-content .management-recall > div { padding: 12px; }
+  .hw-unit .u27-content .recall-scene { grid-template-columns: 88px minmax(0,1fr); gap: 9px; }
+  .hw-unit .u27-content .recall-scene img { max-width: 100%; }
+  .hw-unit .u27-content .hw-connection-grid { grid-template-columns: repeat(4,minmax(0,1fr)); }
+  .hw-unit .u27-content .iot-environment-controls { grid-template-columns: repeat(3,minmax(0,1fr)); }
+}
+
+@media (max-width: 700px) {
+  .hw-unit .u27-content .hw-panel { padding-inline: 10px; }
+  .hw-unit .u27-content .hw-controls button { padding-inline: 8px; }
+}

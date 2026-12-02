@@ -1,0 +1,73 @@
+.unit-2027 .u27-foundation-menu ol { list-style: none; padding: 0; }
+.unit-2027 .u27-foundation-menu > p { margin: 12px 0 0; font-weight: 900; }
+.unit-2027 .u27-foundation-menu .nav-note p { margin: 4px 0 0; }
+
+:is(.hw-unit,.binary-unit,.logic-unit) .u27-content .u27-course-support { flex-direction: column; }
+:is(.hw-unit,.binary-unit,.logic-unit) .u27-course-support :is(.mission-box,.mascot-guide,.logic-mission,.arithmetic-confession) {
+  margin: 0;
+  max-width: none;
+}
+:is(.hw-unit,.binary-unit,.logic-unit) .u27-course-support :is(.mission-box,.logic-mission) { padding: 12px 16px; }
+:is(.hw-unit,.binary-unit,.logic-unit) .u27-course-support :is(.mission-box strong,.logic-mission strong,.mascot-guide b) {
+  font-size: var(--u27-body);
+}
+:is(.hw-unit,.binary-unit,.logic-unit) .u27-course-support :is(.mission-box > span,.logic-mission > span,.mascot-guide p > span) {
+  font-size: var(--u27-small);
+}
+:is(.hw-unit,.binary-unit) .u27-course-support .mascot-guide img { width: 76px; height: 76px; }
+:is(.hw-unit,.binary-unit,.logic-unit) .u27-content .u27-course-paths { gap: 10px; }
+:is(.hw-unit,.binary-unit,.logic-unit) .u27-content .u27-course-paths a { min-height: 92px; padding: 12px 14px; }
+:is(.hw-unit,.binary-unit) .u27-content .u27-course-paths small { position: static; margin-top: 4px; }
+
+:is(.hw-unit,.binary-unit,.logic-unit) .u27-content .u27-section {
+  min-width: 0;
+  padding: 0;
+  scroll-margin-top: 80px;
+}
+:is(.hw-unit,.binary-unit,.logic-unit) .u27-content :is(.section-title-row,.logic-section-title) {
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  gap: 12px 24px;
+  align-items: center;
+  margin: 12px 0 18px;
+}
+:is(.hw-unit,.binary-unit,.logic-unit) .u27-content :is(.section-title-row,.logic-section-title) h2 {
+  font-size: var(--u27-section);
+  line-height: 1.35;
+}
+:is(.hw-unit,.binary-unit,.logic-unit) .u27-content :is(.section-title-row,.logic-section-title) p {
+  font-size: var(--u27-body);
+  line-height: 1.55;
+}
+:is(.hw-unit,.binary-unit,.logic-unit) .u27-content :is(.section-kicker,.logic-section-kicker) p { font-size: var(--u27-small); }
+
+:is(.hw-unit,.binary-unit,.logic-unit) .u27-content :is(.hw-panel,.binary-panel,.logic-panel) {
+  min-width: 0;
+  scroll-margin-top: 76px;
+}
+:is(.hw-unit,.binary-unit,.logic-unit) .u27-content :is(.hw-panel-heading,.binary-panel-heading,.logic-panel-heading) {
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  margin-bottom: 10px;
+}
+:is(.hw-unit,.binary-unit,.logic-unit) .u27-content :is(.hw-panel,.binary-panel,.logic-panel) h3 { font-size: var(--u27-heading); }
+:is(.hw-unit,.binary-unit,.logic-unit) .u27-content :is(.hw-panel,.binary-panel,.logic-panel) p:not(.step-label,.logic-step-label,.hw-caption) {
+  font-size: var(--u27-body);
+  overflow-wrap: anywhere;
+  line-height: 1.55;
+}
+:is(.hw-unit,.binary-unit,.logic-unit) .u27-content :is(.step-label,.logic-step-label,.hw-caption) { font-size: var(--u27-small); }
+:is(.hw-unit,.binary-unit,.logic-unit) .u27-content :is(.hw-panel,.binary-panel,.logic-panel) :is(button,input,select) { min-height: 44px; }
+:is(.hw-unit,.binary-unit,.logic-unit) .u27-content :is(.hw-panel,.binary-panel,.logic-panel) :is(button,label,th,td) { font-size: var(--u27-control); }
+:is(.hw-unit,.binary-unit,.logic-unit) .u27-content :is(.learn-more,.logic-note) summary {
+  font-size: var(--u27-control);
+  min-height: 44px;
+}
+:is(.hw-unit,.binary-unit,.logic-unit) .u27-content .lesson-footer { margin-top: 40px; }
+
+@media (max-width: 700px) {
+  :is(.hw-unit,.binary-unit,.logic-unit) .u27-content :is(.section-title-row,.logic-section-title,.u27-course-paths) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  :is(.hw-unit,.binary-unit,.logic-unit) .u27-content .u27-course-paths a { min-height: 0; }
+}

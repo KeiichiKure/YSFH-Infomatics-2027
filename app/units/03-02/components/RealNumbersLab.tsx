@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from 'react';
 import { twosComplement } from './binaryModels';
-import { PrintBadge, SectionHeading } from './LessonParts';
+import { PrintBadge, SectionHeading, StudyTerms } from './LessonParts';
 
 function placeName(power: number) {
   if (power >= 0) return `${2 ** power}の位`;
@@ -88,7 +88,7 @@ export function RealNumbersLab() {
     setQuizState(normalizedInput === expectedMantissa && exponentInput === normalizedExponent ? 'correct' : 'wrong');
   }
 
-  return <section className="learning-section" id="real-numbers">
+  return <section className="learning-section u27-section" id="real-numbers">
     <SectionHeading number="03" label="コンピュータでの実数の表現 · 教科書 p.74" title="固定した小数点から、動かせる小数点へ。" question="固定小数点数の仕組みを確認したあと、新しい十進数を浮動小数点数の形へ直します。" />
 
     <div className="binary-panel fraction-basics" id="fixed-point-lab">
@@ -155,5 +155,6 @@ export function RealNumbersLab() {
       <p>指数部が大きいほど広い範囲、仮数部が大きいほど細かな値を保存できます。ただし、どちらもビット数で上限があります。</p>
     </div></details>
     <div className="print-term-strip five-terms"><span><small>プリント空欄</small><b>17</b><strong>固定</strong></span><span><small>プリント空欄</small><b>18</b><strong>移動</strong></span><span><small>プリント空欄</small><b>19</b><strong>符号部</strong></span><span><small>プリント空欄</small><b>20</b><strong>指数部</strong></span><span><small>プリント空欄</small><b>21</b><strong>仮数部</strong></span></div>
+    <StudyTerms number={3} />
   </section>;
 }

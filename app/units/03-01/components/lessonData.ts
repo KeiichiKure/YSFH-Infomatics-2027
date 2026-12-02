@@ -1,3 +1,5 @@
+import type { ImportantTerm, LearningSection } from '@/app/components/revision2027/ImportantTerms';
+
 export const worksheetTerms = [
   { number: 1, section: 1, term: 'ハードウェア', meaning: 'コンピュータを構成する本体の装置や周辺機器。' },
   { number: 2, section: 1, term: 'CPU', meaning: '中央処理装置。制御装置と演算装置を合わせたもの。' },
@@ -60,3 +62,31 @@ export const connectionQuestions = [
   { left: 'スマートフォン', right: '決済端末', text: '読み取り部へ近づけて、非接触で支払いたい。', focus: ['タッチ', '数cm', '非接触'], choices: ['nfc', 'bluetooth', 'hdmi'], answer: 'nfc', reason: 'NFCは数cmほどまで近づけて使う近距離無線通信です。' },
   { left: 'ノートPC', right: '無線LANアクセスポイント', text: 'アクセスポイントを通して、学校のネットワークへ接続したい。', focus: ['無線LAN', 'アクセスポイント'], choices: ['wifi', 'bluetooth', 'displayport'], answer: 'wifi', reason: 'IEEE 802.11は無線LANの標準規格です。アクセスポイントから先はケーブルでネットワークへつながることもあります。' },
 ] as const;
+
+export const sections: LearningSection[] = [
+  { id: 'hardware', number: 1, label: 'ハードウェアと接続', worksheetLabel: '04 · 1〜10' },
+  { id: 'software', number: 2, label: 'ソフトウェアとOS', worksheetLabel: '04 · 11〜17' },
+  { id: 'os-purpose', number: 3, label: 'OSの目的とファイル', worksheetLabel: '04 · 18〜21' },
+  { id: 'iot', number: 4, label: 'IoT', worksheetLabel: '04' },
+];
+
+const additionalTerms = [
+  { section: 1, term: '主記憶装置／補助記憶装置', meaning: '作業中のデータ・プログラムを保持する場所と、長く残すための保存先。' },
+  { section: 2, term: 'OS／応用ソフトウェア', meaning: '機器や資源を管理する基本ソフトウェアと、文書作成など目的に応じて使うソフトウェア。' },
+  { section: 2, term: '記憶管理', meaning: '各ソフトウェアが使うメモリの割り当てを管理する。' },
+  { section: 3, term: 'ユーザインタフェース', meaning: '人とコンピュータが情報をやり取りするための操作・表示などの仕組み。' },
+  { section: 3, term: '抽象化', meaning: '装置ごとの違いなどを隠し、共通する情報や機能として扱えるようにする。' },
+  { section: 3, term: 'Web API', meaning: 'Webサービスの機能やデータを外部のソフトウェアから利用するための窓口。' },
+  { section: 4, term: 'IoT', meaning: 'モノがネットワークにつながり、情報を収集・活用したり、遠隔で制御したりする仕組み。' },
+  { section: 4, term: 'センサ', meaning: '光や温度などの情報を、機器が扱える信号へ変える装置。' },
+];
+
+export const importantTerms: ImportantTerm[] = [
+  ...worksheetTerms.map(({ number, section, term, meaning }) => ({
+    id: 'worksheet-' + number,
+    term, definition: meaning, sectionId: sections[section - 1].id, worksheetBlanks: [String(number)],
+  })),
+  ...additionalTerms.map(({ section, term, meaning }) => ({
+    id: term, term, definition: meaning, sectionId: sections[section - 1].id,
+  })),
+];

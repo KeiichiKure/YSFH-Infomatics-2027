@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { GateDiagram } from './GateDiagram';
 import { GateSymbol, VennDiagram } from './CircuitVisuals';
-import { PracticeCelebration, PrintBadge, SectionHeading } from './LessonParts';
+import { PracticeCelebration, PrintBadge, SectionHeading, StudyTerms } from './LessonParts';
 import { evaluateGate, gateInfo, gateOrder, truthRows, type Bit, type GateType } from './logicModels';
 
 const doorRows = ([0, 1] as const).flatMap(person => ([0, 1] as const).map(remote => ({ person, remote, output: evaluateGate('OR', person, remote) })));
@@ -55,7 +55,7 @@ export function LogicGateLab() {
   const output = evaluateGate(gate, a, b);
   const info = gateInfo[gate];
   const rows = truthRows(gate);
-  return <section className="logic-learning-section" id="gates">
+  return <section className="logic-learning-section u27-section" id="gates">
     <SectionHeading number="01" label="論理回路 · 教科書 pp.76–77" title="スイッチを入れると、どの回路が答える？" question="入力A・Bを動かし、回路記号・真理値表・出力Lを一緒に見よう。" />
     <div className="logic-panel gate-lab">
       <div className="logic-panel-heading"><div><p className="logic-step-label">SWITCH → GATE → OUTPUT</p><h3>6つの回路を比べよう</h3></div><div className="badge-pair"><PrintBadge numbers="1〜6" /><PrintBadge numbers="7〜28" kind="表" /></div></div>
@@ -71,5 +71,6 @@ export function LogicGateLab() {
       <div className="truth-table-wrap"><h4>{gate}回路の真理値表</h4><table><thead><tr><th>入力 A</th>{gate !== 'NOT' && <th>入力 B</th>}<th>出力 L</th></tr></thead><tbody>{rows.map(row => { const active = row.a === a && (gate === 'NOT' || row.b === b); return <tr key={`${row.a}-${row.b ?? 'n'}`} className={active ? 'is-current' : ''}><td>{row.a}</td>{gate !== 'NOT' && <td>{row.b}</td>}<td>{row.output}</td></tr>; })}</tbody></table><p><b>いまの入力</b>に当たる行を太枠で示しています。</p></div>
     </div>
     <DoorLab />
+    <StudyTerms number={1} />
   </section>;
 }
