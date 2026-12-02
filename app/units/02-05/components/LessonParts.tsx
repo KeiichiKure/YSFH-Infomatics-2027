@@ -1,22 +1,23 @@
 'use client';
 import Image from 'next/image';
-import { Fragment,cloneElement,isValidElement,useEffect,useRef,useState,type ReactNode,type ReactElement } from 'react';
+import { useEffect,useRef,useState,type ReactNode } from 'react';
 import thinking from '@/public/mascots/student-thinking.png';
 import understood from '@/public/mascots/student-understood.png';
 import celebrating from '@/public/mascots/student-celebrating.png';
 import praise from '@/public/mascots/teacher-praise.png';
 import { SectionTerms } from '@/app/components/revision2027/ImportantTerms';
+import { createStudyHighlighter } from '@/app/components/revision2027/StudyText';
 import { sections, terms } from './lessonData';
 
 const overviewTerms = terms.filter(({ term }) => ['可視化', '構造化', '抽象化'].includes(term))
   .map(term => ({ ...term, sectionId: sections[0].id }));
 
 export function Guide({ children, mood = 'thinking' }: { children: ReactNode; mood?: 'thinking' | 'understood' | 'celebrating' | 'praise' }) {
-  return <aside className="id-guide"><Image src={{ thinking, understood, celebrating, praise }[mood]} alt={{ thinking: '考える生徒', understood: '気づいた生徒', celebrating: '喜ぶ生徒', praise: '先生' }[mood]} /><div>{markText(children)}</div></aside>;
+  return <aside className="id-guide"><Image src={{ thinking, understood, celebrating, praise }[mood]} alt={{ thinking: '考える生徒', understood: '気づいた生徒', celebrating: '喜ぶ生徒', praise: '先生' }[mood]} /><div>{markStudyText(children)}</div></aside>;
 }
 export function Section({ n, lead, children }: { n: number; lead: string; children: ReactNode }) {
   const s = sections[n - 1];
-  return <section id={s.id} className="id-section u27-section"><div className="id-kicker"><span>{n}</span><p>体験して、理由をつかもう</p><small>教科書 {s.page}</small></div><div className="id-heading"><h2>{s.title}</h2><span className="id-print"><small>プリント11</small><b>{s.blanks}</b></span></div><p className="id-lead"><KeyText>{lead}</KeyText></p>{children}<Terms n={n} /></section>;
+  return <section id={s.id} className="id-section u27-section"><div className="id-kicker"><span>{n}</span><p>体験して、理由をつかもう</p><small>教科書 {s.page}</small></div><div className="id-heading"><h2>{s.title}</h2><span className="id-print"><small>プリント11</small><b>{s.blanks}</b></span></div><p className="id-lead"><KeyText>{lead}</KeyText></p>{markStudyText(children)}<Terms n={n} /></section>;
 }
 export function Terms({ n }: { n: number }) {
   const { id, title, blanks } = sections[n - 1];
@@ -24,15 +25,21 @@ export function Terms({ n }: { n: number }) {
 }
 export function Frame({ id, title, children, footer, note }: { id: string; title: string; children: ReactNode; footer?: ReactNode; note?: string }) {
   const ref = useRef<HTMLDivElement>(null);
-  return <div className="id-frame" id={id} ref={ref}><header><h3>{title}</h3><button type="button" className="id-fit" onClick={() => ref.current?.scrollIntoView({ block: 'start', behavior: 'smooth' })}>画面に合わせる</button></header>{children}{note && <p className="id-small id-frame-note">{note}</p>}{footer && <footer className="id-player">{footer}</footer>}</div>;
+  return <div className="id-frame" id={id} ref={ref}><header><h3>{markStudyText(title)}</h3><button type="button" className="id-fit" onClick={() => ref.current?.scrollIntoView({ block: 'start', behavior: 'smooth' })}>画面に合わせる</button></header>{markStudyText(children)}{note && <p className="id-small id-frame-note">{note}</p>}{footer && <footer className="id-player">{footer}</footer>}</div>;
 }
 export function Feedback({ title, children, tone = 'wait', example }: { title: string; children: ReactNode; tone?: 'wait' | 'good' | 'bad' | 'neutral'; example?: ReactNode }) {
-  return <div className={`id-feedback ${tone}`} role="status">{title.startsWith('✓ 全問正解')&&<Image className="id-celebration" src={celebrating} alt="全問正解を喜ぶ生徒" width={32} height={40}/>}<strong>{title}</strong><p>{typeof children === 'string' ? <KeyText>{children}</KeyText> : children}</p>{example}</div>;
+  return <div className={`id-feedback ${tone}`} role="status">{title.startsWith('✓ 全問正解')&&<Image className="id-celebration" src={celebrating} alt="全問正解を喜ぶ生徒" width={32} height={40}/>}<strong>{markStudyText(title)}</strong><p>{markStudyText(children)}</p>{markStudyText(example)}</div>;
 }
-export function KeyText({children}:{children:string}) {
-  const keys=[...new Set([...terms.map(t=>t.term),'ちらばり','散らばり','ベン図','状態遷移図','フローチャート','カテゴリー','ロケーション','アルファベット','階層','時系列','割合','比較'])].sort((a,b)=>b.length-a.length);
-  const patterns=keys.map(k=>k==='表'?'(?<![発代公])表(?![現示題記すし情])':k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));
-  return <>{children.split(new RegExp(`(${patterns.join('|')})`,'g')).map((s,i)=>keys.includes(s)?<b className="id-keyword" key={i}>{s}</b>:s)}</>;
+export const markStudyText = createStudyHighlighter([
+  ...terms.map(({ term }) => term),
+  '散らばり', 'カテゴリー', 'ロケーション', 'アルファベット', '色相', '明度', '彩度',
+], {
+  表: '(?<![発代公])表(?![現示題記すし情])',
+  時間: '(?<!ち)時間(?!帯)',
+});
+
+export function KeyText({ children }: { children: string }) {
+  return markStudyText(children);
 }
 export function Tabs({ labels, value, onChange, label }: { labels: readonly string[]; value: number; onChange: (i: number) => void; label: string }) {
   return <div className="id-tabs" role="group" aria-label={label}>{labels.map((text, i) => <button type="button" key={text} aria-pressed={value === i} onClick={() => onChange(i)}>{text}</button>)}</div>;
@@ -50,11 +57,4 @@ export function usePlayer(max: number) {
 export function Player({ p, max }: { p: ReturnType<typeof usePlayer>; max: number }) {
   return <><button type="button" disabled={p.step === 0} onClick={() => p.move(-1)}>← 戻る</button><button type="button" onClick={p.toggle}>{p.playing ? '一時停止' : p.step === max ? 'もう一度再生' : '自動で再生'}</button><button type="button" disabled={p.step === max} onClick={() => p.move(1)}>{p.step === 0 ? '始める' : '次へ →'}</button><span>{p.step + 1} / {max + 1}</span><button type="button" onClick={p.reset}>最初へ</button></>;
 }
-function markText(node:ReactNode):ReactNode {
-  if(typeof node==='string')return <KeyText>{node}</KeyText>;
-  if(Array.isArray(node))return node.map((child,i)=><Fragment key={i}>{markText(child)}</Fragment>);
-  if(isValidElement(node)&&typeof node.type==='string'&&(/^(h[1-6]|button|label|summary|b|strong)$/.test(node.type)))return node;
-  if(isValidElement(node)&&node.type!==KeyText){const element=node as ReactElement<{children?:ReactNode}>;return element.props.children===undefined?node:cloneElement(element,{children:markText(element.props.children)});}
-  return node;
-}
-export function Note({ title, children }: { title: string; children: ReactNode }) { return <details className="id-note"><summary>{title}</summary><div>{markText(children)}</div></details>; }
+export function Note({ title, children }: { title: string; children: ReactNode }) { return <details className="id-note"><summary>{title}</summary><div>{markStudyText(children)}</div></details>; }

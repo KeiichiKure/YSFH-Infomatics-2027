@@ -106,7 +106,6 @@
 .information-design-unit .id-counts { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:4px; font-size:14px; }
 .information-design-unit .id-counts span { background:white; padding:4px 8px; border-radius:6px; display:flex; justify-content:space-between; }
 
-.information-design-unit .id-keyword { color:#93410b; font-weight:900; background:#fff0da; padding:0 3px; border-radius:3px; box-decoration-break:clone; -webkit-box-decoration-break:clone; }
 .information-design-unit .id-progress-poster { background:#fffdf5; border:1px solid #b9ceca; padding:18px; min-height:335px; color:#203553; }
 .information-design-unit .id-progress-poster h4 { font-size:26px; margin-bottom:15px; }
 .information-design-unit .id-progress-poster.stage-0 h4 { font-size:16px; font-weight:400; }
@@ -380,7 +379,6 @@
 }
 
 /* 教科書の重要語は解説文中だけを強調する。見出しと操作は既存の配色。 */
-.information-design-unit :is(h1,h2,h3,h4,h5,h6,button,label,summary) .id-keyword { color:inherit; background:none; padding:0; font-weight:inherit; }
 .information-design-unit .id-term-grid h4,.information-design-unit .id-review-terms summary { color:var(--ink); background:none; }
 .information-design-unit .id-group-label { background:#eaf4ed; color:var(--ink); }
 .information-design-unit .id-latch-band th { text-align:left; background:#eaf4ed; border-top:3px solid #87aca0; font-weight:800; padding:3px 8px; }

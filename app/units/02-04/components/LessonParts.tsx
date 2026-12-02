@@ -7,26 +7,28 @@ import understood from '@/public/mascots/student-understood.png';
 import celebrating from '@/public/mascots/student-celebrating.png';
 import praise from '@/public/mascots/teacher-praise.png';
 import { SectionTerms } from '@/app/components/revision2027/ImportantTerms';
-import { sections, terms, circled } from './lessonData';
+import { createStudyHighlighter } from '@/app/components/revision2027/StudyText';
+import { sections, terms } from './lessonData';
 
-const sectionTerms = terms.map(({ id, term, definition, sectionId, worksheetBlanks }) => ({
-  id, term, definition, sectionId, worksheetBlanks: worksheetBlanks.map(circled),
-}));
+export const markStudyText = createStudyHighlighter([
+  ...terms.map(({ term }) => term),
+  '直接・同期', '直接・非同期', '間接・同期', '間接・非同期', 'ユーザ名', 'ドメイン名',
+]);
 
 export function Guide({ children, mood = 'thinking' }: { children: ReactNode; mood?: 'thinking' | 'understood' | 'celebrating' | 'praise' }) {
   return <aside className="cm-guide"><Image src={{ thinking, understood, celebrating, praise }[mood]} alt={{ thinking: '考える生徒', understood: '気づいた生徒', celebrating: '喜ぶ生徒', praise: '先生' }[mood]} /><div>{children}</div></aside>;
 }
 export function Section({ number, question, children }: { number: number; question: string; children: ReactNode }) {
   const s = sections[number - 1];
-  return <section id={s.id} className="cm-section u27-section"><div className="cm-kicker"><span>{number}</span><p>体験して、理由を説明しよう</p><small>教科書 {s.page}</small></div><div className="cm-heading"><h2>{s.title}</h2><span className="cm-print"><small>プリント10</small><b>{s.blanks}</b></span></div><p className="cm-question">{question}</p>{children}<Terms number={number} /></section>;
+  return <section id={s.id} className="cm-section u27-section"><div className="cm-kicker"><span>{number}</span><p>体験して、理由を説明しよう</p><small>教科書 {s.page}</small></div><div className="cm-heading"><h2>{s.title}</h2><span className="cm-print"><small>プリント10</small><b>{s.blanks}</b></span></div><p className="cm-question">{markStudyText(question)}</p>{markStudyText(children)}<Terms number={number} /></section>;
 }
 export function Terms({ number }: { number: number }) {
   const { id, title, blanks } = sections[number - 1];
-  return <SectionTerms section={{ id, number, label: title, worksheetLabel: `10 · ${blanks}` }} terms={sectionTerms} />;
+  return <SectionTerms section={{ id, number, label: title, worksheetLabel: `10 · ${blanks}` }} terms={terms} />;
 }
 export function Frame({ id, title, children, controls }: { id: string; title: string; children: ReactNode; controls?: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
-  return <div id={id} className="cm-frame" ref={ref}><header><h3>{title}</h3><button type="button" onClick={() => ref.current?.scrollIntoView({ block: 'start', behavior: 'smooth' })}>画面に合わせる</button></header><div className="cm-body">{children}</div>{controls && <footer aria-label={`${title}の操作`}>{controls}</footer>}</div>;
+  return <div id={id} className="cm-frame" ref={ref}><header><h3>{markStudyText(title)}</h3><button type="button" onClick={() => ref.current?.scrollIntoView({ block: 'start', behavior: 'smooth' })}>画面に合わせる</button></header><div className="cm-body">{markStudyText(children)}</div>{controls && <footer aria-label={`${title}の操作`}>{controls}</footer>}</div>;
 }
 export function usePlayer(max: number) {
   const [step, setStep] = useState(0), [playing, setPlaying] = useState(false);
@@ -37,9 +39,9 @@ export function Player({ player, max }: { player: ReturnType<typeof usePlayer>; 
   return <><button type="button" disabled={!player.step} onClick={() => player.move(-1)}>← 戻る</button><button type="button" className="cm-primary" onClick={player.toggle}>{player.playing ? '一時停止' : player.step === max ? 'もう一度再生' : '自動で再生'}</button><button type="button" disabled={player.step === max} onClick={() => player.move(1)}>{player.step === 0 ? '始める' : '次へ →'}</button><span className="cm-counter">{player.step + 1} / {max + 1}</span><button type="button" onClick={player.reset}>最初へ</button></>;
 }
 export function Feedback({ children, state = 'waiting' }: { children: ReactNode; state?: 'waiting' | 'good' | 'bad' }) {
-  return <div className={`cm-feedback is-${state}`} role="status" aria-live="polite">{children}</div>;
+  return <div className={`cm-feedback is-${state}`} role="status" aria-live="polite">{markStudyText(children)}</div>;
 }
-export function Note({ title, children }: { title: string; children: ReactNode }) { return <details className="cm-note"><summary>{title}</summary><div>{children}</div></details>; }
+export function Note({ title, children }: { title: string; children: ReactNode }) { return <details className="cm-note"><summary>{title}</summary><div>{markStudyText(children)}</div></details>; }
 export function Person({ label, active = false }: { label: string; active?: boolean }) {
   return <div className={`cm-person ${active ? 'is-active' : ''}`}><span className="cm-person-icon" aria-hidden="true"><i /></span><b>{label}</b></div>;
 }

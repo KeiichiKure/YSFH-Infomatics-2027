@@ -1,5 +1,6 @@
 'use client';
 
+import { markStudyText } from './LessonParts';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import classroomPhoto from '@/public/images/02-02/mr-classroom-photo.jpg';
 import { colorBits, colorCSS, colorMissionMet, maskColor, quantizeRGB, type RGB4, type ColorOperation } from './colorMaskModels';
@@ -16,7 +17,7 @@ type Run = { source: RGB4; result: RGB4; mask: RGB4; operation: ColorOperation }
 type PhotoData = { pixels: Uint8ClampedArray; width: number; height: number };
 
 function PixelCard({ color, title, children }: { color: RGB4; title: string; children: ReactNode }) {
-  return <article className="color-pixel-card"><h5>{title}</h5><div className="pixel-swatch" style={{ backgroundColor: colorCSS(color) }} aria-label={`色：赤${color[0]}、緑${color[1]}、青${color[2]}`} /><div className="pixel-values">{channels.map((channel, i) => <div key={channel}><b>{channel}</b><code>{colorBits(color[i])}</code><span>{color[i]}/15</span></div>)}</div>{children}</article>;
+  return markStudyText(<article className="color-pixel-card"><h5>{title}</h5><div className="pixel-swatch" style={{ backgroundColor: colorCSS(color) }} aria-label={`色：赤${color[0]}、緑${color[1]}、青${color[2]}`} /><div className="pixel-values">{channels.map((channel, i) => <div key={channel}><b>{channel}</b><code>{colorBits(color[i])}</code><span>{color[i]}/15</span></div>)}</div>{children}</article>);
 }
 
 export function ColorMaskLab() {
@@ -93,7 +94,7 @@ export function ColorMaskLab() {
     setSelected({ x: px, y: py }); invalidate();
   }
   const success = run && colorMissionMet(mission, run.source, run.result);
-  return <section className="color-mask-lab" aria-labelledby="color-mask-title">
+  return markStudyText(<section className="color-mask-lab" aria-labelledby="color-mask-title">
     <p className="logic-step-label">COLOR MASK STUDIO</p><h4 id="color-mask-title">実際のプログラムでは、なぜマスクを使う？</h4>
     <p>1画素の色を変え、その操作を写真の全画素にも広げてみよう。ここでは<strong>赤・緑・青が各4ビット、合計12ビット</strong>。各成分は0〜15、4096色の学習用モデルです。</p>
     <div className="color-missions" aria-label="色のマスク演習">{missions.map((item, index) => <button type="button" key={item.title} aria-pressed={mission === index} onClick={() => { setMission(index); invalidate(); }}><small>演習{index + 1}{done.includes(index) ? ' ✓' : ''}</small>{item.title}</button>)}</div>
@@ -121,5 +122,5 @@ export function ColorMaskLab() {
       </div>
     </div>
     {done.length === 4 && <p className="color-all-complete">✓ 4つの演習を達成！ 小さなビット操作が、画像全体の色の変更につながりました。</p>}
-  </section>;
+  </section>);
 }

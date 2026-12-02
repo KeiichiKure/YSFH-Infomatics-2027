@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from 'react';
 import { twosComplement } from './binaryModels';
-import { PrintBadge, SectionHeading, StudyTerms } from './LessonParts';
+import { PrintBadge, SectionHeading, StudyTerms, markStudyText } from './LessonParts';
 
 function placeName(power: number) {
   if (power >= 0) return `${2 ** power}の位`;
@@ -88,11 +88,11 @@ export function RealNumbersLab() {
     setQuizState(normalizedInput === expectedMantissa && exponentInput === normalizedExponent ? 'correct' : 'wrong');
   }
 
-  return <section className="learning-section u27-section" id="real-numbers">
+  return markStudyText(<section className="learning-section u27-section" id="real-numbers">
     <SectionHeading number="03" label="コンピュータでの実数の表現 · 教科書 p.74" title="固定した小数点から、動かせる小数点へ。" question="固定小数点数の仕組みを確認したあと、新しい十進数を浮動小数点数の形へ直します。" />
 
     <div className="binary-panel fraction-basics" id="fixed-point-lab">
-      <div className="binary-panel-heading"><div><p className="step-label">FIXED POINT</p><h3>固定小数点数：符号を含む8ビット</h3></div><PrintBadge numbers="17" /></div>
+      <div className="binary-panel-heading"><div><p className="step-label">FIXED POINT</p><h3>固定小数点数：符号を含む8ビット</h3></div></div>
       <p className="fixed-first-explanation"><strong>固定小数点数</strong>は、小数点を置く場所を先に決めておく表し方です。先頭の1ビットを符号部S、残り7ビットを数値に使います。</p>
       <div className="place-direction"><span>← 左へ1つで2倍</span><b>小数点の位置を動かせます</b><span>右へ1つで1/2倍 →</span></div>
       <label className="representation-control fixed-point-control"><span>7つの数値ビット中、小数部に使う数 <output>{fractionBits}ビット</output></span><input type="range" min="1" max="6" value={fractionBits} onChange={event => changeFractionBits(Number(event.target.value))} /></label>
@@ -154,7 +154,6 @@ export function RealNumbersLab() {
       <div className="ieee-format double"><h4>倍精度（64ビット）</h4><div className="ieee-strip double-strip"><span>S<br /><b>1</b></span><span>E<br /><b>11</b></span><span>M<br /><b>52</b></span></div><p>単精度の2倍の保存容量。指数の範囲も仮数の精度も増えます。</p></div>
       <p>指数部が大きいほど広い範囲、仮数部が大きいほど細かな値を保存できます。ただし、どちらもビット数で上限があります。</p>
     </div></details>
-    <div className="print-term-strip five-terms"><span><small>プリント空欄</small><b>17</b><strong>固定</strong></span><span><small>プリント空欄</small><b>18</b><strong>移動</strong></span><span><small>プリント空欄</small><b>19</b><strong>符号部</strong></span><span><small>プリント空欄</small><b>20</b><strong>指数部</strong></span><span><small>プリント空欄</small><b>21</b><strong>仮数部</strong></span></div>
     <StudyTerms number={3} />
-  </section>;
+  </section>);
 }

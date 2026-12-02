@@ -2,7 +2,7 @@
 
 import { useState, type CSSProperties } from 'react';
 import { hardwareSteps } from './lessonData';
-import { SectionHeading, StudyTerms } from './LessonParts';
+import { SectionHeading, StudyTerms, markStudyText } from './LessonParts';
 import { ConnectionsLab } from './ConnectionsLab';
 import { SystemMascot, type SystemMascotName } from './SystemMascot';
 
@@ -30,7 +30,7 @@ export function HardwareLab() {
   const numericPacket = [2, 4, 6, 8, 10].includes(step);
   const speaker = cast.find(character => current.speaker.startsWith(character.label.replace('くん', '').replace('ちゃん', '').replace('お母さん', ''))) ?? cast.find(character => (current.actors as readonly string[]).includes(character.name))!;
   const packetStyle = { '--sx': `${sx}%`, '--sy': `${sy}%`, '--ex': `${ex}%`, '--ey': `${ey}%` } as CSSProperties;
-  return <section className="learning-section u27-section" id="hardware">
+  return markStudyText(<section className="learning-section u27-section" id="hardware">
     <SectionHeading number="01" label="ハードウェアと接続 · 教科書 p.68" title="コンピュータの中を、キャラクターで追跡！" question="「3＋5」を入力してから「8」を保存するまで、誰が誰に何を頼むのだろう？" />
     <div className="hw-panel hw-story-panel">
       <div className="hw-panel-heading"><div><p className="step-label">CHARACTER STORY</p><h3>「3＋5」のお仕事リレー</h3></div><span className="print-badge"><small>プリント</small><b>1–3</b></span></div>
@@ -52,5 +52,5 @@ export function HardwareLab() {
     </div>
     <ConnectionsLab />
     <StudyTerms number={1} />
-  </section>;
+  </section>);
 }

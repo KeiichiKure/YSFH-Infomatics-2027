@@ -35,7 +35,7 @@ export function DataLab({ basePath }: { basePath: string }) {
     return () => controller.abort();
   }, [basePath]);
   return <>
-    <Frame id="data-lab" title="実データで、自転車の利用を調べる" controls={<>
+    <Frame id="data-lab" title="ビッグデータで自転車の利用を調べる" controls={<>
       <span className="cm-counter">{data ? fmt(data.rowCount) + '時間分を読み込み済み・条件を選ぶと自動で集計' : loading ? '公開実データを読み込み中…' : '公開実データ・2011〜2012年'}</span>
     </>}>
       <p className="cm-task">米国ワシントンD.C.の貸自転車。<b>どんな条件で利用が増える？</b>予想し、平均を比べて配置計画を考えよう。</p>

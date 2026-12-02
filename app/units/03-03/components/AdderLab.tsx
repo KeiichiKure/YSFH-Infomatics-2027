@@ -5,7 +5,7 @@ import { useMemo, useState } from 'react';
 import arithmeticMascot from '@/public/images/03-01-mascot-arithmetic.png';
 import { buildAdditionTrace, normalizeBits } from '../../03-02/components/binaryModels';
 import { AdderCircuitDiagram } from './CircuitVisuals';
-import { PracticeCelebration, PrintBadge, SectionHeading, StudyTerms } from './LessonParts';
+import { PracticeCelebration, PrintBadge, SectionHeading, StudyTerms, markStudyText } from './LessonParts';
 import { fullAdder, fullAdderRows, halfAdder, type Bit } from './logicModels';
 
 function BitToggle({ label, value, onChange }: { label: 'A' | 'B' | 'X'; value: Bit; onChange: (value: Bit) => void }) {
@@ -21,15 +21,15 @@ function FullAdderPractice({ onSimulate }: { onSimulate: (a: Bit, b: Bit, x: Bit
     setAnswers(previous => previous.map((answer, position) => position === index ? { ...answer, [key]: value } : answer));
     onSimulate(row.a, row.b, row.carryIn);
   };
-  return <div className="full-adder-practice"><div className="logic-panel-heading"><div><p className="logic-step-label">YOUR TURN · X=1</p><h3>プリント㉞〜㊶を、上の回路で確かめよう</h3></div><PrintBadge numbers="34〜41" kind="表" /></div>
+  return markStudyText(<div className="full-adder-practice"><div className="logic-panel-heading"><div><p className="logic-step-label">YOUR TURN · X=1</p><h3>プリント㉞〜㊶を、上の回路で確かめよう</h3></div><PrintBadge numbers="34〜41" kind="表" /></div>
     <p className="practice-simulator-note">答えを選ぶと、その行のA・B・Xが上の全加算回路へ自動で入ります。</p>
     <div className="adder-practice-grid">{practiceRows.map((row, index) => { const answer = answers[index]; const done = answer.carry !== null && answer.sum !== null; const correct = done && answer.carry === row.carry && answer.sum === row.sum; return <fieldset key={`${row.a}-${row.b}`} className={done ? correct ? 'is-correct' : 'is-wrong' : ''}><legend>A={row.a}　B={row.b}　X=1</legend><div><span>C</span>{([0, 1] as const).map(value => <button type="button" key={value} aria-pressed={answer.carry === value} onClick={() => choose(index, 'carry', value)}>{value}</button>)}<span>S</span>{([0, 1] as const).map(value => <button type="button" key={value} aria-pressed={answer.sum === value} onClick={() => choose(index, 'sum', value)}>{value}</button>)}</div><small>{!done ? 'CとSを選ぼう' : correct ? `✓ 正解！ 合計${row.value}=${row.carry}${row.sum}₂` : <>× 上の回路へこの入力をセットしました。<a href="#adder-simulator">信号線とC・Sを見る ↑</a></>}</small></fieldset>; })}</div>
     {complete && <PracticeCelebration message="下位からの桁上がりXを含む全加算回路を説明できます。" />}
-  </div>;
+  </div>);
 }
 
 function AdditionMeaning({ mode, a, b, x, carry, sum, value }: { mode: 'half' | 'full'; a: Bit; b: Bit; x: Bit; carry: Bit; sum: Bit; value: number }) {
-  return <div className="addition-meaning" aria-live="polite">
+  return markStudyText(<div className="addition-meaning" aria-live="polite">
     <div className="addition-meaning-heading"><span>いま、この足し算をしています</span><b>{mode === 'half' ? '半加算回路：2つの1ビットを足す' : '全加算回路：下の桁から来たXも足す'}</b></div>
     <div className="addition-live-equation">
       <div className="addition-input-expression"><small>回路への入力</small><b>{a} ＋ {b}{mode === 'full' ? ` ＋ ${x}` : ''}</b>{mode === 'full' && <em>X={x} は下の桁からの桁上がり</em>}</div>
@@ -41,7 +41,7 @@ function AdditionMeaning({ mode, a, b, x, carry, sum, value }: { mode: 'half' | 
       </div>
     </div>
     <p><strong>{a}＋{b}{mode === 'full' ? `＋${x}` : ''}＝{carry}{sum}₂</strong>。10進数で確かめると {value} です。<b>CとSを左から並べると、2進数の答え</b>になります。</p>
-  </div>;
+  </div>);
 }
 
 type CircuitColumn = { column: number; a: Bit; b: Bit; x: Bit; carry: Bit; sum: Bit; kind: 'half' | 'full'; place: string };
@@ -77,7 +77,7 @@ function FourBitCircuitAddition({ basis, onColumnChange }: { basis: 'basic' | 'n
       onColumnChange({ column: 3, a: first.left as Bit, b: first.right as Bit, x: 0, carry: first.outgoing as Bit, sum: first.result as Bit, kind: 'half', place: '1の位' }, '好きな4ビットを準備しました。まず1の位を半加算回路で見ます。');
     } catch (error) { setInputError(error instanceof Error ? error.message : '入力を確認してください。'); }
   };
-  return <div className="binary-addition-walkthrough">
+  return markStudyText(<div className="binary-addition-walkthrough">
     <div className="logic-panel-heading"><div><p className="logic-step-label">03-02「好きな4ビットで筆算を動かす」＋ CIRCUITS</p><h3>あら不思議！ 回路をつなぐと足し算になる</h3></div><div className={`binary-written-sum ${momentIndex === 7 ? 'is-complete' : ''}`} aria-label={`${left}たす${right}は${addition.fullResult}`}><span>　{left}₂</span><span>＋{right}₂</span><i /><strong>{momentIndex === 7 ? `${addition.fullResult}₂` : '□□□□₂'}</strong></div></div>
     <p className="binary-example-lead">03-02と同じように<strong>好きな4ビット</strong>を入れ、右端から「① 入力を見る → ② 加算器で計算」の2段階で進めます。</p>
     <div className="circuit-binary-inputs"><label>上の数<small>各列の入力A</small><input value={leftInput} onChange={event => setLeftInput(cleanBits(event.target.value))} inputMode="numeric" maxLength={4} aria-label="上の数、各列の入力A" /></label><b>＋</b><label>下の数<small>各列の入力B</small><input value={rightInput} onChange={event => setRightInput(cleanBits(event.target.value))} inputMode="numeric" maxLength={4} aria-label="下の数、各列の入力B" /></label><button type="button" onClick={applyInputs}>この数で準備</button></div>
@@ -111,7 +111,7 @@ function FourBitCircuitAddition({ basis, onColumnChange }: { basis: 'basic' | 'n
     </div>
     <p className="circuit-addition-final" aria-live="polite">{momentIndex === 7 ? `${left}₂ ＋ ${right}₂ ＝ ${addition.fullResult}₂。半加算回路と全加算回路で、前回の筆算と同じ答えができました。` : 'Cは左隣の位の入力Xへ、Sは答えの段へ。0の桁上がりも省略しません。'}</p>
     <div className="binary-walkthrough-controls"><button type="button" disabled={momentIndex < 0} onClick={() => setMoment(momentIndex - 1)}>← 1つ戻る</button><output>{momentIndex < 0 ? '開始前' : `${momentIndex + 1} / 8`}</output><button type="button" className="is-primary" disabled={momentIndex === 7} onClick={() => setMoment(momentIndex + 1)}>{momentIndex < 0 ? '開始' : momentIndex === 7 ? '完成' : '次へ →'}</button><button type="button" onClick={() => setMoment(-1)}>最初に戻す</button></div>
-  </div>;
+  </div>);
 }
 
 export function AdderLab() {
@@ -139,7 +139,7 @@ export function AdderLab() {
     }
   };
 
-  return <section className="logic-learning-section u27-section" id="adders">
+  return markStudyText(<section className="logic-learning-section u27-section" id="adders">
     <SectionHeading number="03" label="半加算回路・全加算回路 · 教科書 pp.78–79" title="足し算をするための回路を動かそう。" question="半加算回路と全加算回路は、0と1を足して、桁上がりCとその桁の和Sを作ります。" />
     <div className="adder-purpose"><strong>これを組み合わせると、コンピュータが2進数の足し算をできる。</strong><span>半加算回路：A＋B　／　全加算回路：A＋B＋下位から来たX</span></div>
     <div className="logic-panel adder-lab" id="adder-simulator">
@@ -160,5 +160,5 @@ export function AdderLab() {
       <FullAdderPractice onSimulate={setFromPractice} />
     </div>
     <StudyTerms number={3} />
-  </section>;
+  </section>);
 }

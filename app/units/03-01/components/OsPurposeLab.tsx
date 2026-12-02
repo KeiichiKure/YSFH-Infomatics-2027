@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Note, SectionHeading, StudyTerms } from './LessonParts';
+import { Note, SectionHeading, StudyTerms, markStudyText } from './LessonParts';
 import { SystemMascot } from './SystemMascot';
 
 const createdFiles = [
@@ -35,7 +35,7 @@ function FileLab() {
   const association = associations[extension];
   const matches = file.actual === extension;
   const chooseFile = (id: string) => { const next = createdFiles.find(item => item.id === id)!; setFileId(id); setExtension(next.actual); setOpened(false); };
-  return <div className="hw-panel file-story-panel">
+  return markStudyText(<div className="hw-panel file-story-panel">
     <div className="hw-panel-heading"><div><p className="step-label">01 · 操作支援</p><h3>拡張子を見て、誰に渡す？</h3></div><span className="print-badge"><small>プリント</small><b>18–21</b></span></div>
     <div className="extension-explainer"><b>拡張子とは？</b><p>ファイル名の最後にある「<strong>.jpg</strong>」「<strong>.mp3</strong>」などの文字です。OSくんはこれを手がかりに、どの種類のファイルか、どのアプリへ渡すかを判断します。</p><code>校外学習 <mark>.jpg</mark></code></div>
     <p><b>① まず、作ったファイルの中身を選ぶ</b></p>
@@ -50,7 +50,7 @@ function FileLab() {
     </div>
     <div className={`file-app-dialogue ${opened ? (matches ? 'is-correct' : 'is-wrong') : ''}`} role="status"><AppCharacter kind={association.kind} name={association.app} upset={opened && !matches} /><div className="speech-balloon">{opened ? matches ? <><b>{association.app}</b><p>{association.kind === 'music' ? '「♪ 音声を再生できたよ！」' : `「うん、${association.accepts}として正しく開けたよ！」`}</p></> : <><b>{association.app}</b><p>{appFailureLine(association.kind)}</p><small>アプリは自分が扱える形式として読み取ろうとします。ファイル名の拡張子だけを変えても、中身の形式は変換されません。</small></> : <><b>まだ開いていません</b><p>正しい拡張子、またはわざと違う拡張子を選び、アプリの表情と反応を比べよう。</p></>}</div></div>
     <Note title="拡張子を変えることと、形式を変換すること"><p>JPEG画像をPDF文書にしたい場合は、対応するアプリで「PDFとして書き出す」などの<strong>変換</strong>が必要です。ファイル名を「写真.pdf」にするだけでは、保存されているJPEGのデータは変わりません。</p><p>実際のOSやアプリには中身を調べて開けるものもあります。この実験では、拡張子による関連付けをわかりやすく単純化しています。</p></Note>
-  </div>;
+  </div>);
 }
 
 const platforms = [
@@ -83,7 +83,7 @@ function ApiAbstractionLab() {
   const [app, setApp] = useState(0);
   const current = platforms[platform];
   const currentApp = apps[app];
-  return <div className="hw-panel api-compare-panel">
+  return markStudyText(<div className="hw-panel api-compare-panel">
     <div className="hw-panel-heading"><div><p className="step-label">02 · 基本機能の提供</p><h3>OSがいない世界／いる世界</h3></div></div>
     <p>端末とアプリを切り替えて、「ポインタの位置を知る」ために誰が機器の違いへ対応するか比べよう。</p>
     <div className="compare-switch" aria-label="OSによる抽象化の比較"><button type="button" className={!withOs ? 'is-selected' : ''} aria-pressed={!withOs} onClick={() => setWithOs(false)}>OSの共通機能を使わない</button><button type="button" className={withOs ? 'is-selected' : ''} aria-pressed={withOs} onClick={() => setWithOs(true)}>OS＋APIを使う</button></div>
@@ -95,7 +95,7 @@ function ApiAbstractionLab() {
     <div className="implementation-matrix"><b>3つのアプリ × 3種類の入力機器</b>{withOs ? <p><strong>OS側：</strong>機器ごとの3つの対応　＋　<strong>アプリ側：</strong>各OSの共通APIを利用</p> : <p><strong>各アプリに同じ3種類</strong>を入れるため、3×3＝9通りの機器別処理が必要</p>}<div>{apps.map(appItem => <span key={appItem.name}><strong>{appItem.tool} {appItem.name}</strong><small>{withOs ? '共通API「位置を教えて」' : '🖱 マウス　👆 タッチ　✎ ペン'}</small></span>)}</div></div>
     <div className="hw-dialogue" role="status"><h4>{withOs ? 'OSくんが機器の違いを引き受ける' : '各アプリが機器の違いを引き受ける'}</h4><p>{withOs ? `${currentApp.name}は、${current.device}の細かな読み取り方をOSへ任せ、APIで共通化された位置を受け取れます。` : `${currentApp.name}自身に「${current.direct}」を書かなければ、この端末の入力を使えません。`}</p></div>
     <Note title="OSが違っても、まったく同じAPI？"><p>Windows・Android・iPadOSなどでは、実際のAPIやアプリの作り方が異なります。そのためアプリには対応OS向けの版が必要です。ただし、<strong>対応するOSの中では、OSが機器の違いを吸収する</strong>ため、アプリがすべての製品を個別に制御する必要を減らせます。</p></Note>
-  </div>;
+  </div>);
 }
 
 type TaskId = 'print' | 'save' | 'music';
@@ -142,7 +142,7 @@ function ResourceManagerLab() {
     }).filter(job => job.phase < 3);
     setJobs(nextJobs); setMessage(`OSくん「空いているCPUや機器へ割り当てたよ」 ${advanced.join('／')}`);
   };
-  return <div className="hw-panel resource-story-panel">
+  return markStudyText(<div className="hw-panel resource-story-panel">
     <div className="hw-panel-heading"><div><p className="step-label">03 · 資源の有効利用</p><h3>OSくんは「空いている係」を見つける</h3></div></div>
     <div className="compare-switch"><button type="button" className={!managed ? 'is-selected' : ''} onClick={() => reset(false)}>資源を管理しない</button><button type="button" className={managed ? 'is-selected' : ''} onClick={() => reset(true)}>OSが資源を管理する</button></div>
     <div className="resource-mission"><b>実験：3つの仕事を、続けて依頼してみよう</b><p>管理しない場合は2つ目で止まります。OSが管理する場合は複数の依頼を受け付け、空いた係へ割り当てます。</p></div>
@@ -153,7 +153,7 @@ function ResourceManagerLab() {
     <div className={`resource-speech ${blocked ? 'is-blocked' : ''}`} role="status">{managed ? <SystemMascot name="os" label="管理するOSくん" portrait /> : <LazyComputer />}<div className="speech-balloon"><h4>{blocked ? '× いま仕事中！ 次は待って！' : managed ? '空いている係へ割り当てるよ' : '1つずつしか受け付けられないよ'}</h4><p>{message}</p></div></div>
     <Note title="同時に見えるのは、なぜ？"><p>CPUが計算している間、プリンタやSSDは別の仕事をできます。OSは各仕事の状態を見て、空いている資源へ仕事を割り当てます。短い時間で処理を切り替えることで、複数のアプリが並行して進んでいるようにも見えます。</p><p>実際には切り替えの負担や資源の取り合いもあるため、仕事を増やせば必ず速くなるわけではありません。</p></Note>
     <aside className="hw-writeback"><b>プリント「OSの目的」へ</b><p>操作支援／基本機能の提供／資源の有効利用を、今の3つの体験から説明しよう。</p></aside>
-  </div>;
+  </div>);
 }
 
 export function OsPurposeLab() {

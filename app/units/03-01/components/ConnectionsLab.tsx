@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { connections, connectionQuestions } from './lessonData';
-import { Note } from './LessonParts';
+import { Note, markStudyText } from './LessonParts';
 
 function ConnectionIllustration({ id }: { id: string }) {
   if (id === 'bluetooth') return <span className="connection-picture wireless bluetooth-picture" aria-hidden="true"><i className="device-phone" /><i className="radio-wave">)))</i><i className="device-earbuds" /></span>;
@@ -39,7 +39,7 @@ export function ConnectionsLab() {
     }
   };
   const restart = () => { setQuestion(0); setAnswer(null); setSolved(new Set()); setAttempts(0); setCorrectAttempts(0); };
-  return <div className="hw-panel hw-connection-quiz">
+  return markStudyText(<div className="hw-panel hw-connection-quiz">
     <div className="hw-panel-heading"><div><p className="step-label">CONNECTION QUIZ</p><h3>何と何を、どうつなぐ？</h3></div><span className="print-badge"><small>プリント</small><b>4–10</b></span></div>
     <p>つなぎたい2つの機器と目的を見て、使える接続を選ぼう。選ぶと、その場で理由がわかります。</p>
     <div className="connection-question-card">
@@ -56,5 +56,5 @@ export function ConnectionsLab() {
     {solved.size === connectionQuestions.length && <div className="connection-celebration" role="status"><span aria-hidden="true">🎉</span><div><b>8問すべて正解！ やったね！</b><p>端子の形、送る情報、距離を見分けて接続を選べました。</p></div></div>}
     <div className="hw-controls"><button type="button" disabled={question === 0} onClick={() => { setQuestion(question - 1); setAnswer(null); }}>← 前の問題</button><output>{question + 1} / {connectionQuestions.length}</output><button type="button" disabled={question === connectionQuestions.length - 1} onClick={() => { setQuestion(question + 1); setAnswer(null); }}>次の問題 →</button><button type="button" onClick={restart}>最初から</button></div>
     <Note title="有線・無線の図と端子を見比べる"><div className="connection-reference">{connections.map(item => <div key={item.id}><div className="reference-visual"><ConnectorShape id={item.id} /><ConnectionIllustration id={item.id} /></div><b>{item.name}</b><strong>{item.shape}</strong><p>{item.detail}</p></div>)}</div><p>Type-Cは端子の形の名前です。同じ形でも映像出力・速度・給電などの機能が同じとは限りません。Bluetoothの通信距離も機器や障害物などで変わります。</p></Note>
-  </div>;
+  </div>);
 }

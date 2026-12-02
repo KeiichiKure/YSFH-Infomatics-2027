@@ -4,7 +4,7 @@ import Image from 'next/image';
 import { useMemo, useState } from 'react';
 import arithmeticMascot from '@/public/images/03-01-mascot-arithmetic.png';
 import { buildAdditionTrace, normalizeBits, signedValue, subtractWithComplement, twosComplement } from './binaryModels';
-import { PracticeCelebration, PrintBadge, SectionHeading, StudyTerms } from './LessonParts';
+import { PracticeCelebration, PrintBadge, SectionHeading, StudyTerms, markStudyText } from './LessonParts';
 
 const complementProblems = [
   { id: '8', value: '0001', answer: '1111' }, { id: '9', value: '0110', answer: '1010' }, { id: '10', value: '0111', answer: '1001' },
@@ -21,13 +21,13 @@ function BitAnswerInput({ id, label, answer, onAnimate, onStateChange }: { id: s
   const [state, setState] = useState<CheckState>();
   function update(next: string) { setValue(next.replace(/[^01]/g, '').slice(0, 4)); setState(undefined); onStateChange(id, undefined); }
   function check() { const next = value.length !== 4 ? 'empty' : value === answer ? 'correct' : 'wrong'; setState(next); onStateChange(id, next); }
-  return <article className={state ? `is-${state}` : ''}>
+  return markStudyText(<article className={state ? `is-${state}` : ''}>
     <small>プリント練習{id}</small><h4>{label}</h4>
     <label><span>4ビットの答え</span><input value={value} onChange={event => update(event.target.value)} inputMode="numeric" maxLength={4} placeholder="0000" aria-label={`プリント練習${id}の答え`} /></label>
     <button type="button" onClick={check}>答え合わせ</button>
     {state === 'wrong' && <button type="button" className="secondary-practice-button" onClick={onAnimate}>上のアニメーションで確認</button>}
     <p role="status">{state === 'correct' ? '✓ 正解！' : state === 'wrong' ? '× もう一度。アニメーションで途中を確認しよう。' : state === 'empty' ? '4桁すべてを入力してください。' : '　'}</p>
-  </article>;
+  </article>);
 }
 
 export function ComplementLab() {
@@ -81,7 +81,7 @@ export function ComplementLab() {
     document.getElementById('arithmetic-animation')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
-  return <section className="learning-section u27-section" id="complement">
+  return markStudyText(<section className="learning-section u27-section" id="complement">
     <SectionHeading number="02" label="補数 · 教科書 pp.72–73" title="元の数を残し、コピーを反転しよう。" question="1桁ずつ反転し、式を作ってから1を加える筆算まで確認します。" />
     <div className="why-complement-scene">
       <Image src={arithmeticMascot} alt="加算回路だけで計算したい演算装置のマスコット" />
@@ -115,7 +115,6 @@ export function ComplementLab() {
       <div className="binary-step-controls embedded-step-controls"><button type="button" disabled={phase < 5} onClick={() => setPhase(Math.max(4, phase - 1))}>← 1つ戻る</button><output>{phase < 5 ? 'ステップ1の後' : phase === 5 ? '式を準備' : `＋1の筆算 ${plusCount}/4`}</output><button type="button" className={phase === 5 ? 'is-primary' : ''} disabled={phase < 5 || phase === 9} onClick={() => setPhase(phase + 1)}>{phase === 5 ? '計算を始める' : phase < 9 ? '次へ →' : '完了'}</button><button type="button" onClick={() => setPhase(0)}>最初に戻す</button></div>
       <div className={`arithmetic-dialogue complement-dialogue ${phase === 9 ? 'is-conclusion' : ''}`} role="status"><Image src={arithmeticMascot} alt="補数を作る演算装置のマスコット" /><div className="speech-balloon"><span>演算装置くん</span><h4>{phase === 0 ? '元のカードは、その場所に残すよ。' : phase <= 4 ? `${bits[phase - 1]}をコピーして回すと、下では${complement.inverted[phase - 1]}になる。` : phase === 5 ? '反転した数と＋0001で式を作ったよ。' : phase < 9 ? '右端から、1を加算中。' : `${bits}の2の補数は、${complement.result}とわかったね！`}</h4><p>{phase <= 4 ? `反転 ${flipCount} / 4 桁` : phase === 5 ? '＋1の式を準備' : phase < 9 ? `＋1の筆算 ${plusCount} / 4 桁` : `元の数 ${bits} → 2の補数 ${complement.result}`}</p></div></div>
       <SignBitExplorer />
-      <div className="print-term-strip"><span><small>プリント空欄</small><b>5</b><strong>減算</strong></span><span><small>プリント空欄</small><b>6</b><strong>加算</strong></span><span><small>プリント空欄</small><b>7</b><strong>符号ビット</strong></span></div>
     </div>
 
     <div className="binary-panel worksheet-practice"><div className="binary-panel-heading"><div><p className="step-label">YOUR TURN</p><h3>2の補数を自分で求めよう</h3></div><PrintBadge kind="練習" numbers="8〜10" /></div><div className="practice-grid three-columns">{complementProblems.map(problem => <BitAnswerInput key={problem.id} id={problem.id} label={`${problem.value} の2の補数`} answer={problem.answer} onAnimate={() => loadComplement(problem.value)} onStateChange={(id, state) => setComplementChecks(previous => ({ ...previous, [id]: state }))} />)}</div>{complementComplete && <PracticeCelebration message="反転して1を足す手順を、3問すべて使いこなせました。" />}</div>
@@ -163,7 +162,7 @@ export function ComplementLab() {
 
     <div className="binary-panel worksheet-practice"><div className="binary-panel-heading"><div><p className="step-label">YOUR TURN</p><h3>プリントの計算を自分で確かめよう</h3></div><PrintBadge kind="練習" numbers="11〜16" /></div><p className="practice-method-note"><strong>減算は補数を使って求めよう。</strong>引く数の2の補数を作り、引かれる数との加算に直して計算します。</p><div className="practice-grid three-columns">{calculationProblems.map(problem => <BitAnswerInput key={problem.id} id={problem.id} label={`${problem.left} ${problem.operator} ${problem.right}`} answer={problem.answer} onAnimate={problem.operator === '－' ? () => loadSubtraction(problem.left, problem.right) : () => loadAddition(problem.left, problem.right)} onStateChange={(id, state) => setCalculationChecks(previous => ({ ...previous, [id]: state }))} />)}</div>{calculationComplete && <PracticeCelebration message="補数を使う減算まで、6問すべて正解です。" />}</div>
     <StudyTerms number={2} />
-  </section>;
+  </section>);
 }
 
 function SignBitExplorer() {
@@ -180,7 +179,7 @@ function SignBitExplorer() {
   const unsignedTerms = [...normalized].map((bit, index) => bit === '1' ? 2 ** (width - index - 1) : null).filter((item): item is number => item !== null);
   const signedTerms = [...valueBits].map((bit, index) => bit === '1' ? 2 ** (width - index - 2) : null).filter((item): item is number => item !== null);
   function changeWidth(next: 4 | 8) { setWidth(next); setValue(next === 4 ? '1011' : '10001011'); }
-  return <div className="sign-bit-explorer">
+  return markStudyText(<div className="sign-bit-explorer">
     <div><p className="step-label">SIGN BIT LAB</p><h4>同じビット列を「符号なし／符号付き」で読む</h4></div>
     <div className="binary-tabs"><button type="button" className={width === 4 ? 'is-active' : ''} onClick={() => changeWidth(4)}>4ビット</button><button type="button" className={width === 8 ? 'is-active' : ''} onClick={() => changeWidth(8)}>8ビット</button></div>
     <label className="sign-input">0と1を入力<input value={value} onChange={event => setValue(event.target.value.replace(/[^01]/g,'').slice(0,width))} inputMode="numeric" maxLength={width} /></label>
@@ -190,5 +189,5 @@ function SignBitExplorer() {
       <div><small>2の補数（符号付き）で読む</small><b>{normalized}₂ ＝ {signed}</b>{normalized[0] === '0' ? <p>符号ビットが0なのでプラス。符号ビットを除くと <strong>{valueBits}₂</strong>。{signedTerms.join(' ＋ ') || '0'} ＝ {signed} なので、答えは ＋{signed} です。</p> : <p>符号ビットが1なのでマイナス。符号ビットを除いた <strong>{valueBits}₂</strong> を反転して {[...valueBits].map(bit => bit === '0' ? '1' : '0').join('')}、さらに1を加えると <strong>{magnitudeDisplayBits}₂＝{magnitude}</strong>。よって −{magnitude} です。</p>}</div>
     </div>
     <p className="range-note">{width}ビットの範囲：符号なし 0〜{2**width-1} ／ 符号付き −{2**(width-1)}〜{2**(width-1)-1}。符号に1ビット使うため、表せる正の最大値が小さくなります。</p>
-  </div>;
+  </div>);
 }

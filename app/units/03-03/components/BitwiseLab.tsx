@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from 'react';
 import { ColorMaskLab } from './ColorMaskLab';
-import { Note, PrintBadge, SectionHeading, StudyTerms } from './LessonParts';
+import { Note, SectionHeading, StudyTerms, markStudyText } from './LessonParts';
 import { bitwiseOperation, type BitwiseOperation } from './logicModels';
 
 const operationInfo: Record<BitwiseOperation, { defaultMask: string; term: string; shortAction: string; action: string; badge: string }> = {
@@ -25,10 +25,10 @@ export function BitwiseLab() {
   const chooseOperation = (next: BitwiseOperation) => { setOperation(next); setExecutedResult(null); };
   const reset = () => { setSource('11001011'); setMasks(previous => ({ ...previous, [operation]: info.defaultMask })); setExecutedResult(null); };
 
-  return <section className="logic-learning-section u27-section" id="bitwise">
+  return markStudyText(<section className="logic-learning-section u27-section" id="bitwise">
     <SectionHeading number="04" label="論理演算 · 教科書 p.79" title="8個の回路で、ビット列を一気に操作。" question="元のビットとマスクを変え、実行ボタンで8桁をまとめて計算しよう。" />
     <div className="logic-panel bitwise-lab">
-      <div className="logic-panel-heading"><div><p className="logic-step-label">BIT MASK LAB</p><h3>ビットクリア・ビットセット・ビット反転</h3></div><div className="badge-pair"><PrintBadge numbers="42" /><PrintBadge numbers="43" /></div></div>
+      <div className="logic-panel-heading"><div><p className="logic-step-label">BIT MASK LAB</p><h3>ビットクリア・ビットセット・ビット反転</h3></div></div>
       <div className="bitwise-term-intro"><b>演算と操作名をセットで覚えよう</b><p>マスクを使うと、変えたい桁だけを0にしたり、1にしたり、反転したりできます。</p></div>
       <div className="bitwise-tabs" aria-label="ビット演算の用語解説">{(['AND', 'OR', 'XOR'] as const).map(item => <button type="button" key={item} className={operation === item ? 'is-selected' : ''} aria-pressed={operation === item} onClick={() => chooseOperation(item)}><b>{item}</b><strong>{operationInfo[item].term}</strong><span>{operationInfo[item].shortAction}</span></button>)}</div>
       <div className="bitwise-story"><span>{info.badge}</span><h4>{operation}で行う「{info.term}」</h4><p>{info.action}</p></div>
@@ -45,5 +45,5 @@ export function BitwiseLab() {
       <Note title="NOTとXORの「反転」は、何が違う？"><p><strong>NOT</strong>は入力したすべてのビットを反転します。<strong>XOR</strong>はマスクが1の場所だけを反転できるので、変えたい位置を選べます。</p></Note>
     </div>
     <StudyTerms number={4} />
-  </section>;
+  </section>);
 }

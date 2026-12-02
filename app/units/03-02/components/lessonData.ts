@@ -33,12 +33,6 @@ export const sections: LearningSection[] = [
   { id: 'errors', number: 4, label: '演算誤差', worksheetLabel: '05 · 空欄22' },
 ];
 
-const termBlanks: Partial<Record<string, string[]>> = {
-  符号ビット: ['7'],
-  '符号部・指数部・仮数部': ['19〜21'],
-  丸め誤差: ['22'],
-};
-
 export const importantTerms: ImportantTerm[] = reviewTerms.map(({ section, term, meaning }) => ({
-  id: term, term, definition: meaning, sectionId: sections[section - 1].id, worksheetBlanks: termBlanks[term],
+  id: term, term, definition: meaning, sectionId: sections[section - 1].id,
 }));

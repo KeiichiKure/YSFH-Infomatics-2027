@@ -84,7 +84,7 @@ const additionalTerms = [
 export const importantTerms: ImportantTerm[] = [
   ...worksheetTerms.map(({ number, section, term, meaning }) => ({
     id: 'worksheet-' + number,
-    term, definition: meaning, sectionId: sections[section - 1].id, worksheetBlanks: [String(number)],
+    term, definition: meaning, sectionId: sections[section - 1].id,
   })),
   ...additionalTerms.map(({ section, term, meaning }) => ({
     id: term, term, definition: meaning, sectionId: sections[section - 1].id,

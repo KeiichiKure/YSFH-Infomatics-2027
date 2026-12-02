@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from 'react';
 import { approximateBinaryFraction, binaryFractionTrace, formatBits, simulateUnsignedAddition } from './binaryModels';
-import { PrintBadge, SectionHeading, StudyTerms } from './LessonParts';
+import { SectionHeading, StudyTerms, markStudyText } from './LessonParts';
 
 type Experiment = 'overflow' | 'underflow' | 'truncation' | 'information' | 'cancellation';
 type PrecisionMode = 'custom' | 'single' | 'double';
@@ -265,11 +265,11 @@ export function ErrorLab() {
   }
   function chooseExperiment(next: Experiment) { setExperiment(next); setRun(0); }
 
-  return <section className="learning-section u27-section" id="errors">
+  return markStudyText(<section className="learning-section u27-section" id="errors">
     <SectionHeading number="04" label="コンピュータによる演算誤差 · 教科書 p.75" title="まず試して、値が変わる瞬間を見よう。" question="限られたビットへ保存すると、本来の値とどんな差が生まれるだろう？" />
 
     <div className="binary-panel rounding-lab">
-      <div className="binary-panel-heading"><div><p className="step-label">ROUNDING LAB</p><h3>好きな小数を2進数へ直してみる</h3></div><PrintBadge numbers="22" /></div>
+      <div className="binary-panel-heading"><div><p className="step-label">ROUNDING LAB</p><h3>好きな小数を2進数へ直してみる</h3></div></div>
       <div className="fraction-presets" aria-label="変換する10進小数を選ぶ">{[0.1, 0.25, 0.3, 0.5, 0.7].map(value => <button type="button" className={Number(fractionText) === value ? 'is-active' : ''} onClick={() => resetRounding(value)} key={value}>{value}</button>)}</div>
       <label className="decimal-custom-input">自分で入力（0より大きく1より小さい数）<input type="text" inputMode="decimal" maxLength={16} value={fractionText} onChange={event => setFractionText(event.target.value)} aria-invalid={Boolean(fractionError)} /></label>
       {fractionError && <p className="input-validation-message" role="alert"><b>！入力を確認</b>{fractionError}<span>入力が正しくなるまで、変換結果は表示しません。</span></p>}
@@ -370,7 +370,6 @@ export function ErrorLab() {
       </div>}
     </div>
     <details className="learn-more practical-error-notes"><summary>発展：Excel・スプレッドシートではどうなる？</summary><div><p>上の実験は、仕組みを見やすくするため、主に<strong>4ビット（桁落ちは8ビット）の学習モデル</strong>を使っています。実際の表計算ソフトはもっと多くのビットを使うため、同じ小さな数では誤差が見えないことがあります。誤差がなくなったのではなく、細かく保存できているためです。</p><div className="spreadsheet-challenges"><article><b>丸め・桁落ちを試す</b><code>=1-0.9-0.1</code><span>表示桁数を増やし、0に非常に近い値が残るか確認。</span></article><article><b>情報落ちを試す</b><code>=(10^16+1)-10^16</code><span>本来は1。ソフトの保存・表示方法で結果を比べる。</span></article><article><b>実用上の工夫</b><span>表示時に丸める、より多くのビットを使う、金額を整数で扱う、足す順序を工夫することで影響を小さくします。</span></article></div><p className="practical-caution">結果はソフトや設定で異なります。式と表示桁数を一緒に記録しましょう。</p></div></details>
-    <div className="print-term-strip single-term"><span><small>プリント空欄</small><b>22</b><strong>丸め誤差</strong></span></div>
     <StudyTerms number={4} />
-  </section>;
+  </section>);
 }

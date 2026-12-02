@@ -11,13 +11,10 @@ export const sections: LearningSection[] = [
 const sectionByWorksheet = { 1: sections[0].id, 2: sections[2].id, 3: sections[3].id };
 
 export const importantTerms: ImportantTerm[] = reviewTerms.flatMap(({ section, term, detail }) => {
-  const gate = Object.values(gateInfo).find(({ japanese }) => japanese === term);
-  const blank = detail.match(/プリント空欄(\d+)です。$/);
   const entry = {
     id: term, term, definition: detail.replace(/プリント空欄\d+です。$/, ''), sectionId: sectionByWorksheet[section],
-    worksheetBlanks: gate ? [String(gate.number)] : blank ? [blank[1]] : undefined,
   };
   return term === gateInfo.NAND.japanese
-    ? [entry, { ...entry, sectionId: sections[1].id, worksheetBlanks: ['33'] }]
+    ? [entry, { ...entry, sectionId: sections[1].id }]
     : [entry];
 });

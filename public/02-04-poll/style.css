@@ -27,6 +27,7 @@ button, .tabs button { font-size: 16px; min-height: 44px; }
 .poll-activity .tabs { margin-block: 6px 8px; }
 .poll-activity :is(.activity-heading,.toolbar) { margin-bottom: 6px; }
 .poll-activity > .actions { margin-top: 8px; }
+.poll-study-term { color: inherit; background: transparent; text-decoration: underline 3px #b95b46; text-underline-offset: .19em; }
 .poll-result-details { display: grid; gap: 14px; margin-top: 14px; padding-top: 14px; border-top: 1px solid #b8d0c3; }
 .poll-result-details .reasons { margin: 0; }
 .poll-result-details .reason-grid { align-items: start; }

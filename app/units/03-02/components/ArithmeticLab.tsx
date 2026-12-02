@@ -4,7 +4,7 @@ import Image from 'next/image';
 import { useEffect, useMemo, useState } from 'react';
 import arithmeticMascot from '@/public/images/03-01-mascot-arithmetic.png';
 import { buildAdditionTrace, buildSchoolSubtractionTrace, normalizeBits, type ArithmeticOperation } from './binaryModels';
-import { PracticeCelebration, PrintBadge, SectionHeading, StudyTerms } from './LessonParts';
+import { PracticeCelebration, PrintBadge, SectionHeading, StudyTerms, markStudyText } from './LessonParts';
 
 const worksheetProblems = [
   { id: '1', operation: 'add', left: '1001', right: '0101', answer: '1110' },
@@ -108,7 +108,7 @@ export function ArithmeticLab() {
     setChecks(previous => ({ ...previous, [id]: value.length !== 4 ? 'empty' : value === answer ? 'correct' : 'wrong' }));
   }
 
-  return <section className="learning-section u27-section" id="arithmetic">
+  return markStudyText(<section className="learning-section u27-section" id="arithmetic">
     <SectionHeading number="01" label="2進数の加算と減算 · 教科書 p.72" title="右の桁から、1つずつ確かめよう。" question="見る、計算する、2進数へ変える、筆算へ置く。4段階に分けて進めます。" />
     <div className="binary-panel arithmetic-panel" id="arithmetic-animation">
       <div className="binary-panel-heading"><div><p className="step-label">CUSTOM ANIMATION</p><h3>好きな4ビットで筆算を動かす</h3></div><span className="binary-model-badge">説明用アニメーション</span></div>
@@ -133,22 +133,22 @@ export function ArithmeticLab() {
 
     <div className="binary-panel worksheet-practice" id="arithmetic-practice"><div className="binary-panel-heading"><div><p className="step-label">YOUR TURN</p><h3>プリントを解いて、答えを入力しよう</h3></div><PrintBadge kind="練習" numbers="1〜4" /></div><p className="practice-instruction">まず自分で答えます。間違えたときだけ、その問題を上のアニメーションへ読み込めます。</p><div className="practice-grid">{worksheetProblems.map(problem => { const state = checks[problem.id]; return <article className={state ? `is-${state}` : ''} key={problem.id}><small>プリント練習{problem.id}</small><h4>{problem.left} {problem.operation === 'add' ? '＋' : '－'} {problem.right}</h4><label><span>4ビットの答え</span><input value={answers[problem.id] ?? ''} onChange={event => updateAnswer(problem.id, event.target.value)} inputMode="numeric" maxLength={4} placeholder="0000" aria-label={`プリント練習${problem.id}の答え`} /></label><button type="button" onClick={() => checkAnswer(problem.id, problem.answer)}>答え合わせ</button>{state === 'wrong' && <button type="button" className="secondary-practice-button" onClick={() => loadProblem(problem)}>上のアニメーションで確認</button>}<p role="status">{state === 'correct' ? '✓ 正解！' : state === 'wrong' ? '× もう一度。アニメーションで途中を確認できます。' : state === 'empty' ? '4桁すべてを入力してください。' : '　'}</p></article>; })}</div>{allPracticeCorrect && <PracticeCelebration message="加算と減算の4問を、自分の力で解き切りました。" />}</div>
     <StudyTerms number={1} />
-  </section>;
+  </section>);
 }
 
 function AdditionMoment({ moment, step }: { moment: Moment; step: ReturnType<typeof buildAdditionTrace>['steps'][number] }) {
   const total = step.left + step.right + step.incoming;
   const isOnesPlace = step.column === 3;
   const expression = isOnesPlace ? `${step.left} ＋ ${step.right}` : `${step.incoming} ＋ ${step.left} ＋ ${step.right}`;
-  if (moment.kind === 'inspect') return <div className="micro-moment" key={`inspect-${step.column}`}><em>① 見る</em><h4>上から順に、この桁の数字を集める</h4><div className="large-calc">{isOnesPlace ? <>{step.left} ＋ {step.right}</> : <><span className="incoming-carry">{step.incoming}</span> ＋ {step.left} ＋ {step.right}</>}</div><p>{isOnesPlace ? '1の位には前の桁から来る桁上がりがないので、上の数と下の数だけを足します。' : '前の桁から来た桁上がり → 上の数 → 下の数、の順に足します。桁上がりが0でも省略しません。'}</p></div>;
-  if (moment.kind === 'decimal') return <div className="micro-moment" key={`decimal-${step.column}`}><em>② まず10進数で計算</em><h4>{expression} ＝ <b>{total}</b></h4><p>今は答えの{total}だけを確認します。</p></div>;
-  if (moment.kind === 'binary') return <div className="micro-moment" key={`binary-${step.column}`}><em>③ 2進数へ変える</em><div className="number-morph"><span>{total}</span><i>2進数では</i><strong>{total.toString(2)}₂</strong></div><p>{total}₁₀を2進数へ直すと{total.toString(2)}₂です。</p></div>;
-  return <div className="micro-moment" key={`place-${step.column}`}><em>④ 筆算へ置く</em><div className="split-result"><span className="carry-token"><small>桁上がり（C）</small><b>{step.outgoing}</b></span><i>と</i><span className="write-token"><small>この桁に残る数（S）</small><b>{step.result}</b></span></div><p>Cは左隣の位へ、Sは答えの段へ置きます。Cが0のときも省略しません。</p></div>;
+  if (moment.kind === 'inspect') return markStudyText(<div className="micro-moment" key={`inspect-${step.column}`}><em>① 見る</em><h4>上から順に、この桁の数字を集める</h4><div className="large-calc">{isOnesPlace ? <>{step.left} ＋ {step.right}</> : <><span className="incoming-carry">{step.incoming}</span> ＋ {step.left} ＋ {step.right}</>}</div><p>{isOnesPlace ? '1の位には前の桁から来る桁上がりがないので、上の数と下の数だけを足します。' : '前の桁から来た桁上がり → 上の数 → 下の数、の順に足します。桁上がりが0でも省略しません。'}</p></div>);
+  if (moment.kind === 'decimal') return markStudyText(<div className="micro-moment" key={`decimal-${step.column}`}><em>② まず10進数で計算</em><h4>{expression} ＝ <b>{total}</b></h4><p>今は答えの{total}だけを確認します。</p></div>);
+  if (moment.kind === 'binary') return markStudyText(<div className="micro-moment" key={`binary-${step.column}`}><em>③ 2進数へ変える</em><div className="number-morph"><span>{total}</span><i>2進数では</i><strong>{total.toString(2)}₂</strong></div><p>{total}₁₀を2進数へ直すと{total.toString(2)}₂です。</p></div>);
+  return markStudyText(<div className="micro-moment" key={`place-${step.column}`}><em>④ 筆算へ置く</em><div className="split-result"><span className="carry-token"><small>桁上がり（C）</small><b>{step.outgoing}</b></span><i>と</i><span className="write-token"><small>この桁に残る数（S）</small><b>{step.result}</b></span></div><p>Cは左隣の位へ、Sは答えの段へ置きます。Cが0のときも省略しません。</p></div>);
 }
 
 function SubtractionMoment({ moment, step, place }: { moment: Moment; step: ReturnType<typeof buildSchoolSubtractionTrace>['steps'][number]; place: string }) {
-  if (moment.kind === 'inspect') return <div className="micro-moment" key={`sub-inspect-${step.column}`}><em>① 見る</em><h4>{step.before[step.column]} から {step.right} は引ける？</h4><p>{step.before[step.column] < step.right ? '引けないので、左の桁から1を借ります。' : '引けるので、そのまま計算します。'}</p></div>;
-  if (moment.kind === 'borrow') { const frame = step.borrowFrames[moment.borrowIndex!]; return <div className="micro-moment borrow-moment" key={`borrow-${step.column}-${moment.borrowIndex}`}><em>② 借りた1を動かす</em><div className="borrow-hop"><span>{placeNames[frame.from]}の位から<b>1</b></span><i>→</i><span>{placeNames[frame.to]}の位では<b>10₂＝2</b></span></div><p>{frame.to < step.column ? '受け取った2から1を右へ貸すので、この桁には1が残ります。' : `${place}の位へ2が届きました。`}</p></div>; }
-  if (moment.kind === 'decimal') return <div className="micro-moment" key={`sub-calc-${step.column}`}><em>③ 計算する</em><h4>{step.available} － {step.right} ＝ <b>{step.result}</b></h4><p>借りた後の、今ある数字で引き算します。</p></div>;
-  return <div className="micro-moment" key={`sub-place-${step.column}`}><em>④ 筆算へ置く</em><div className="write-one-result"><small>{place}の位の答え</small><b>{step.result}</b></div><p>答えの段へ数字を移しました。</p></div>;
+  if (moment.kind === 'inspect') return markStudyText(<div className="micro-moment" key={`sub-inspect-${step.column}`}><em>① 見る</em><h4>{step.before[step.column]} から {step.right} は引ける？</h4><p>{step.before[step.column] < step.right ? '引けないので、左の桁から1を借ります。' : '引けるので、そのまま計算します。'}</p></div>);
+  if (moment.kind === 'borrow') { const frame = step.borrowFrames[moment.borrowIndex!]; return markStudyText(<div className="micro-moment borrow-moment" key={`borrow-${step.column}-${moment.borrowIndex}`}><em>② 借りた1を動かす</em><div className="borrow-hop"><span>{placeNames[frame.from]}の位から<b>1</b></span><i>→</i><span>{placeNames[frame.to]}の位では<b>10₂＝2</b></span></div><p>{frame.to < step.column ? '受け取った2から1を右へ貸すので、この桁には1が残ります。' : `${place}の位へ2が届きました。`}</p></div>); }
+  if (moment.kind === 'decimal') return markStudyText(<div className="micro-moment" key={`sub-calc-${step.column}`}><em>③ 計算する</em><h4>{step.available} － {step.right} ＝ <b>{step.result}</b></h4><p>借りた後の、今ある数字で引き算します。</p></div>);
+  return markStudyText(<div className="micro-moment" key={`sub-place-${step.column}`}><em>④ 筆算へ置く</em><div className="write-one-result"><small>{place}の位の答え</small><b>{step.result}</b></div><p>答えの段へ数字を移しました。</p></div>);
 }

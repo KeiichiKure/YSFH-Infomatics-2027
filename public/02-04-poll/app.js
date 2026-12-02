@@ -15,6 +15,8 @@
   const transient=e=>/通信|接続|集中|同時|実行|タイム|サービス|ネットワーク|サーバー|Lock|wait|timeout|Service|Too many|invoked|Failed to fetch/i.test(e.message);
   function el(tag,attrs,...children){const n=document.createElement(tag);Object.entries(attrs||{}).forEach(([k,v])=>{if(k.startsWith('on'))n.addEventListener(k.slice(2),v);else if(k==='class')n.className=v;else if(k==='value')n.value=v;else if(k==='disabled')n.disabled=v;else n.setAttribute(k,String(v));});children.flat().forEach(c=>{if(c!=null)n.append(c instanceof Node?c:document.createTextNode(String(c)));});return n;}
   const button=(label,fn,attrs)=>el('button',{type:'button',onclick:fn,...attrs},label);
+  const methods=/(直接・非同期|間接・非同期|直接・同期|間接・同期)/;
+  function studyTerms(text){return text.split(methods).map((part,i)=>i%2 ? el('mark',{class:'poll-study-term'},part) : part);}
   function embed(){const p=new URLSearchParams(location.search);return window.POLL_EMBED||{channel:p.get('channel'),parentOrigin:p.get('parentOrigin')};}
   function align(){const e=embed();if(top!==window&&e.parentOrigin)top.postMessage({type:'cm-poll-align',channel:e.channel},e.parentOrigin);}
   function heading(label){return el('header',{class:'activity-heading'},el('h2',{},'この場面なら、どう伝える？'),el('span',{class:'badge'},label),!editing?button('最新の結果に更新',()=>{if(!refreshing&&Date.now()-lastRefresh>=2000)refresh();}):null,button('画面に合わせる',align),button('参加方法を変える',leave,{disabled:busy||Boolean(pending)}));}
@@ -96,7 +98,7 @@
     const groups=C.choices.map((label,i)=>{
       const list=view.reasons.filter(r=>r.choice===i);
       const card=r=>el('p',{class:'reason-card'},r.reason);
-      const group=el('section',{class:'reason-group'},el('h4',{},label+' · 理由 '+list.length+'件'),
+      const group=el('section',{class:'reason-group'},el('h4',{},studyTerms(label), ' · 理由 '+list.length+'件'),
         list.length ? list.slice(0,2).map(card) : el('p',{class:'empty'},'共有されている理由は、まだありません。'));
       if(list.length>2){
         const extra=el('details',{class:'reason-more',ontoggle:e=>{
@@ -112,8 +114,8 @@
       el('div',{class:'reason-grid'},groups));
   }
   function organize(t){
-    return el('div',{class:'layout'},el('section',{class:'scene'},el('h3',{},'伝え方の良さと課題を整理する'),t.points.map(p=>el('p',{},p)),
-      el('p',{},'直接・非同期：対面の会話自体は同期です。事前に文章を送り、後で会う案は「間接・非同期＋直接・同期」の組合せです。')),
+    return el('div',{class:'layout'},el('section',{class:'scene'},el('h3',{},'伝え方の良さと課題を整理する'),t.points.map(p=>el('p',{},studyTerms(p))),
+      el('p',{},studyTerms('直接・非同期：対面の会話自体は同期です。事前に文章を送り、後で会う案は「間接・非同期＋直接・同期」の組合せです。'))),
       el('section',{class:'panel'},el('div',{class:'question'},el('b',{},'ペアで考えよう'),el('p',{},t.question)),el('div',{class:'question'},el('b',{},'追加で考えるなら'),el('p',{},t.extra))));
   }
   function render(){
@@ -125,7 +127,7 @@
       const textarea=el('textarea',{id:'vote-reason',rows:'3',maxlength:'400',value:draft,disabled:busy||Boolean(pending),placeholder:'任意・200字以内。良いところと気になるところを書いてもOK。',oninput:e=>{draft=e.target.value;saveDraft();document.getElementById('send-vote').disabled=busy||connecting||!auth||choice===null||[...draft.trim()].length>200;document.getElementById('reason-count').textContent=[...draft.trim()].length+' / 200字';}});
       add(el('h3',{},selectedRound===2?'考え直した方法を選ぼう':'あなたなら、どう伝える？'),el('div',{class:'choices'},C.choices.map((label,i)=>button(label,()=>{choice=i;saveDraft();render();},{'aria-pressed':choice===i,disabled:busy||Boolean(pending)}))),el('label',{class:'reason-label',for:'vote-reason'},'なぜ選んだ？ 良いところと気になるところ（任意）'),textarea,el('div',{class:'actions'},button(connecting?'接続を準備中…':pending?'保存を再確認する':own?'投票を修正する':selectedRound===2?'考え直しを投票する':'この方法に投票する',send,{id:'send-vote',class:'primary',disabled:busy||connecting||!auth||choice===null||[...draft.trim()].length>200}),own&&!pending?button('結果へ戻る',()=>{editing=false;render();refresh();}):null,selectedRound===2&&!own?button('初回の結果へ戻る',()=>selectTopic(selectedTopic,1)):null,el('span',{id:'reason-count',class:'counter'},[...draft.trim()].length+' / 200字')),el('p',{class:'privacy'},googleMode?'方法と任意の理由をGoogleへ匿名で保存します。':'確認用サーバーへ保存します。Googleには送信しません。'));
     }else if(snap.visible&&view){
-      add(el('div',{class:'rounds'},button('初回の結果',()=>{roundView=1;expandedReasons.clear();render();},{'aria-pressed':roundView===1}),button('考え直しの結果',()=>{roundView=2;expandedReasons.clear();render();},{'aria-pressed':roundView===2}),mode==='class'?button('全投票結果を見る '+(showAll?'ON':'OFF'),()=>{showAll=!showAll;expandedReasons.clear();render();},{'aria-label':'全投票結果を見る','aria-pressed':showAll,disabled:!snap.all}):null),el('div',{class:'totals'},el('h3',{},mode==='all'||showAll?'全クラスの投票':'この授業の投票'),el('strong',{'data-testid':'vote-total'},view.total+'票')),el('div',{class:'bars'},C.choices.map((label,i)=>{const pc=view.total?Math.round(view.counts[i]/view.total*100):0;return el('div',{class:'barrow'},el('b',{},label),el('div',{class:'bartrack'},el('span',{style:'width:'+pc+'%'})),el('strong',{},view.counts[i]+'票 · '+pc+'%'));})),viewOwn?el('div',{class:'own'},'自分の投票：'+C.choices[viewOwn.choice]):null);
+      add(el('div',{class:'rounds'},button('初回の結果',()=>{roundView=1;expandedReasons.clear();render();},{'aria-pressed':roundView===1}),button('考え直しの結果',()=>{roundView=2;expandedReasons.clear();render();},{'aria-pressed':roundView===2}),mode==='class'?button('全投票結果を見る '+(showAll?'ON':'OFF'),()=>{showAll=!showAll;expandedReasons.clear();render();},{'aria-label':'全投票結果を見る','aria-pressed':showAll,disabled:!snap.all}):null),el('div',{class:'totals'},el('h3',{},mode==='all'||showAll?'全クラスの投票':'この授業の投票'),el('strong',{'data-testid':'vote-total'},view.total+'票')),el('div',{class:'bars'},C.choices.map((label,i)=>{const pc=view.total?Math.round(view.counts[i]/view.total*100):0;return el('div',{class:'barrow'},el('b',{},studyTerms(label)),el('div',{class:'bartrack'},el('span',{style:'width:'+pc+'%'})),el('strong',{},view.counts[i]+'票 · '+pc+'%'));})),viewOwn?el('div',{class:'own'},'自分の投票：'+C.choices[viewOwn.choice]):null);
     }
     const hasResult=snap.visible&&view&&!showForm;
     const resultActions=hasResult&&!resultsOnly ? el('div',{class:'actions'},
