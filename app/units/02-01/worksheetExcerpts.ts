@@ -23,11 +23,11 @@ export const worksheetExcerpts: Record<WorksheetTermId, WorksheetExcerpt> = {
   },
   'binary-system': {
     number: '③',
-    sentence: 'このように０と１の組み合わせで数を表現する方法を|２進法|、③で表した数値を２進数という。',
+    sentence: 'このように０と１の組み合わせで数を表現する方法を|２進法|、③（2進法）で表した数値を２進数という。',
   },
   'binary-number': {
     number: '④',
-    sentence: 'このように０と１の組み合わせで数を表現する方法を２進法、③で表した数値を|２進数|という。',
+    sentence: 'このように０と１の組み合わせで数を表現する方法を２進法、③（2進法）で表した数値を|２進数|という。',
   },
   bit: {
     number: '⑤',
@@ -51,7 +51,7 @@ export const worksheetExcerpts: Record<WorksheetTermId, WorksheetExcerpt> = {
   },
   'decimal-number': {
     number: '⑩',
-    sentence: '⑨で表現された数値を|１０進数|という。',
+    sentence: '⑨（10進法）で表現された数値を|10進数|という。',
   },
   'hexadecimal-system': {
     number: '⑪',
@@ -59,7 +59,7 @@ export const worksheetExcerpts: Record<WorksheetTermId, WorksheetExcerpt> = {
   },
   'hexadecimal-number': {
     number: '⑫',
-    sentence: '⑪で表現された数字を|１６進数|という。',
+    sentence: '⑪（16進法）で表現された数字を|16進数|という。',
   },
   'single-byte': {
     number: '㉕',
