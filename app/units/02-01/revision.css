@@ -144,6 +144,7 @@
 .analog-unit .worksheet-term-popup[popover]:not(:popover-open) { display: none; }
 .analog-unit .worksheet-term-popup > span { display: block; margin: 0; color: inherit; font: inherit; }
 .analog-unit .worksheet-term-popup > .worksheet-term-source { margin-bottom: 6px; color: var(--teal); font-size: 14px; font-weight: 800; }
+.analog-unit .worksheet-term-popup > .worksheet-term-label { margin-bottom: 4px; font-size: 20px; line-height: 1.4; font-weight: 800; }
 .analog-unit .worksheet-term-popup > .worksheet-term-note { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; }
 .analog-unit .physical-bits { max-width: 900px; margin: 18px auto 12px; }
 .analog-unit .physical-bit small { font-size: 14px; }

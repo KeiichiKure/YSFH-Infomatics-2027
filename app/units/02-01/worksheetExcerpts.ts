@@ -4,6 +4,7 @@ export type WorksheetTermId = typeof importantTerms[number]['id'];
 
 type WorksheetExcerpt = {
   number: string;
+  label?: string;
   sentence: string;
   note?: string;
 };
@@ -12,10 +13,12 @@ type WorksheetExcerpt = {
 export const worksheetExcerpts: Record<WorksheetTermId, WorksheetExcerpt> = {
   continuous: {
     number: '①',
+    label: 'アナログ',
     sentence: '温度や音の強さ、光の明るさなど連続的に変化する量を、柱の長さや電圧などの|連続的|な量で表現する方法',
   },
   discrete: {
     number: '②',
+    label: 'デジタル',
     sentence: '温度や音の強さ、光の明るさなど連続的に変化する量を、時間的または空間的に一定の間隔で区切り、|離散的|な量で表現する方法',
   },
   'binary-system': {

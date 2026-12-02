@@ -4,7 +4,7 @@ import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { worksheetExcerpts, type WorksheetTermId } from '../worksheetExcerpts';
 
 export function WorksheetTerm({ id }: { id: WorksheetTermId }) {
-  const { number, sentence, note } = worksheetExcerpts[id];
+  const { number, label, sentence, note } = worksheetExcerpts[id];
   const [before, term, after] = sentence.split('|');
   const popupId = useId();
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -109,6 +109,7 @@ export function WorksheetTerm({ id }: { id: WorksheetTermId }) {
         }}
       >
         <span className="worksheet-term-source">プリント02-01　空欄{number}</span>
+        {label && <span className="worksheet-term-label">{label}</span>}
         <span className="worksheet-term-excerpt">{before}<mark className="worksheet-term-answer">{term}</mark>{after}</span>
         {note && <span className="worksheet-term-note">{note}</span>}
       </span>
