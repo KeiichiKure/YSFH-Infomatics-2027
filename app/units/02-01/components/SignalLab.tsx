@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { SectionTerms } from './ImportantTerms';
+import { WorksheetTerm } from './WorksheetTerm';
 
 type SignalCanvasProps = {
   samples: number;
@@ -175,8 +176,7 @@ export function SignalLab() {
         </div>
         <div className="discovery-box">
           <span className="discovery-icon" aria-hidden="true">!</span>
-          <div><p>今の操作を言葉にすると…</p><h3><mark>連続的</mark>なアナログ量を、測る時刻と値の段階で区切り、<mark>離散的</mark>なデジタル値にした。</h3></div>
-          <span className="print-badge"><small>プリント</small><b>1・2</b></span>
+          <div><p>今の操作を言葉にすると…</p><h3><WorksheetTerm id="continuous" />なアナログ量を、測る時刻と値の段階で区切り、<WorksheetTerm id="discrete" />なデジタル値にした。</h3></div>
         </div>
       </div>
       <details className="learn-more">
@@ -219,7 +219,7 @@ export function MediaLab() {
         </div>
         {medium === 'disc' && <div className="disc-legend"><span><i className="land" />ランド：平らな面</span><span><i className="pit" />ピット：へこんだ部分</span><strong>高さが変わる位置を1として読み取る</strong></div>}
         <p className="action-hint">各マスをクリックすると、0と1が切り替わります。</p>
-        <div className="concept-strip"><div><b>表し方</b><span>電圧・磁気・光の変化</span></div><i aria-hidden="true">→</i><div><b>意味</b><span>0 または 1</span></div><i aria-hidden="true">→</i><div><b>数の表現</b><span><mark>2進法</mark>・<mark>2進数</mark></span></div></div>
+        <div className="concept-strip"><div><b>表し方</b><span>電圧・磁気・光の変化</span></div><i aria-hidden="true">→</i><div><b>意味</b><span>0 または 1</span></div><i aria-hidden="true">→</i><div><b>数の表現</b><span><WorksheetTerm id="binary-system" />・<WorksheetTerm id="binary-number" /></span></div></div>
       </div>
       <SectionTerms sectionNumber={2} />
     </section>

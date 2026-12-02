@@ -1,15 +1,16 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { WorksheetTerm } from './WorksheetTerm';
 import '../base-counter.css';
 
 const zero = BigInt(0);
 const one = BigInt(1);
 
 const bases = [
-  { radix: 2, label: '2進数', digits: '0・1' },
-  { radix: 10, label: '10進数', digits: '0〜9' },
-  { radix: 16, label: '16進数', digits: '0〜9・A〜F' },
+  { radix: 2, label: '2進数', digits: '0・1', system: 'binary-system', term: 'binary-number' },
+  { radix: 10, label: '10進数', digits: '0〜9', system: 'decimal-system', term: 'decimal-number' },
+  { radix: 16, label: '16進数', digits: '0〜9・A〜F', system: 'hexadecimal-system', term: 'hexadecimal-number' },
 ] as const;
 
 const speeds = [
@@ -30,7 +31,7 @@ function describeCount(value: bigint) {
 }
 
 function CountRow({ value, base }: { value: bigint; base: typeof bases[number] }) {
-  const { radix, label, digits } = base;
+  const { radix, digits, system, term } = base;
   const current = formatCount(value, radix);
   const previous = value === zero ? current : formatCount(value - one, radix).padStart(current.length, '0');
   const lastCarry = value - value % BigInt(radix);
@@ -40,8 +41,8 @@ function CountRow({ value, base }: { value: bigint; base: typeof bases[number] }
   return (
     <div className="base-count-row" data-carry={carrying}>
       <div className="base-count-label">
-        <h4>{label}</h4>
-        <p>使う数字 {digits}</p>
+        <h4><WorksheetTerm id={term} /></h4>
+        <p><WorksheetTerm id={system} />で使う数字 {digits}</p>
       </div>
       <div className="base-count-digits">
         <span className="base-count-assistive">{current}</span>

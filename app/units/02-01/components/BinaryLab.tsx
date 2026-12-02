@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { SectionTerms } from './ImportantTerms';
+import { WorksheetTerm } from './WorksheetTerm';
 
 const weights = [128, 64, 32, 16, 8, 4, 2, 1];
 
@@ -61,6 +62,7 @@ export function BinaryLab() {
           <div><span>16進数では</span><strong>{upperHex}{lowerHex}<small className="base-notation">（16）</small></strong></div>
         </div>
 
+        <p className="worksheet-term-context">スイッチ1個が1<WorksheetTerm id="bit" />にあたり、<WorksheetTerm id="eight-bits" />をまとめると<WorksheetTerm id="byte" />になります。</p>
       </div>
 
       <div className="pattern-lab">
@@ -71,7 +73,7 @@ export function BinaryLab() {
 
       <details className="learn-more">
         <summary>発展：KBとkBは同じではない？</summary>
-        <div className="unit-scale"><div><b>プリントで扱う慣習</b><span>2<sup>10</sup> = <mark>1024</mark>倍ごとに KB・MB・GB</span></div><div><b>現在の明確な表記</b><span>1 kB = 1000 B ／ 1 KiB = 1024 B</span></div><div><b>通信速度</b><span>1 kbps = 1000 bps</span></div></div>
+        <div className="unit-scale"><div><b>プリントで扱う慣習</b><span>2<sup>10</sup> = <WorksheetTerm id="1024" />倍ごとに KB・MB・GB</span></div><div><b>現在の明確な表記</b><span>1 kB = 1000 B ／ 1 KiB = 1024 B</span></div><div><b>通信速度</b><span>1 kbps = 1000 bps</span></div></div>
       </details>
       <SectionTerms sectionNumber={3} />
     </section>

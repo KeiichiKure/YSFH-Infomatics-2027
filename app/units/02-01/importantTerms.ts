@@ -1,7 +1,7 @@
 export const learningSections = [
   { id: 'signal', number: 1, label: '波を区切る', worksheet: '1・2' },
   { id: 'media', number: 2, label: '0と1の世界', worksheet: '3・4' },
-  { id: 'bits', number: 3, label: 'ビットとバイト', worksheet: '5・6・7' },
+  { id: 'bits', number: 3, label: 'ビットとバイト', worksheet: '5〜8' },
   { id: 'bases', number: 4, label: '進数変換', worksheet: '9〜12' },
   { id: 'characters', number: 5, label: '文字コード', worksheet: '25〜29' },
 ] as const;

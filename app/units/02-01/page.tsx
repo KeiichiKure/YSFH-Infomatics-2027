@@ -43,6 +43,7 @@ export default function AnalogDigitalUnit() {
             <div className="intro-badges"><span className="textbook-page">教科書 pp.54–56</span><span className="revision-label">2027年度 改訂版</span></div>
             <h1>見えない情報を、<br />0と1に変えてみよう。</h1>
             <p>波形、スイッチ、数、文字。ばらばらに見える内容を「0と1で表す」という一本の線でつなぎます。</p>
+            <p className="worksheet-term-hint">下線のある用語にマウスを重ねるか、タップすると、プリントの該当文を読めます。</p>
             </div>
             <div className="intro-support">
             <div className="mission-box"><span>今日のミッション</span><strong>デジタル表現の仕組みを、操作と途中式を使って説明できる。</strong></div>

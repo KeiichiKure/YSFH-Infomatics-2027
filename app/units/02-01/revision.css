@@ -102,10 +102,49 @@
 .analog-unit .control-panel > span { gap: 12px; font-size: 16px; }
 .analog-unit .control-panel input { display: block; margin: 10px 0; min-height: 20px; }
 .analog-unit .control-panel small { font-size: 14px; }
-.analog-unit .discovery-box { grid-column: 1 / -1; grid-template-columns: 36px minmax(0, 1fr) auto; gap: 12px; margin-top: 4px; padding: 14px; border-radius: 10px; }
+.analog-unit .discovery-box { grid-column: 1 / -1; grid-template-columns: 36px minmax(0, 1fr); gap: 12px; margin-top: 4px; padding: 14px; border-radius: 10px; }
 .analog-unit .discovery-icon { width: 32px; height: 32px; }
 .analog-unit .discovery-box h3 { font-size: 18px; line-height: 1.6; }
-.analog-unit .print-badge { white-space: nowrap; }
+.analog-unit .intro-copy .worksheet-term-hint { margin-top: 12px; font-size: 15px; }
+.analog-unit .worksheet-term-context { margin: 12px 0 0; color: var(--muted); font-size: 16px; }
+.analog-unit :is(.worksheet-term-trigger, .worksheet-term-answer) {
+  padding: 0;
+  border: 0;
+  color: inherit;
+  background: transparent;
+  font: inherit;
+  font-weight: 800;
+  text-decoration: underline 3px var(--coral);
+  text-underline-offset: .17em;
+}
+.analog-unit .worksheet-term-trigger { cursor: help; white-space: nowrap; }
+.analog-unit .worksheet-term-trigger:focus-visible {
+  outline: 2px solid var(--teal);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+.analog-unit .worksheet-term-popup[popover] {
+  position: fixed;
+  inset: auto;
+  width: min(27rem, calc(100% - 24px));
+  max-height: calc(100dvh - 24px);
+  margin: 0;
+  overflow: auto;
+  padding: 13px 16px 15px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--white);
+  color: var(--ink);
+  box-shadow: 0 8px 26px rgb(32 53 83 / 18%);
+  font: 400 17px/1.65 system-ui, sans-serif;
+  text-align: left;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.analog-unit .worksheet-term-popup[popover]:not(:popover-open) { display: none; }
+.analog-unit .worksheet-term-popup > span { display: block; margin: 0; color: inherit; font: inherit; }
+.analog-unit .worksheet-term-popup > .worksheet-term-source { margin-bottom: 6px; color: var(--teal); font-size: 14px; font-weight: 800; }
+.analog-unit .worksheet-term-popup > .worksheet-term-note { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; }
 .analog-unit .physical-bits { max-width: 900px; margin: 18px auto 12px; }
 .analog-unit .physical-bit small { font-size: 14px; }
 .analog-unit .concept-strip { margin-top: 16px; padding: 14px; }
@@ -348,7 +387,6 @@
   .analog-unit .signal-canvas { height: 260px; }
   .analog-unit .control-grid-three { grid-template-columns: 1fr; }
   .analog-unit .discovery-box { grid-template-columns: 32px minmax(0, 1fr); padding: 12px; }
-  .analog-unit .discovery-box .print-badge { grid-column: 2; width: max-content; }
   .analog-unit .physical-bits { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .analog-unit .physical-bits.disc-bits { grid-template-columns: repeat(8, minmax(54px, 1fr)); overflow-x: auto; }
   .analog-unit .concept-strip { grid-template-columns: 1fr; gap: 10px; }
