@@ -2,8 +2,16 @@
 import {Fragment,useState} from 'react';
 import {projects} from './lessonData';
 import {rankProjects} from './designModels';
-import {Frame,KeyText} from './LessonParts';
+import {Frame,KeyText,WorksheetTerm} from './LessonParts';
 import {SequenceQuiz,type Question} from './SequenceQuiz';
+const latchTerms = ['位置', 'アルファベット', '時間', '分野', '階層'] as const;
+const latchExamples = [
+  '3階を上、1階を下に置く。近くの企画を探す。',
+  '五十音順。あ行・か行…を手がかりに名前を探す。',
+  '開始時刻が早い順に、一列で並べる。',
+  '展示・体験・発表を、枠で分ける。',
+  'この例は待ち時間が短い順。順位を付けて比較する。',
+];
 export const latchLabels=['Location｜ロケーション（位置）','Alphabet｜アルファベット（五十音）','Time｜時間','Category｜カテゴリー（分野）','Hierarchy｜階層（待ち時間が短い順）'];
 const missions=[['「光の工作」の名前を知っている。どの並び方が探しやすい？',1,'五十音順なら「ひ」から企画名を探せます。'],['今、1階にいる。近くの企画を探すなら？',0,'ロケーションなら1階の企画を同じまとまりで探せます。'],['14時以降に始まる企画を探すなら？',2,'時間順なら14時以降の企画が続けて並びます。'],['自分で試せる体験企画を探すなら？',3,'カテゴリーなら「体験」に絞って探せます。'],['待ち時間が最も短いものから候補を見たいなら？',4,'階層（待ち時間が短い順）なら順位と数値を比べられます。']] as const;
 type Project=typeof projects[number];
@@ -19,4 +27,4 @@ function LatchRow({project:p,group,fields}:{project:Project;group:string;fields:
  return <tr data-project={p.name} className={group?'id-group-start':''}>{fields.map((field,i)=>i===0?<th key={field} data-field={field==='階'?'場所':field}>{group&&<span className="id-group-label">{group}</span>}<span>{values[field]}</span></th>:<td key={field} data-field={field==='階'?'場所':field}>{values[field]}</td>)}</tr>;
 }
 const quiz:Question[]=missions.map(([prompt,correct,why],i)=>({prompt,correct,options:latchLabels,optionKeys:['L','A','T','C','H'],why:latchLabels.map((_,j)=>j===correct?why:`${['ロケーションは場所でまとめる方法。','アルファベットは名前の文字順で並べる方法。','時間は時刻の順で並べる方法。','カテゴリーは種類でまとめる方法。','階層は大きさや順位などで並べる方法。'][j]} 探す人が知っていること・調べたいことを読み直して、もう一度選ぼう。`),visual:<div className="id-evidence-card"><span>文化祭の企画を探す人</span><h4>{['企画名を知っている','今いる場所から探す','これから始まる企画','興味のある種類','待たずに参加したい'][i]}</h4><p>{prompt}</p><p className="id-compact">5つの選択肢は L・A・T・C・H。手法の頭文字から考えよう。</p></div>}));
-export function LatchLab(){const [mode,setMode]=useState(0);return <><Frame id="latch-overview" title="LATCH（ラッチ）で分けてみよう"><div className="id-latch-tabs" role="group" aria-label="LATCHの5観点">{latchLabels.map((label,i)=><button key={label} type="button" aria-pressed={mode===i} onClick={()=>setMode(i)}><b>{'LATCH'[i]}</b><span>{label.split('｜')[0]}</span><small>{label.split('｜')[1]}</small></button>)}</div><p className="id-compact"><KeyText>{['位置：3階を上、1階を下に置く。近くの企画を探す。','アルファベット：五十音順。あ行・か行…を手がかりに名前を探す。','時間：開始時刻が早い順に、一列で並べる。','分野：展示・体験・発表を、枠で分ける。','階層：この例は待ち時間が短い順。順位を付けて比較する。'][mode]}</KeyText></p><LatchView mode={mode}/><p className="id-compact"><KeyText>構造化では、同じ情報の並びとまとまりを変えます。12件の名前・場所・時間・種類・待ち時間は、すべての表示で同じです。</KeyText></p></Frame><SequenceQuiz id="latch-quiz" title="探す人に合うLATCHは？ 5問チェック" questions={quiz}/></>;}
+export function LatchLab(){const [mode,setMode]=useState(0);return <><Frame id="latch-overview" title="LATCH（ラッチ）で分けてみよう"><div className="id-latch-tabs" role="group" aria-label="LATCHの5観点">{latchLabels.map((label,i)=><button key={label} type="button" aria-pressed={mode===i} onClick={()=>setMode(i)}><b>{'LATCH'[i]}</b><span>{label.split('｜')[0]}</span><small>{label.split('｜')[1]}</small></button>)}</div><p className="id-compact"><WorksheetTerm term={latchTerms[mode]} />：{latchExamples[mode]}</p><LatchView mode={mode}/><p className="id-compact"><KeyText>構造化では、同じ情報の並びとまとまりを変えます。12件の名前・場所・時間・種類・待ち時間は、すべての表示で同じです。</KeyText></p></Frame><SequenceQuiz id="latch-quiz" title="探す人に合うLATCHは？ 5問チェック" questions={quiz}/></>;}

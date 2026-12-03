@@ -19,6 +19,7 @@ export function MailVisibilityLab({ basePath }: { basePath: string }) {
       <div className="cm-split cm-visibility-split">
         <div className="cm-config">
           <div className="cm-config-heading"><h4>送信者Aさんの設定</h4><p className="cm-from">FROM：a@example.com</p></div>
+          <p>このメールアドレスはユーザ名＠ドメイン名の形で、aがユーザ名、example.comがドメイン名です。</p>
           <div className="cm-role-table">{personIds.map(id => <fieldset key={id} className={viewer === id ? 'cm-viewer-setting' : undefined}>
             <legend><b>{id}さん</b><span>{personRoles[id]}</span></legend>
             <div role="group" aria-label={`${id}さんの宛先`}>{roles.map(r => <button key={r.value} className={viewer === id && assignment[id] === r.value ? 'cm-viewer-role' : undefined} aria-pressed={assignment[id] === r.value} onClick={() => configure({ ...assignment, [id]: r.value })}>{r.label}</button>)}</div>
@@ -56,7 +57,7 @@ export function MailVisibilityLab({ basePath }: { basePath: string }) {
       </section>
     </Frame>
     <p className="cm-summary"><b>届く人と、アドレスが見える人は別。</b>TOは主な相手、CCは共有用、BCCは他の受信者へアドレスを知らせずに送る相手です。</p>
-    <Note title="FROMとメールアドレスの補足"><p><b>FROM</b>は差出人。今回はa@example.comで、Aさんが送信者です。<b>メールアドレスはユーザ名＠ドメイン名</b>の形で、aがユーザ名、example.comがドメイン名です。</p><p><a href={basePath + '/units/05-02/#names'}>既習のドメイン名・メールアドレスを確認する →</a></p></Note>
+    <Note title="FROMとメールアドレスの補足"><p><b>FROM</b>は差出人の欄です。模擬送信すると、各受信者の画面にもAさんのメールアドレスが表示されます。</p><p><a href={basePath + '/units/05-02/#names'}>既習のドメイン名・メールアドレスを確認する →</a></p></Note>
     <Note title="TO・CC・BCCと返信の考え方"><p>この本文は、TOの受付主担当Bさんに準備の可否と期限を指定して返信を依頼しています。Cさん（教頭）とDさん（行事責任者）は状況を把握するためCC、E・Fさんは互いのアドレスを知らせず参考共有するためBCCです。</p><p>TOなら必ず返信、CC・BCCなら返信しないという決まりではありません。設定を変えても、本文のBさんへの依頼は変わりません。実際の依頼・役割・本文から判断します。BCC受信者が全員返信すると、自分の受信を他の人へ知らせてしまう場合もあります。</p></Note>
     <Note title="BCCの表示と使い方の補足"><p>この模型はプリントの基本的な想定に合わせ、他のBCC受信者のアドレスを表示しません。自分の指定は送信者側の設定で確認できます。実際のメールアプリではBCC欄の表示方法に差があります。</p><p>BCCは本文の秘密保持を保証するものではありません。返信や転送で情報を知らせてしまう場合があります。</p><p>規格の補足：<a href="https://www.rfc-editor.org/rfc/rfc5322.html#section-3.6.3" target="_blank" rel="noreferrer">RFC 5322 §3.6.3</a>。このページは模擬送信のみで、実際のメールは送信しません。</p></Note>
   </Section>;

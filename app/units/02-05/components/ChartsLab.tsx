@@ -2,7 +2,7 @@
 import {useState,type ReactNode} from 'react';
 import {shares} from './designModels';
 import {dataSources} from './realData';
-import {Choice,Frame,Note,Section,Tabs} from './LessonParts';
+import {Choice,Frame,Note,Section,Tabs,WorksheetTerm} from './LessonParts';
 import {SequenceQuiz,type Question} from './SequenceQuiz';
 import {DiagramsLab} from './DiagramsLab';
 import {SpreadDiagram} from './SpreadDiagram';
@@ -15,15 +15,64 @@ const chartNames=['表','積み上げ棒グラフ','折れ線グラフ','円グ�
 export function Chart({children,label,viewHeight=270}:{children:ReactNode;label:string;viewHeight?:number}){return <svg className="id-chart" viewBox={`0 0 520 ${viewHeight}`} role="img" aria-label={label}>{children}</svg>;}
 function Grid({max=160,unit='来店人数［人］'}:{max?:number;unit?:string}){return <>{[0,1,2,3,4].map(i=><g key={i}><line x1="62" x2="492" y1={220-i*45} y2={220-i*45} stroke="#d1dcdd"/><text x="50" y={226-i*45} textAnchor="end">{max*i/4}</text></g>)}<path d="M62 35V220H492" fill="none" stroke="#203553"/><text x="65" y="24">{unit}</text></>;}
 function StoreChart(){const [view,setView]=useState(0),percent=shares(totals);return <><Tabs labels={chartNames} value={view} onChange={setView} label="同じ店データの表現"/><h4>{view===3?'月〜金5日間の総来店人数：3店舗の割合':'書店A・B・Cの各日の来店人数（月〜金）'}</h4>{view===0?<table className="id-data-table"><caption>各日の来店人数［人］・累計ではない（架空）</caption><thead><tr><th>曜日</th>{['A店','B店','C店','合計'].map(x=><th key={x}>{x}</th>)}</tr></thead><tbody>{days.map((d,i)=><tr key={d}><th>{d}</th>{storeSeries.map((s,j)=><td key={j}>{s[i]}</td>)}<td>{daily[i]}</td></tr>)}<tr><th>5日計</th>{totals.map((x,i)=><td key={i}>{x}</td>)}<td>542</td></tr></tbody></table>:<Chart label={view===1?'日ごとの3店舗合計を積み上げた棒グラフ':view===2?'3店舗それぞれの曜日別来店人数':'5日間の総来店人数542人に対する各店の割合'}>{view===1?<><Grid/>{days.map((d,i)=><g key={d}>{storeSeries.map((s,j)=>{const below=storeSeries.slice(0,j).reduce((a,row)=>a+row[i],0);return <rect key={j} x={79+i*86} y={220-(below+s[i])*1.125} width="42" height={s[i]*1.125} fill={colors[j]}/>;})}<text x={100+i*86} y={212-daily[i]*1.125} textAnchor="middle">{daily[i]}</text><text x={100+i*86} y="252" textAnchor="middle">{d}</text></g>)}</>:view===2?<><Grid max={80}/>{storeSeries.map((s,j)=><g key={j}><polyline points={s.map((v,i)=>`${76+i*98},${220-v*2.25}`).join(' ')} fill="none" stroke={colors[j]} strokeWidth="3"/>{s.map((v,i)=><circle key={i} cx={76+i*98} cy={220-v*2.25} r="4" fill={colors[j]}/>)}</g>)}{days.map((d,i)=><text key={d} x={76+i*98} y="252" textAnchor="middle">{d}</text>)}</>:<>{totals.map((v,i)=>{const start=totals.slice(0,i).reduce((a,b)=>a+b,0)/542*Math.PI*2-Math.PI/2,end=start+v/542*Math.PI*2;return <path key={i} d={`M147 138L${147+106*Math.cos(start)} ${138+106*Math.sin(start)}A106 106 0 0 1 ${147+106*Math.cos(end)} ${138+106*Math.sin(end)}Z`} fill={colors[i]} stroke="white" strokeWidth="2"/>;})}{percent.map((v,i)=><g key={i}><rect x="282" y={59+i*56} width="18" height="18" fill={colors[i]}/><text x="312" y={76+i*56}>{'ABC'[i]}店：{v.toFixed(1)}%</text><text x="312" y={100+i*56}>{totals[i]}人</text></g>)}<text x="147" y="263" textAnchor="middle">延べ542人＝100%</text></>}</Chart>}{view===1||view===2?<div className="id-legend">{colors.map((c,i)=><span key={c}><i style={{background:c}}/>{'ABC'[i]}店</span>)}</div>:null}</>;}
-const purposeQuiz:Question[]=[
- ['金曜のB店とA店の差を、正確に何人か求めたい。',0,'表の65−40＝25人。積み上げ棒はBとAの開始位置が違い、差を読み取りにくい例です。'],
- ['月曜と金曜の「3店を合わせた合計人数」の差をひと目で比べたい。',1,'積み上げ棒の全長なら、合計116人と155人、差39人を比較しやすくなります。'],
- ['各店の月曜から金曜までの日ごとの増減をひと目で追いたい。',2,'折れ線は時系列の変化を追いやすい表現です。'],
- ['5日間の総来店人数のうち、B店が約4割を占めると伝えたい。',3,'円グラフは割合を示します。B店は223÷542で約41.1%。1日だけの割合ではありません。'],
- ['水曜のB店の人数を、間違えずに記録へ転記したい。',0,'表なら水曜・B店の58人をそのまま読めます。細かな数値の分析・確認にも適します。'],
-].map(([prompt,correct,explanation])=>({prompt:String(prompt),correct:Number(correct),options:chartNames,visual:<StoreChart/>,partial:Number(correct)===0?[]:[0],why:chartNames.map((_,j)=>j===correct?String(explanation):j===0?'表でも値を読んだり計算したりすれば分かります。ただ、多くの数字を見比べるため、合計の差・日ごとの増減・全体の割合をひと目で伝えるには時間がかかります。今回の目的を見た目で捉えやすくする表現も考えよう。':`${['表は正確な値の確認・計算に役立ちます。','積み上げ棒グラフは合計を全長で、内訳を積み上げで示します。','折れ線グラフは時間順の変化を追うのに役立ちます。','円グラフは全体に対する内訳の割合を示します。'][j]} 今回知りたいのは正確な値、合計、変化、割合のどれか。もう一度考えてみよう。`),model:true}));
+const purposePrompts = [
+  ['金曜のB店とA店の差を、正確に何人か求めたい。', 0, <><WorksheetTerm term="表" />の金曜の行からB店65人、A店40人という数値情報を読み取ると、差は25人です。積み上げ棒では二つの店の棒の開始位置が違い、差を読み取りにくくなります。</>],
+  ['月曜と金曜の「3店を合わせた合計人数」の差をひと目で比べたい。', 1, <>積み上げ棒グラフの棒の全長を見れば、月曜116人と金曜155人をひと目で<WorksheetTerm term="比較" />できます。差は39人です。</>],
+  ['各店の月曜から金曜までの日ごとの増減をひと目で追いたい。', 2, <>折れ線グラフは、月曜から金曜までのような<WorksheetTerm term="時系列" />の変化を追いやすい表現です。</>],
+  ['5日間の総来店人数のうち、B店が約4割を占めると伝えたい。', 3, <>円グラフは全体に対する<WorksheetTerm term="割合" />を示します。B店は5日間の総来店人数542人中223人で、約41.1%です。</>],
+  ['水曜のB店の人数を、間違えずに記録へ転記したい。', 0, <><WorksheetTerm term="表" />なら水曜・B店の58人をそのまま読めます。細かな数値の分析・確認にも適します。</>],
+] satisfies [string, number, ReactNode][];
+
+const chartUse = [
+  '表は正確な値の確認・計算に役立ちます。',
+  '積み上げ棒グラフは合計を全長で、内訳を積み上げで示します。',
+  '折れ線グラフは時間順の変化を追うのに役立ちます。',
+  '円グラフは全体に対する内訳の割合を示します。',
+];
+
+const purposeQuiz: Question[] = purposePrompts.map(([prompt, correct, explanation]) => ({
+  prompt,
+  correct,
+  options: chartNames,
+  visual: <StoreChart />,
+  partial: correct === 0 ? [] : [0],
+  why: chartNames.map((_, index) => {
+    if (index === correct) return explanation;
+    if (index === 0) return '表でも値を読んだり計算したりすれば分かります。ただ、多くの数字を見比べるため、合計の差・日ごとの増減・全体の割合をひと目で伝えるには時間がかかります。今回の目的を見た目で捉えやすくする表現も考えよう。';
+    return chartUse[index] + ' 今回知りたいのは正確な値、合計、変化、割合のどれか。もう一度考えてみよう。';
+  }),
+  model: true,
+}));
 const spreadQ=[{q:'7月の日最高気温のちらばりが、より大きい都市は？',options:['東京','那覇','どちらも同じ'],right:0,why:['東京は25.1〜36.4℃、那覇は28.5〜33.3℃。箱とひげの広がりから、日ごとの暑さのちらばりを比べられます。35℃以上は東京7日、那覇0日です（この日数は元データを数えた補足です）。','那覇の箱とひげは東京より狭い範囲です。気温が高いかと、日ごとのちらばりが大きいかは別の問いです。','同じ縮尺で、箱とひげの広がりを比べよう。箱の端とひげの端は都市によって違います。']},{q:'10年分・120か月の点から読み取れるのは？',options:['暑い月ほどアイス支出が大きい傾向','気温だけが支出の原因と証明された','すべての月が同じ支出額'],right:0,why:['点全体には右上がりの傾向があり、暑い月ほど支出が大きくなる関係を読み取れます。気温・支出の値にはちらばりもあります。これは世帯の月間支出額で、店舗の売上や1人の購入量ではありません。','関係が見えても、季節・価格など他の要因を無視して原因とは断定できません。','同じ気温付近でも支出額は異なり、点がちらばっています。']},{q:'5項目全体を見比べて、中学生と高校生の利用率の差が最も大きいのは？',options:['音楽','ゲーム','動画'],right:0,why:['音楽の軸では、高校生の赤い線と中学生の緑の線が最も離れています。ゲームも差がありますが音楽ほどではなく、こちらは中学生が高め。動画・勉強・検索の線は近く、全体のバランスも見渡せます。','ゲームは緑の線が外側にあり、赤い線との差もあります。各軸の間隔を同じ尺度で見比べて、さらに離れている項目を探そう。','動画は2本の線が近い軸です。勉強・検索も近い形をしています。もっと離れている軸はどこか、全体を見よう。']}];
-function SpreadCharts(){const [tab,setTab]=useState(0),q=spreadQ[tab];return <Frame id="spread-lab" title="実データから、分布・ちらばり・バランスを見る"><Tabs labels={['箱ひげ図：東京と那覇','散布図：気温とアイス','レーダーチャート：中高生のネット']} value={tab} onChange={setTab} label="実際の統計"/><div className="id-columns"><div className="id-scene"><h4>{['2025年7月：東京・那覇の日最高気温','2014〜2023年：気温とアイス支出','2024年度：ネットで何を利用する？'][tab]}</h4><p className="id-compact">{['各都市31日の日最高気温。同じ単位・同じ目盛で表示。','1点＝1か月、計120点。東京の日最高気温の月平均と、公開教材のアイス支出額。','ネット利用者：中学生1,157人／高校生938人。利用内容の割合（複数回答）。'][tab]}</p><SpreadDiagram type={tab}/>{tab===2?<div className="id-legend">{['中学生','高校生'].map((l,i)=><span key={l}><i style={{background:colors[i]}}/>{l}</span>)}<span>各軸0〜100%</span></div>:null}<p className="id-source-link">出典：{tab===0?<><a href={dataSources.tokyo} target="_blank" rel="noreferrer">気象庁・東京 ↗</a> / <a href={dataSources.naha} target="_blank" rel="noreferrer">那覇 ↗</a></>:<a href={tab===1?dataSources.ice:dataSources.internet} target="_blank" rel="noreferrer">{tab===1?'総務省統計局・データ付き教材 ↗':'こども家庭庁・調査概要 p.12 ↗'}</a>}</p></div><Choice key={tab} question={q.q} options={q.options} correct={q.right} explanations={q.why}/></div></Frame>;}
+const spreadDescriptions = [
+  <>箱ひげ図では、各都市31日分の最高気温の<WorksheetTerm term="分布" />を、同じ単位と目盛で見比べられます。</>,
+  <>横軸は東京の日最高気温の月平均、縦軸はアイス支出額です。その組を1点の<WorksheetTerm term="座標" />で表す<WorksheetTerm term="グラフ" />が散布図です。1か月に1点、120点の<WorksheetTerm term="ちらばり" />を見ます。</>,
+  <>レーダーチャートでは、項目間の<WorksheetTerm term="バランス" />を見渡せます。ネット利用者は中学生1,157人、高校生938人で、利用内容は複数回答です。</>,
+];
+
+function SpreadCharts() {
+  const [tab, setTab] = useState(0);
+  const q = spreadQ[tab];
+  return <Frame id="spread-lab" title="実データから、分布・ちらばり・バランスを見る">
+    <Tabs labels={['箱ひげ図：東京と那覇','散布図：気温とアイス','レーダーチャート：中高生のネット']} value={tab} onChange={setTab} label="実際の統計" />
+    <div className="id-columns">
+      <div className="id-scene">
+        <h4>{['2025年7月：東京・那覇の日最高気温','2014〜2023年：気温とアイス支出','2024年度：ネットで何を利用する？'][tab]}</h4>
+        <p className="id-compact">{spreadDescriptions[tab]}</p>
+        <SpreadDiagram type={tab} />
+        {tab === 2 && <div className="id-legend">
+          {['中学生','高校生'].map((label, index) => <span key={label}><i style={{background:colors[index]}} />{label}</span>)}
+          <span>各軸0〜100%</span>
+        </div>}
+        <p className="id-source-link">出典：{tab === 0
+          ? <><a href={dataSources.tokyo} target="_blank" rel="noreferrer">気象庁・東京 ↗</a> / <a href={dataSources.naha} target="_blank" rel="noreferrer">那覇 ↗</a></>
+          : <a href={tab === 1 ? dataSources.ice : dataSources.internet} target="_blank" rel="noreferrer">{tab === 1 ? '総務省統計局・データ付き教材 ↗' : 'こども家庭庁・調査概要 p.12 ↗'}</a>}
+        </p>
+      </div>
+      <Choice key={tab} question={q.q} options={q.options} correct={q.right} explanations={q.why} />
+    </div>
+  </Frame>;
+}
 const osr='https://osr.statisticsauthority.gov.uk/correspondence/ed-humpherson-to-david-pares-treasury-inflation-infographic/';
 function InflationBars({cut}:{cut:boolean}){const v=[11.1,10.7,10.5,10.1],base=cut?8:0,scale=cut?47:13;return <svg viewBox="0 0 250 235" role="img" aria-label={`英国CPI上昇率、縦軸${base}%からの再作図`}><path d="M36 25V195H242" fill="none" stroke="#203553"/>{(cut?[8,9,10,11]:[0,4,8,12]).map(t=><g key={t}><text x="28" y={201-(t-base)*scale} textAnchor="end">{t}</text><line x1="36" x2="242" y1={195-(t-base)*scale} y2={195-(t-base)*scale} stroke="#d1dcdd"/></g>)}{v.map((n,i)=><g key={i}><rect x={46+i*48} y={195-(n-base)*scale} width="27" height={(n-base)*scale} fill={colors[0]}/><text x={60+i*48} y={187-(n-base)*scale} textAnchor="middle">{n}</text><text x={60+i*48} y="222" textAnchor="middle">{['10月','11月','12月','1月'][i]}</text></g>)}</svg>;}
 function Misleading(){const [mode,setMode]=useState(0),[answer,setAnswer]=useState<number|null>(null);return <><Frame id="misleading-lab" title="実際の表示から学ぶ、可視化の落とし穴"><Tabs labels={['実例1：縦軸8%からの棒','実例2：糖質カットの比較基準']} value={mode} onChange={i=>{if(i!==mode){setMode(i);setAnswer(null);}}} label="実際に指摘された表示"/><div className="id-columns"><div className="id-scene"><h4>{mode===0?'英国財務省のSNSグラフ（2023年）':'糖質カット炊飯器：実際の広告の表示'}</h4>{mode===0?<><p className="id-compact">2022年10月〜2023年1月のCPI前年同月比［%］</p><div className={`id-mislead-pair ${answer===0?'revealed':'single'}`}><figure><InflationBars cut/><figcaption>8%始まり</figcaption></figure>{answer===0&&<><div className="id-baseline-arrow"><b>本来は</b><span aria-hidden="true">→</span></div><figure><InflationBars cut={false}/><figcaption>同じ数値を0%から</figcaption></figure></>}</div>{answer===0&&<p className="id-baseline-caption">0%からの棒では、差はこの大きさ。棒が約3分の1短くなったような印象を避けられます。</p>}</>:<CarbAdvertisement/>}<p className="id-source-link"><a href={mode===0?osr:riceAd} target="_blank" rel="noreferrer">{mode===0?'指摘書・元の投稿へのリンクを見る ↗':'実際の広告を確認する（消費者庁資料PDF5ページ） ↗'}</a></p><p className="id-compact">{mode===0?'数値はONS公表値から再作図。':'広告のグラフの記載値です。注記・測定条件と表示の根拠は、原資料も確認しよう。'}</p></div><Choice key={mode} onAnswer={setAnswer} question={mode===0?'このグラフから正しく言えるのは、次のうちどれか？':'この2本の棒を見るだけでは、何を確かめられない？'} options={mode===0?['上昇率は1ポイント低下した','上昇率が約3分の1低下した','物価そのものが1%下がった']:['同じ比較基準・炊飯条件で、効果が確かめられたか','広告に書かれた糖質量はどちらが少ないか','広告に書かれた2つの糖質量の差']} correct={0} explanations={mode===0?['差は1ポイントです。しかし8%からの棒では、約3分の1短くなったように見えます。矢印の先の0%からの図では差が小さく見え、数値の比に対応する長さで比較できます。','上昇率の差は1ポイントです。縦軸の途中から描いた棒の長さの比を、そのまま上昇率の変化の比と取り違えないようにしよう。','これは前年同月比の上昇率。10.1%は前年より物価が高いことを表します。上昇率の低下と物価の下落を区別しよう。']:['記載値同士の比は計算できますが、効果の根拠や比較条件は棒だけでは確認できません。この広告は、通常の炊飯と同様の炊き上がりで59%カットできるとの表示を裏付ける根拠が認められませんでした。下の「何を同じにして比べている？」で、茶碗に取る場合と全部食べる場合を比べよう。','記載値なら16.8gの方が少ないと読めます。一方、その値がどう測られたかは、棒だけでは分かりません。','記載値同士の差は引き算できます。数値の大小と、その表示の根拠が確かかは別に確認する必要があります。']}/></div></Frame><CarbExplanation/></>;}

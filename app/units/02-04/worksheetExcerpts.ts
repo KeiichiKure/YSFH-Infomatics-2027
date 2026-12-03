@@ -71,6 +71,10 @@ export const worksheetExcerpts: Readonly<Record<string, WorksheetExcerpt>> = {
     label: "有線 → 無線・ポータビリティ",
     sentence: "|利便性|が飛躍的に高まった。",
   },
+  "ポータビリティ": {
+    label: "有線 → 無線・|ポータビリティ|",
+    sentence: "利便性が飛躍的に高まった。",
+  },
   "ビッグデータ": {
     number: "⑯",
     sentence: "情報量の増加によって、さまざまなデータが|ビッグデータ|という形で蓄積され、人工知能などの技術革新によって、社会や経済への活用が期待されている。",

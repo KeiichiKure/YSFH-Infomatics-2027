@@ -7,6 +7,7 @@ import celebrating from '@/public/mascots/student-celebrating.png';
 import praise from '@/public/mascots/teacher-praise.png';
 import { SectionTerms } from '@/app/components/revision2027/ImportantTerms';
 import { createStudyHighlighter } from '@/app/components/revision2027/StudyText';
+import { WorksheetPopup } from '@/app/components/revision2027/WorksheetPopup';
 import { sections, terms } from './lessonData';
 import { worksheetExcerpts } from '../worksheetExcerpts';
 
@@ -31,14 +32,24 @@ export function Frame({ id, title, children, footer, note }: { id: string; title
 export function Feedback({ title, children, tone = 'wait', example }: { title: string; children: ReactNode; tone?: 'wait' | 'good' | 'bad' | 'neutral'; example?: ReactNode }) {
   return <div className={`id-feedback ${tone}`} role="status">{title.startsWith('✓ 全問正解')&&<Image className="id-celebration" src={celebrating} alt="全問正解を喜ぶ生徒" width={32} height={40}/>}<strong>{markStudyText(title)}</strong><p>{markStudyText(children)}</p>{markStudyText(example)}</div>;
 }
-export const markStudyText = createStudyHighlighter([
-  ...terms.map(({ term }) => term),
-  '散らばり', 'カテゴリー', 'ロケーション', 'アルファベット', '色相', '明度', '彩度',
-], {
-  表: '(?<![発代公])表(?![現示題記すし情])',
-  時間: '(?<!ち)時間(?!帯)',
-  座標: '(?<!色度)座標',
-}, { name: '11', excerpts: { ...worksheetExcerpts, 散らばり: worksheetExcerpts.ちらばり, 'アルファベット（五十音）': worksheetExcerpts.アルファベット } });
+const contextualTerms = [
+  '表', 'グラフ', '座標', '比較', '時系列', '割合', '分布', 'ちらばり', 'バランス', 'イベント',
+  '位置', 'アルファベット', '時間', '分野', '階層',
+] as const;
+const contextualTermSet: ReadonlySet<string> = new Set(contextualTerms);
+const automaticExcerpts = Object.fromEntries(
+  Object.entries(worksheetExcerpts).filter(([term]) => !contextualTermSet.has(term)),
+);
+export const markStudyText = createStudyHighlighter(
+  [...terms.map(({ term }) => term), '色相', '明度', '彩度']
+    .filter(term => !contextualTermSet.has(term) && term !== 'アルファベット（五十音）'),
+  {},
+  { name: '11', excerpts: automaticExcerpts },
+);
+
+export function WorksheetTerm({ term }: { term: typeof contextualTerms[number] }) {
+  return <WorksheetPopup worksheet="11" text={term} excerpt={worksheetExcerpts[term]} />;
+}
 
 export function KeyText({ children }: { children: string }) {
   return markStudyText(children);
