@@ -1,0 +1,106 @@
+#communication-methods .cm-body {
+  min-height: 0;
+  gap: 12px;
+}
+
+.cm-method-tabs button {
+  flex: 1 1 auto;
+}
+
+.cm-method-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 16px;
+}
+
+.cm-method-stage figure {
+  width: min(100%, 510px);
+  margin: 0 auto;
+}
+
+.cm-method-stage .cm-scene-image {
+  aspect-ratio: 3 / 2;
+  height: auto;
+  object-fit: contain;
+  background: #edf4ee;
+}
+
+.cm-method-stage figcaption {
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: var(--u27-small);
+}
+
+.cm-method-details {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+
+.cm-method-axes,
+.cm-method-flow {
+  display: grid;
+  margin: 0;
+  gap: 8px;
+}
+
+.cm-method-axes {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.cm-method-axes > div,
+.cm-method-flow > div {
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+.cm-method-axes > div {
+  background: #edf4ee;
+}
+
+.cm-method-axes dt {
+  font-weight: 800;
+}
+
+.cm-method-axes dd {
+  margin: 0;
+  font-size: var(--u27-body);
+  line-height: 1.45;
+}
+
+.cm-method-axes dd b {
+  display: block;
+  color: var(--teal-dark);
+  font-size: var(--u27-heading);
+}
+
+.cm-method-flow {
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  text-align: center;
+}
+
+.cm-method-flow > div {
+  display: grid;
+  line-height: 1.45;
+}
+
+.cm-method-flow time {
+  font-size: 24px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.cm-method-arrow {
+  color: var(--teal-dark);
+  font-size: 24px;
+}
+
+@media (max-width: 720px) {
+  .cm-method-stage {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+}

@@ -6,6 +6,10 @@ export const worksheetExcerpts: Readonly<Record<string, WorksheetExcerpt>> = {
     label: "直接・同期",
     sentence: "会話、|プレゼンテーション|",
   },
+  "Web会議": {
+    label: "間接・同期",
+    sentence: "電話、テレビ会議・|Web会議|…",
+  },
   "メッセージアプリ": {
     number: "②",
     label: "間接・非同期",

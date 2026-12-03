@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import { Section, Note } from './LessonParts';
+import { CommunicationMethodsLab } from './CommunicationMethodsLab';
 
 export function TimePlaceLab({ basePath }: { basePath: string }) {
   const frame = useRef<HTMLIFrameElement>(null);
@@ -43,8 +44,8 @@ export function TimePlaceLab({ basePath }: { basePath: string }) {
     return () => window.removeEventListener('message', receive);
   }, [connection]);
   const source = connection && (localMode ? connection.local : connection.google ? `${connection.google}&loadAttempt=${frameAttempt}` : null);
-  return <Section number={1} question="こんな場面では、あなたはどうしますか？ 自分の方法と理由を投票して、これまでの全クラスの意見を比べよう。">
-    <p className="cm-task">教室でのプレゼンテーションは、対面で行う直接コミュニケーションで、その場で聞く同期型コミュニケーションでもあります。離れた相手にメッセージアプリで送り、後から読んでもらうのは、間接コミュニケーションで、非同期型コミュニケーションの例です。</p>
+  return <Section number={1} question="送り手と受け手は対面している？ 同じ時刻にやり取りする？ 伝え方を切り替えて確かめよう。">
+    <CommunicationMethodsLab basePath={basePath} />
     <div id="time-place-lab" className="cm-poll-embed">
       {source ? <iframe key={source} ref={frame} src={source} title="伝え方の投票・理由共有" style={{ width: '100%', height, border: 0, display: 'block' }} /> : <p className="cm-poll-status" role="status">{connection ? '2027年度の集計先を準備中です。現在は投票・結果閲覧を利用できません。' : '投票画面を準備しています…'}</p>}
       {connection?.google&&!localMode&&!frameReady&&frameAttempt>=4&&<p role="status">投票画面の接続に時間がかかっています。<button type="button" onClick={()=>setFrameAttempt(0)}>接続を再確認する</button></p>}
