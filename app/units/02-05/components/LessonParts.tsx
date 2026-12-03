@@ -8,6 +8,7 @@ import praise from '@/public/mascots/teacher-praise.png';
 import { SectionTerms } from '@/app/components/revision2027/ImportantTerms';
 import { createStudyHighlighter } from '@/app/components/revision2027/StudyText';
 import { sections, terms } from './lessonData';
+import { worksheetExcerpts } from '../worksheetExcerpts';
 
 const overviewTerms = terms.filter(({ term }) => ['可視化', '構造化', '抽象化'].includes(term))
   .map(term => ({ ...term, sectionId: sections[0].id }));
@@ -36,7 +37,8 @@ export const markStudyText = createStudyHighlighter([
 ], {
   表: '(?<![発代公])表(?![現示題記すし情])',
   時間: '(?<!ち)時間(?!帯)',
-});
+  座標: '(?<!色度)座標',
+}, { name: '11', excerpts: { ...worksheetExcerpts, 散らばり: worksheetExcerpts.ちらばり, 'アルファベット（五十音）': worksheetExcerpts.アルファベット } });
 
 export function KeyText({ children }: { children: string }) {
   return markStudyText(children);

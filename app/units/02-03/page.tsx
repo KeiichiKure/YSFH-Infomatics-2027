@@ -10,6 +10,7 @@ import { ImageCompressionLab } from './components/ImageCompressionLab';
 import { sections } from './importantTerms';
 import '@/app/components/revision2027/tokens.css';
 import '@/app/components/revision2027/layout.css';
+import '@/app/components/revision2027/worksheet-popup.css';
 import './revision.css';
 
 export const metadata: Metadata = {
@@ -47,7 +48,7 @@ export default function CompressionUnit() {
               <span className="textbook-page">教科書 pp.62–65</span><span className="compression-revision-label">2027年度 改訂版</span>
             </div>
             <h1>小さくしても、<br />大切な情報は残せる？</h1>
-            <p>圧縮前後を比べながら、データを小さくする方法と、用途に合う形式の選び方を学びます。</p>
+            <p>圧縮前後を比べながら、データを小さくする方法と、用途に合う形式の選び方を学びます。下線のある用語にマウスを重ねるか、タップすると、プリントの該当箇所を確認できます。</p>
           </div>
           <div className="compression-intro-support">
             <div className="mission-box"><span>今日のミッション</span><strong>「何を残し、何をまとめるか」を根拠に、圧縮方法を選べる。</strong></div>

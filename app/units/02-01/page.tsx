@@ -8,6 +8,7 @@ import { MediaLab, SignalLab } from './components/SignalLab';
 import type { Metadata } from 'next';
 import { LessonLayout } from './components/LessonLayout';
 import { learningSections } from './importantTerms';
+import '@/app/components/revision2027/worksheet-popup.css';
 import './revision.css';
 
 export const metadata: Metadata = {

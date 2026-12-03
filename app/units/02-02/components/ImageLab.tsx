@@ -1,5 +1,7 @@
 'use client';
 
+import { markStudyText } from '../studyText';
+
 import { SectionTerms } from '@/app/components/revision2027/ImportantTerms';
 import { importantTerms, learningSections } from '../importantTerms';
 
@@ -190,7 +192,7 @@ export function ImageLab() {
     return () => window.removeEventListener('resize', draw);
   }, [gradations]);
 
-  return (
+  return markStudyText(
     <section className="learning-section" id="images">
       <div className="section-kicker"><span>2</span><p>画像のデジタル化 · 教科書 pp.58–59</p></div>
       <div className="section-title-row">
@@ -210,7 +212,7 @@ export function ImageLab() {
       </div>
 
       <div className="rgb-lab">
-        <div className="lab-heading"><div><p className="step-label">COLOR MIXER</p><h3>光の三原色を混ぜる</h3></div><span className="print-badge"><small>プリント</small><b>12・13</b></span></div>
+        <div className="lab-heading"><div><p className="step-label">COLOR MIXER</p><h3>光の三原色を混ぜる</h3></div></div>
         <div className="rgb-stage">
           <div className="rgb-circles" aria-label="赤、緑、青の光を重ねる模式図"><i className="red" style={{ opacity: red / 255 }} /><i className="green" style={{ opacity: green / 255 }} /><i className="blue" style={{ opacity: blue / 255 }} /><span className="mix-focus" aria-hidden="true" /></div>
           <div className="rgb-controls">
@@ -238,7 +240,7 @@ export function ImageLab() {
       </div>
 
       <div className="resolution-lab">
-        <div className="lab-heading"><div><p className="step-label">PIXEL &amp; GRADATION</p><h3>画素数と色の段階を変える</h3></div><span className="print-badge"><small>プリント</small><b>14～17</b></span></div>
+        <div className="lab-heading"><div><p className="step-label">PIXEL &amp; GRADATION</p><h3>画素数と色の段階を変える</h3></div></div>
         <div className="resolution-controls">
           <div className="range-card"><span>横の画素数 <output>{density}画素</output></span><input type="range" min="0" max={densityLevels.length - 1} value={densityIndex} onChange={(event) => setDensityIndex(Number(event.target.value))} /><div className="preset-row">{densityLevels.map((value, index) => <button type="button" className={densityIndex === index ? 'is-active' : ''} key={value} onClick={() => setDensityIndex(index)}>{value}</button>)}</div></div>
           <div className="range-card"><span>1色の量子化ビット数 <output>{gradationBits} bit</output></span><input type="range" min="1" max="8" value={gradationBits} onChange={(event) => setGradationBits(Number(event.target.value))} /><div className="preset-row">{[1, 2, 4, 5, 8].map((value) => <button type="button" className={gradationBits === value ? 'is-active' : ''} key={value} onClick={() => setGradationBits(value)}>{value} bit</button>)}</div></div>

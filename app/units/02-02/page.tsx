@@ -10,6 +10,7 @@ import { RevisionLayout } from '@/app/components/revision2027/RevisionLayout';
 import { learningSections } from './importantTerms';
 import '@/app/components/revision2027/tokens.css';
 import '@/app/components/revision2027/layout.css';
+import '@/app/components/revision2027/worksheet-popup.css';
 import './revision.css';
 
 export const metadata: Metadata = {
@@ -38,7 +39,7 @@ export default function DigitalizationUnit() {
           <section className="lesson-intro digit-intro">
             <div className="digit-intro-copy"><p className="eyebrow">UNIT 02-02 · DIGITIZATION</p><div className="digit-intro-badges"><span className="textbook-page">教科書 pp.57–61</span><span className="digit-revision-label">2027年度 改訂版</span></div>
             <h1>音も画像も、<br />点と数に変えてみよう。</h1>
-            <p>標本化・量子化・符号化という共通の流れから、音、画像、動画、立体表現までをつなぎます。</p>
+            <p>標本化・量子化・符号化という共通の流れから、音、画像、動画、立体表現までをつなぎます。下線のある用語にマウスを重ねるか、タップすると、プリントの該当箇所を確認できます。</p>
             </div><div className="digit-intro-support"><div className="mission-box"><span>今日のミッション</span><strong>再現性を高める条件と、データ量が増える理由を説明できる。</strong></div>
             <aside className="mascot-guide"><Image src={thinkingMascot} alt="考えている生徒のマスコット" priority /><p><b>数値を一つずつ動かそう。</b><span>波や画像の変化と、式の中の数を結び付けるのがコツです。</span></p></aside>
             </div><div className="learning-paths" aria-label="学び方を選ぶ"><a href="#sampling"><span>はじめて</span><b>3段階の流れから</b><small>おすすめ</small></a><a href="#images"><span>見て学ぶ</span><b>画像の実験へ</b><small>プリント連動</small></a><a href="#data-size"><span>深めたい</span><b>データ量を計算</b><small>発展</small></a></div>

@@ -1,5 +1,7 @@
 'use client';
 
+import { markStudyText } from '../studyText';
+
 import { SectionTerms } from '@/app/components/revision2027/ImportantTerms';
 import { importantTerms, learningSections } from '../importantTerms';
 
@@ -208,7 +210,7 @@ export function SamplingLab() {
     return () => window.removeEventListener('resize', draw);
   }, [graphZoom, levels, samplingFrequency, showAnalog, showDigital, waveFrequency]);
 
-  return (
+  return markStudyText(
     <section className="learning-section" id="sampling">
       <div className="section-kicker"><span>1</span><p>標本化・量子化・符号化 · 教科書 p.57</p></div>
       <div className="section-title-row">
@@ -222,7 +224,7 @@ export function SamplingLab() {
           <button type="button" className={showDigital ? 'is-active digital' : 'digital'} aria-pressed={showDigital} onClick={() => setShowDigital((value) => !value)}>デジタル</button>
         </div>
         <div className="sampling-zoom-toolbar">
-          <span>波を拡大して観察 <output>{graphZoom.toLocaleString()}倍</output></span>
+          <span>波を拡大して時間と振幅を観察 <output>{graphZoom.toLocaleString()}倍</output></span>
           <div>{[1, 10, 100, 1000].map((value) => <button type="button" className={graphZoom === value ? 'is-active' : ''} key={value} onClick={() => setGraphZoom(value)}>{value.toLocaleString()}×</button>)}<button type="button" className={graphZoom === focusZoom ? 'is-active' : ''} onClick={() => setGraphZoom(focusZoom)}>標本6個まで拡大</button></div>
         </div>
         <div className="digit-wave-frame">

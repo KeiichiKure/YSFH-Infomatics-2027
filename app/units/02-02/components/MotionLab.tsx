@@ -1,5 +1,7 @@
 'use client';
 
+import { markStudyText } from '../studyText';
+
 import { SectionTerms } from '@/app/components/revision2027/ImportantTerms';
 import { importantTerms, learningSections } from '../importantTerms';
 
@@ -58,12 +60,12 @@ export function MotionLab() {
     else setMrHand(next);
   };
 
-  return (
+  return markStudyText(
     <section className="learning-section" id="motion">
       <div className="section-kicker"><span>3</span><p>動画と立体の表現 · 教科書 p.60</p></div>
       <div className="section-title-row"><div><p className="step-label">時間と奥行きをつくる</p><h2>静止画は、どう動いて見える？</h2></div><p className="section-question">1秒あたりの枚数と、立体に見せる手がかりを変えてみよう。</p></div>
       <div className="motion-lab-panel">
-        <div className="lab-heading"><div><p className="step-label">FRAME RATE</p><h3>フレームを速くめくる</h3></div><span className="print-badge"><small>プリント</small><b>18・19</b></span></div>
+        <div className="lab-heading"><div><p className="step-label">FRAME RATE</p><h3>フレームを速くめくる</h3></div></div>
         <label className="frame-control"><span>フレームレート <output>{frameRate} fps</output></span><input type="range" min="2" max="60" value={frameRate} onChange={(event) => setFrameRate(Number(event.target.value))} /></label>
         <div className="playback-toolbar">
           <button type="button" className="frame-step-button" disabled={currentFrame <= 1} onClick={() => stepFrame(-1)}>← 前のフレーム</button>
@@ -80,7 +82,7 @@ export function MotionLab() {
       </div>
 
       <div className="depth-lab">
-        <div className="lab-heading"><div><p className="step-label">3D CUES</p><h3>平面に奥行きをつくる</h3></div><span className="print-badge"><small>プリント</small><b>20・21</b></span></div>
+        <div className="lab-heading"><div><p className="step-label">3D CUES</p><h3>平面に奥行きをつくる</h3></div></div>
         <div className="depth-layout">
           <div className={'depth-stage sphere-stage ' + (perspective ? 'has-perspective ' : 'no-perspective ') + (occlusion ? 'has-occlusion ' : 'no-occlusion ') + (shading ? 'has-shading' : 'no-shading')} aria-label="球体を使った3DCGの奥行き表現">
             <div className="depth-object depth-back"><span>奥</span></div>

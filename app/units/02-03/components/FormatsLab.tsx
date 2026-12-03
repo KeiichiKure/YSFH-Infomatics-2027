@@ -1,5 +1,7 @@
 'use client';
 
+import { markFormats } from '../studyText';
+
 import { SectionTerms } from '@/app/components/revision2027/ImportantTerms';
 import { importantTerms, sections } from '../importantTerms';
 
@@ -38,7 +40,7 @@ export function FormatsLab() {
     setChoice('');
   };
 
-  return (
+  return markFormats(
     <section className="learning-section u27-section" id={sections.formats.id}>
       <div className="section-kicker"><span>{sections.formats.number}</span><p>圧縮の形式と利用 · 教科書 p.63</p></div>
       <div className="section-title-row">
@@ -47,7 +49,7 @@ export function FormatsLab() {
       </div>
 
       <div className="codec-lab">
-        <div className="lab-heading"><div><p className="step-label">ENCODE / DECODE</p><h3>変換の向きを切り替える</h3></div><span className="print-badge"><small>プリント</small><b>5・6</b></span></div>
+        <div className="lab-heading"><div><p className="step-label">ENCODE / DECODE</p><h3>変換の向きを切り替える</h3></div></div>
         <div className="codec-toggle" aria-label="変換の向き">
           <button type="button" className={direction === 'encode' ? 'is-active' : ''} aria-pressed={direction === 'encode'} onClick={() => setDirection('encode')}>エンコード</button>
           <button type="button" className={direction === 'decode' ? 'is-active' : ''} aria-pressed={direction === 'decode'} onClick={() => setDirection('decode')}>デコード</button>
@@ -63,7 +65,7 @@ export function FormatsLab() {
       </div>
 
       <div className="format-choice-lab">
-        <div className="lab-heading"><div><p className="step-label">FORMAT SELECTOR</p><h3>用途に合う形式を選ぶ</h3></div><span className="print-badge"><small>プリント</small><b>7・8</b></span></div>
+        <div className="lab-heading"><div><p className="step-label">FORMAT SELECTOR</p><h3>用途に合う形式を選ぶ</h3></div></div>
         <div className="scenario-tabs" aria-label="保存したいデータ">
           {scenarios.map((item, index) => <button type="button" key={item.id} className={scenarioIndex === index ? 'is-active' : ''} onClick={() => chooseScenario(index)}>{item.label}</button>)}
         </div>

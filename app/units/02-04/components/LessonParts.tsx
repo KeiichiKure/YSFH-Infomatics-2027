@@ -9,11 +9,17 @@ import praise from '@/public/mascots/teacher-praise.png';
 import { SectionTerms } from '@/app/components/revision2027/ImportantTerms';
 import { createStudyHighlighter } from '@/app/components/revision2027/StudyText';
 import { sections, terms } from './lessonData';
+import { worksheetExcerpts, yokohamaTelephoneExcerpt } from '../worksheetExcerpts';
 
-export const markStudyText = createStudyHighlighter([
+const studyTerms = [
   ...terms.map(({ term }) => term),
   '直接・同期', '直接・非同期', '間接・同期', '間接・非同期', 'ユーザ名', 'ドメイン名',
-]);
+];
+export const markStudyText = createStudyHighlighter(studyTerms, {}, { name: '10', excerpts: worksheetExcerpts });
+export const markTelephoneHistory = createStudyHighlighter(studyTerms, {}, {
+  name: '10',
+  excerpts: { ...worksheetExcerpts, 横浜: yokohamaTelephoneExcerpt },
+});
 
 export function Guide({ children, mood = 'thinking' }: { children: ReactNode; mood?: 'thinking' | 'understood' | 'celebrating' | 'praise' }) {
   return <aside className="cm-guide"><Image src={{ thinking, understood, celebrating, praise }[mood]} alt={{ thinking: '考える生徒', understood: '気づいた生徒', celebrating: '喜ぶ生徒', praise: '先生' }[mood]} /><div>{children}</div></aside>;
@@ -26,9 +32,9 @@ export function Terms({ number }: { number: number }) {
   const { id, title, blanks } = sections[number - 1];
   return <SectionTerms section={{ id, number, label: title, worksheetLabel: `10 · ${blanks}` }} terms={terms} />;
 }
-export function Frame({ id, title, children, controls }: { id: string; title: string; children: ReactNode; controls?: ReactNode }) {
+export function Frame({ id, title, children, controls, formatText = markStudyText }: { id: string; title: string; children: ReactNode; controls?: ReactNode; formatText?: typeof markStudyText }) {
   const ref = useRef<HTMLDivElement>(null);
-  return <div id={id} className="cm-frame" ref={ref}><header><h3>{markStudyText(title)}</h3><button type="button" onClick={() => ref.current?.scrollIntoView({ block: 'start', behavior: 'smooth' })}>画面に合わせる</button></header><div className="cm-body">{markStudyText(children)}</div>{controls && <footer aria-label={`${title}の操作`}>{controls}</footer>}</div>;
+  return <div id={id} className="cm-frame" ref={ref}><header><h3>{formatText(title)}</h3><button type="button" onClick={() => ref.current?.scrollIntoView({ block: 'start', behavior: 'smooth' })}>画面に合わせる</button></header><div className="cm-body">{formatText(children)}</div>{controls && <footer aria-label={`${title}の操作`}>{controls}</footer>}</div>;
 }
 export function usePlayer(max: number) {
   const [step, setStep] = useState(0), [playing, setPlaying] = useState(false);

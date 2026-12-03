@@ -1,5 +1,7 @@
 'use client';
 
+import { markStudyText } from '../studyText';
+
 import { SectionTerms } from '@/app/components/revision2027/ImportantTerms';
 import { importantTerms, sections } from '../importantTerms';
 
@@ -18,7 +20,7 @@ export function CompressionBasicsLab() {
   const saved = Math.max(0, originalSize - compressedSize);
   const displayOriginal = mode === 'lossless' ? originalBlocks : lossyOriginalBlocks;
 
-  return (
+  return markStudyText(
     <section className="learning-section u27-section" id={sections.basics.id}>
       <div className="section-kicker"><span>{sections.basics.number}</span><p>圧縮・可逆圧縮・非可逆圧縮 · 教科書 p.62</p></div>
       <div className="section-title-row">
@@ -29,7 +31,6 @@ export function CompressionBasicsLab() {
       <div className="compression-basics-panel">
         <div className="lab-heading">
           <div><p className="step-label">COMPRESS / EXPAND</p><h3>圧縮したデータを伸張する</h3></div>
-          <span className="print-badge"><small>プリント</small><b>1〜4</b></span>
         </div>
         <div className="compression-mode" aria-label="圧縮方法を選ぶ">
           <button type="button" className={mode === 'lossless' ? 'is-active' : ''} aria-pressed={mode === 'lossless'} onClick={() => setMode('lossless')}><b>可逆圧縮</b><small>冗長な部分をまとめる</small></button>
@@ -56,7 +57,7 @@ export function CompressionBasicsLab() {
           <div className={'expand-result ' + mode} role="status">
             <span>{mode === 'lossless' ? '伸張すると完全に戻る' : '伸張すると、元に近い状態まで戻る'}</span>
             <div>{(mode === 'lossless' ? originalBlocks : lossyExpandedBlocks).map((value, index) => <i className={mode === 'lossy' && value !== lossyOriginalBlocks[index] ? 'is-approximate' : ''} key={index}>{value}</i>)}</div>
-            <p>{mode === 'lossless' ? '文書やプログラムなど、1ビットも変わってはいけないデータに向きます。' : 'たとえば A1・A2・A3 を代表値 A2 にまとめます。全体の傾向は残りますが、A1とA3の違いは戻りません。画像や音声など、わずかな違いより小ささを優先できるデータに使われます。'}</p>
+            <p>{mode === 'lossless' ? '冗長な部分をまとめるので、文書やプログラムなど、1ビットも変わってはいけないデータに向きます。' : 'たとえば A1・A2・A3 を代表値 A2 にまとめます。全体の傾向は残りますが、A1とA3の違いは戻りません。画像や音声など、わずかな違いより小ささを優先できるデータに使われます。'}</p>
           </div>
         </div>
       </div>

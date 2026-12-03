@@ -1,5 +1,7 @@
 'use client';
 
+import { markImageFormats } from '../studyText';
+
 import { SectionTerms } from '@/app/components/revision2027/ImportantTerms';
 import { importantTerms, sections } from '../importantTerms';
 
@@ -104,7 +106,7 @@ export function ImageCompressionLab() {
     return () => window.removeEventListener('resize', draw);
   }, [format, palette, quality, scene]);
 
-  return (
+  return markImageFormats(
     <section className="learning-section u27-section" id={sections.images.id}>
       <div className="section-kicker"><span>{sections.images.number}</span><p>画像の圧縮形式と特徴 · 教科書 p.65</p></div>
       <div className="section-title-row">
@@ -113,7 +115,7 @@ export function ImageCompressionLab() {
       </div>
 
       <div className="image-compression-lab">
-        <div className="lab-heading"><div><p className="step-label">IMAGE FORMAT LAB</p><h3>BMP・GIF・JPEG・PNGを比較</h3></div><span className="print-badge"><small>プリント</small><b>14〜18</b></span></div>
+        <div className="lab-heading"><div><p className="step-label">IMAGE FORMAT LAB</p><h3>BMP・GIF・JPEG・PNGを比較</h3></div></div>
         <div className="compression-image-controls">
         <div className="image-lab-toolbar">
           <div aria-label="画像の種類"><span>1　画像を選ぶ</span><div><button type="button" className={scene === 'illustration' ? 'is-active' : ''} onClick={() => setScene('illustration')}>色数の少ない図</button><button type="button" className={scene === 'photo' ? 'is-active' : ''} onClick={() => setScene('photo')}>写真・グラデーション</button></div></div>

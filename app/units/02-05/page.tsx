@@ -10,6 +10,7 @@ import {UniversalDesignLab} from './components/UniversalDesignLab';
 import './design.css';
 import '@/app/components/revision2027/tokens.css';
 import '@/app/components/revision2027/layout.css';
+import '@/app/components/revision2027/worksheet-popup.css';
 import '@/app/components/revision2027/course.css';
 import './revision.css';
 const basePath=process.env.PAGES_BASE_PATH??'';
@@ -25,7 +26,7 @@ export default function InformationDesignUnit(){return <main className="informat
       <section className="id-intro u27-course-intro">
         <div className="u27-course-copy"><p className="eyebrow">UNIT 02-05 · INFORMATION DESIGN</p><div className="u27-course-badges"><span className="id-chip">教科書 pp.42–47 / プリント11</span><span>2027年度 改訂版</span></div><h1>見える形に。分かる並びに。<br/><em>必要な情報が、届くように。</em></h1><p className="id-intro-lead">可視化・構造化・抽象化。<br/>具体例を比べて、受け手のための工夫を知ろう。</p></div>
         <div className="u27-course-support"><Guide><b>きれい。でも、どこへ行けばいいの？</b><p>この案内を使う人が、理解して行動できるようにするには。1枚のポスターから考えよう。</p></Guide><div className="id-mission"><small>今日のミッション</small><strong>3つの考え方を具体例と結び付け、デザインするときに相手と目的を意識する。</strong></div></div>
-        <div className="id-paths u27-course-paths"><a href="#charts"><small>可視化</small><b>見える形にする</b><span>表・グラフ・関係の図 →</span></a><a href="#structure"><small>構造化</small><b>まとまりと関係を示す</b><span>LATCH・情報整理の手法 →</span></a><a href="#abstraction"><small>抽象化</small><b>必要な特徴を残す</b><span>ポスター・天気予報・図記号 →</span></a></div><p className="id-small u27-course-note">解説文中のオレンジの文字とマーカーは、プリントの重要語です。例を比べ、クイズで言葉と理由を確認します。すべての手法をここで使いこなす必要はありません。実データには出典を示しています。架空データ・生成画像は学習用と明記しています。回答は画面内だけで、外部へ送信しません。</p></section>
+        <div className="id-paths u27-course-paths"><a href="#charts"><small>可視化</small><b>見える形にする</b><span>表・グラフ・関係の図 →</span></a><a href="#structure"><small>構造化</small><b>まとまりと関係を示す</b><span>LATCH・情報整理の手法 →</span></a><a href="#abstraction"><small>抽象化</small><b>必要な特徴を残す</b><span>ポスター・天気予報・図記号 →</span></a></div><p className="id-small u27-course-note">下線のある用語にマウスを重ねるか、タップすると、プリントの該当箇所を確認できます。例を比べ、クイズで言葉と理由を確認します。すべての手法をここで使いこなす必要はありません。実データには出典を示しています。架空データ・生成画像は学習用と明記しています。回答は画面内だけで、外部へ送信しません。</p></section>
       <DesignPurposeLab/>
       <ChartsLab/>
       <FrameworksLab/>

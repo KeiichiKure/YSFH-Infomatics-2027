@@ -2,6 +2,7 @@
 
 import { SectionTerms } from '@/app/components/revision2027/ImportantTerms';
 import { importantTerms, sections } from '../importantTerms';
+import { markStudyText } from '../studyText';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { PrefixCodeTree } from './PrefixCodeTree';
@@ -19,6 +20,12 @@ const huffmanPhases = [
   ['setup', '文字を用意'], ['count', '回数を数える'], ['assign', '符号を割り当てる'],
   ['encode', '圧縮する'], ['decode', '復元する'], ['results', '結果'],
 ] as const;
+const methods = {
+  rle: ['ランレングス', 'ランレングス圧縮'],
+  lz: ['LZ', 'LZ圧縮'],
+  lzw: ['LZW', 'LZW圧縮'],
+  huffman: ['ハフマン', 'ハフマン圧縮'],
+} as const;
 type LzwPhase = typeof lzwPhases[number][0];
 type HuffmanPhase = typeof huffmanPhases[number][0];
 
@@ -199,8 +206,8 @@ export function LosslessLab() {
       <div className="section-kicker"><span>{sections.lossless.number}</span><p>可逆圧縮の考え方 · 教科書 p.64</p></div>
       <div className="section-title-row"><div><p className="step-label">規則を見つける</p><h2>同じ情報を、どう短く記録する？</h2></div><p className="section-question">文字列を一手ずつ読み、圧縮と伸張の仕組みを体験しよう。</p></div>
       <div className="lossless-workbench" ref={workbenchRef}>
-        <div className="lab-heading"><div><p className="step-label">LOSSLESS WORKBENCH</p><h3>圧縮方法を切り替える</h3></div><span className="print-badge"><small>プリント</small><b>9〜12</b></span></div>
-        <div className="method-tabs" role="tablist" aria-label="可逆圧縮の方法">{([['rle', 'ランレングス'], ['lz', 'LZ'], ['lzw', 'LZW'], ['huffman', 'ハフマン']] as const).map(([id, label]) => <button type="button" role="tab" aria-selected={method === id} className={method === id ? 'is-active' : ''} onClick={() => setMethod(id)} key={id}>{label}</button>)}</div>
+        <div className="lab-heading"><div><p className="step-label">LOSSLESS WORKBENCH</p><h3>{markStudyText(methods[method][1])}</h3></div></div>
+        <div className="method-tabs" role="tablist" aria-label="可逆圧縮の方法">{(Object.keys(methods) as Method[]).map(id => <button type="button" role="tab" aria-selected={method === id} className={method === id ? 'is-active' : ''} onClick={() => setMethod(id)} key={id}>{methods[id][0]}</button>)}</div>
 
         {method === 'rle' && <div className="method-panel method-rle" role="tabpanel">
           <div className="method-copy"><span>同じデータが何個並ぶかを記録</span><h4>連続する文字を、文字＋回数へ</h4><p>同じ値が長く続く白黒画像などに向きます。連続が少ないデータでは、かえって長くなる場合があります。</p></div>
@@ -352,12 +359,12 @@ export function LosslessLab() {
       </div>
 
       <div className="keyframe-lab">
-        <div className="lab-heading"><div><p className="step-label">KEYFRAME &amp; DIFFERENCE</p><h3>動画は変化した部分だけを保存</h3></div><span className="print-badge"><small>プリント</small><b>13</b></span></div>
+        <div className="lab-heading"><div><p className="step-label">KEYFRAME &amp; DIFFERENCE</p><h3>動画は変化した部分だけを保存</h3></div></div>
         <div className="video-workbench">
           <VideoDifferenceScene frame={frame} />
           <div className="video-workbench-notes">
             <div className="video-difference-legend"><i aria-hidden="true" /><p><b>網目の場所＝差分なし。「消す」ではなく「上書きしない」</b><br />家・木・緑の地面は前の画面のまま残ります。フレーム8では空だけが夕方になり、地面は網目のままです。差分にある空色の鳥の跡・地面色の人の跡は、移動前の場所を背景へ戻すための変更です。</p></div>
-            <p className="teacher-note">フレーム1だけをキーフレームとして全体保存し、以降は直前の画面から変化した画素だけを保存する学習モデルです。人や鳥がいた場所を背景へ戻す変更も含みます。左は、キーフレームへ差分を順に重ねて実際に復元した画面です。</p>
+            <p className="teacher-note">{markStudyText('フレーム1だけをキーフレームとして全体保存し、以降は直前の画面から変化した画素だけを保存する学習モデルです。人や鳥がいた場所を背景へ戻す変更も含みます。左は、キーフレームへ差分を順に重ねて実際に復元した画面です。')}</p>
           </div>
         </div>
         <div className="frame-timeline"><div className="frame-step-buttons"><button type="button" disabled={frame === 1} onClick={() => { setFrame((value) => Math.max(1, value - 1)); setIsPlaying(false); }}>← 前へ</button><button type="button" className={isPlaying ? 'is-playing' : ''} onClick={() => setIsPlaying((value) => !value)}>{isPlaying ? '一時停止' : '▶ 再生'}</button><button type="button" disabled={frame === 10} onClick={() => { setFrame((value) => Math.min(10, value + 1)); setIsPlaying(false); }}>次へ →</button></div><label><span>フレーム <output>{frame} / 10</output></span><input aria-label="動画のフレーム" type="range" min="1" max="10" value={frame} onChange={(event) => { setFrame(Number(event.target.value)); setIsPlaying(false); }} /></label></div>

@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import { historyItems } from './lessonData';
 import { historySources } from './historySources';
-import { Section, Frame } from './LessonParts';
+import { Section, Frame, markTelephoneHistory } from './LessonParts';
 import { SceneImage } from './SceneImage';
 import '../history-selection.css';
 
@@ -10,7 +10,7 @@ export function HistoryLab({ basePath }: { basePath: string }) {
   const [index, setIndex] = useState(0), h = historyItems[index];
   const sources = historySources[h.year];
   return <Section number={3} question="年号を選ぶと、その頃の暮らしと通信が一緒に見られます。離れた相手へ、何を、どのように伝えられたでしょう。">
-    <Frame id="history-lab" title="節目を選んで、暮らしと通信を比べる">
+    <Frame id="history-lab" title="節目を選んで、暮らしと通信を比べる" formatText={h.year === '1890' ? markTelephoneHistory : undefined}>
       <div className="cm-history-selection">
         <nav className="cm-history-years" aria-label="通信の節目を年号から選ぶ">
           <b>年号を選ぶ</b>

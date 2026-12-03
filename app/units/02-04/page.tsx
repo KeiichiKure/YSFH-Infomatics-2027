@@ -12,6 +12,7 @@ import './communication.css';
 import './communication-revised.css';
 import '@/app/components/revision2027/tokens.css';
 import '@/app/components/revision2027/layout.css';
+import '@/app/components/revision2027/worksheet-popup.css';
 import '@/app/components/revision2027/course.css';
 import './revision.css';
 
@@ -30,7 +31,7 @@ export default function CommunicationUnit() {
       <section className="cm-intro u27-course-intro">
         <div className="u27-course-copy"><p className="eyebrow">UNIT 02-04 · COMMUNICATION & MEDIA</p><div className="u27-course-badges"><span className="cm-chip">教科書 pp.38–41 / プリント10</span><span>2027年度 改訂版</span></div><h1>同じ知らせでも、<br /><em>誰に、いつ、どう伝える？</em></h1><p className="cm-lead">届いたことと、伝わったことは同じだろうか。<br />相手と目的に合う方法を、動かして考えよう。</p></div>
         <div className="u27-course-support"><Guide><b>「既読」なら、集合場所まで伝わった？</b><p>相手の返事から、同じ意味で理解できたか確かめよう。</p></Guide><div className="cm-mission"><small>今日のミッション</small><strong>相手・目的・時間・宛先の見え方を根拠に、伝える手段を選び、相手に伝わるメールを整える。</strong></div></div>
-        <div className="cm-paths u27-course-paths" aria-label="学び方を選ぶ"><a href="#time-place"><small>はじめから</small><b>時間・場所・人数</b><span>場面に合う方法を提案する →</span></a><a href="#media-impact"><small>場面で選ぶ</small><b>広がりと確かさ</b><span>情報を見分ける →</span></a><a href="#mail-compose"><small>メールを体験</small><b>様式と宛先</b><span>受信画面を比較する →</span></a></div><p className="cm-small u27-course-note">目安1時間。第1節は共有投票、SNS・メールなどは学習用の模擬画面です。</p></section>
+        <div className="cm-paths u27-course-paths" aria-label="学び方を選ぶ"><a href="#time-place"><small>はじめから</small><b>時間・場所・人数</b><span>場面に合う方法を提案する →</span></a><a href="#media-impact"><small>場面で選ぶ</small><b>広がりと確かさ</b><span>情報を見分ける →</span></a><a href="#mail-compose"><small>メールを体験</small><b>様式と宛先</b><span>受信画面を比較する →</span></a></div><p className="cm-small u27-course-note">目安1時間。第1節は共有投票、SNS・メールなどは学習用の模擬画面です。下線のある用語にマウスを重ねるか、タップすると、プリントの該当箇所を確認できます。</p></section>
       <TimePlaceLab basePath={basePath} />
       <PeopleLab basePath={basePath} />
       <HistoryLab basePath={basePath} />
