@@ -36,47 +36,68 @@ const methods = [
   },
 ] as const;
 
+const places = [
+  { label: '直接', note: '対面で伝える', direct: true },
+  { label: '間接', note: '機器などを介す', direct: false },
+] as const;
+
+const times = [
+  { label: '同期', note: '同じ時刻', synchronous: true },
+  { label: '非同期', note: '時間差', synchronous: false },
+] as const;
+
 export function CommunicationMethodsLab({ basePath }: { basePath: string }) {
-  const [selected, setSelected] = useState(0);
-  const method = methods[selected];
+  const [method, setMethod] = useState<(typeof methods)[number]>(methods[0]);
   const synchronous = method.receiveAt === sentAt;
 
-  return <Frame id="communication-methods" title="3つの伝え方を比べる">
-    <div className="cm-tabs cm-method-tabs" role="group" aria-label="集合場所の伝え方">
-      {methods.map((option, index) => <button
-        key={option.image}
-        type="button"
-        aria-pressed={selected === index}
-        aria-controls="cm-method-example"
-        onClick={() => setSelected(index)}
-      >{option.name}</button>)}
-    </div>
-
-    <div className="cm-method-stage" id="cm-method-example">
-      <figure>
-        <SceneImage name={method.image} alt={method.alt} basePath={basePath} />
-        <figcaption>授業用の生成画像</figcaption>
-      </figure>
-
-      <div className="cm-method-details">
-        <dl className="cm-method-axes" aria-live="polite" aria-atomic="true">
-          <div>
-            <dt>場所</dt>
-            <dd><b>{method.direct ? '直接' : '間接'}</b>{method.direct ? '同じ場所で対面' : '機器やサービスを介す'}</dd>
-          </div>
-          <div>
-            <dt>時刻</dt>
-            <dd><b>{synchronous ? '同期' : '非同期'}</b>{synchronous ? 'その場で受け取る' : '後から受け取る'}</dd>
-          </div>
-        </dl>
-
-        <div className="cm-method-flow" role="group" aria-label="送り手と受け手の時刻と場所">
+  return <Frame id="communication-methods" title="場所と時刻で、伝え方を比べる">
+    <div className="cm-method-stage">
+      <div className="cm-method-picker">
+        <table className="cm-method-matrix">
+          <caption>表から場面を選ぼう</caption>
+          <colgroup><col className="cm-method-matrix-axis" /><col /><col /></colgroup>
+          <thead>
+            <tr>
+              <th className="cm-method-matrix-corner"><span>場所 →</span><span>時刻 ↓</span></th>
+              {places.map(place => <th scope="col" key={place.label} data-active={place.direct === method.direct}>
+                {place.label}<small>{place.note}</small>
+              </th>)}
+            </tr>
+          </thead>
+          <tbody>
+            {times.map(time => <tr key={time.label}>
+              <th scope="row" data-active={time.synchronous === synchronous}>{time.label}<small>{time.note}</small></th>
+              {places.map(place => {
+                const option = methods.find(item => item.direct === place.direct && (item.receiveAt === sentAt) === time.synchronous);
+                return <td key={place.label}>
+                  {option ? <button type="button" aria-pressed={option === method} aria-controls="cm-method-timing cm-method-example" onClick={() => setMethod(option)}>
+                    <SceneImage name={option.image} alt="" basePath={basePath} />
+                    <span>{option.name}</span>
+                  </button> : <span className="cm-method-matrix-note"><span>対面の会話は</span><span>同期</span></span>}
+                </td>;
+              })}
+            </tr>)}
+          </tbody>
+        </table>
+        <div className="cm-method-flow" id="cm-method-timing" role="group" aria-label="選んだ場面での送り手と受け手の時刻と場所">
           <div><b>{synchronous ? '伝える' : '送る'}</b><time>{sentAt}</time><span>教室</span></div>
           <span className="cm-method-arrow" aria-hidden="true">→</span>
           <div><b>{synchronous ? '聞く' : '読む'}</b><time>{method.receiveAt}</time><span>{method.receivePlace}</span></div>
         </div>
+      </div>
 
-        <p className="cm-task">{method.explanation}</p>
+      <div className="cm-method-example" id="cm-method-example">
+        <h4 className="cm-method-selection" aria-live="polite" aria-atomic="true">
+          {method.name}<span><b>{method.direct ? '直接' : '間接'}</b>・<b>{synchronous ? '同期' : '非同期'}</b></span>
+        </h4>
+        <div className="cm-method-scene">
+          <figure>
+            <SceneImage name={method.image} alt={method.alt} basePath={basePath} />
+            <figcaption>授業用の生成画像</figcaption>
+          </figure>
+
+          <p className="cm-task">{method.explanation}</p>
+        </div>
       </div>
     </div>
   </Frame>;
