@@ -208,6 +208,7 @@ export function ImageLab() {
           <div><span>ラスタ形式</span><div className="format-canvas-frame"><canvas ref={rasterCanvasRef} aria-label={zoom + '倍に拡大したラスタ画像'} /></div><b>{zoom === 1 ? 'ふつうに見ると滑らか' : '画素の角がギザギザに見える'}</b><small>写真向き · bmp / jpg / gif / png</small></div>
           <div><span>ベクタ形式</span><div className="format-canvas-frame"><canvas ref={vectorCanvasRef} aria-label={zoom + '倍に拡大して描き直したベクタ画像'} /></div><b>何倍でも輪郭を描き直して滑らか</b><small>ロゴ・図形向き · svg / dxf</small></div>
         </div>
+        <p className="pixel-explanation">ラスタ形式の画像は、色の情報を持つ小さな点の集まりです。この点をピクセル、または画素といいます。</p>
         <p className="zoom-note">外側の枠と見出しは固定したまま、同じ風景の中央だけを拡大しています。</p>
       </div>
 

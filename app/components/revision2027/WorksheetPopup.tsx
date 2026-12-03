@@ -89,7 +89,13 @@ export function WorksheetPopup({ worksheet, text, excerpt }: { worksheet: string
         }}
         onPointerLeave={closeAfterLeaving}
         onFocus={event => {
-          if (event.currentTarget.matches(':focus-visible')) reveal();
+          const trigger = event.currentTarget;
+          if (!trigger.matches(':focus-visible')) return;
+          const { top, bottom } = trigger.getBoundingClientRect();
+          if (bottom <= 0 || top >= document.documentElement.clientHeight) {
+            trigger.scrollIntoView({ behavior: 'instant', block: 'center', inline: 'nearest' });
+          }
+          reveal();
         }}
         onBlur={closeAfterLeaving}
         onClick={event => {

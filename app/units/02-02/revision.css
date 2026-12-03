@@ -36,7 +36,7 @@
 .digital-unit .u27-content p { font-size: var(--u27-body); }
 .digital-unit .u27-content .step-label { margin: 0; font-size: 15px; line-height: 1.5; }
 .digital-unit .image-format-lab { display: grid; grid-template-columns: minmax(0,1fr) 220px; gap: 12px 20px; }
-.digital-unit .image-format-lab > :is(.lab-heading,.format-compare,.zoom-note) { grid-column: 1/-1; margin: 0; }
+.digital-unit .image-format-lab > :is(.lab-heading,.format-compare,.pixel-explanation,.zoom-note) { grid-column: 1/-1; margin: 0; }
 .digital-unit .image-format-lab .zoom-steps { margin: 0; }
 .digital-unit .image-format-lab .zoom-slider { margin: 0; }
 .digital-unit .motion-lab-panel { display: grid; grid-template-columns: minmax(0,1fr) 360px; gap: 12px 24px; }

@@ -6,5 +6,5 @@ export const markStudyText = createStudyHighlighter([], {
   画素: '画素(?![数化])',
 }, {
   name: '02-02',
-  excerpts: { ...worksheetExcerpts, 標本化: worksheetExcerpts.サンプリング, 画素: worksheetExcerpts.ピクセル },
+  excerpts: { ...worksheetExcerpts, 画素: worksheetExcerpts.ピクセル },
 });

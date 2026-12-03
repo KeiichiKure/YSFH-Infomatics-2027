@@ -260,8 +260,8 @@ export function SamplingLab() {
         </div>
 
         <div className="three-step-flow" aria-label="デジタル化の3段階">
-          <div><span>1</span><b>標本化</b><small>{samplingFrequency.toLocaleString()}個／秒の標本点</small></div><i aria-hidden="true">→</i>
-          <div><span>2</span><b>量子化</b><small>{levels.toLocaleString()}段階にそろえる</small></div><i aria-hidden="true">→</i>
+          <div><span>1</span><b>標本化</b><small>一定の間隔で波の値を取り出す操作をサンプリングといいます。ここでは1秒に{samplingFrequency.toLocaleString()}個の標本点を取ります。</small></div><i aria-hidden="true">→</i>
+          <div><span>2</span><b>量子化</b><small>{levels.toLocaleString()}段階の中で最も近い値にそろえます。標本点の値と段階値の差が量子化誤差です。</small></div><i aria-hidden="true">→</i>
           <div><span>3</span><b>符号化</b><small>{quantizationBits}桁の2進数へ</small></div>
         </div>
         <div className={'sample-code-row ' + (quantizationBits >= 16 ? 'high-bit-values' : '')} aria-label="量子化した値と2進数">

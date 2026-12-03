@@ -82,7 +82,7 @@ export function MotionLab() {
       </div>
 
       <div className="depth-lab">
-        <div className="lab-heading"><div><p className="step-label">3D CUES</p><h3>平面に奥行きをつくる</h3></div></div>
+        <div className="lab-heading"><div><p className="step-label">3D CUES</p><h3>3DCGで平面に奥行きを表す</h3></div></div>
         <div className="depth-layout">
           <div className={'depth-stage sphere-stage ' + (perspective ? 'has-perspective ' : 'no-perspective ') + (occlusion ? 'has-occlusion ' : 'no-occlusion ') + (shading ? 'has-shading' : 'no-shading')} aria-label="球体を使った3DCGの奥行き表現">
             <div className="depth-object depth-back"><span>奥</span></div>
@@ -99,7 +99,7 @@ export function MotionLab() {
         <div className="parallax-lab">
           <div className="parallax-control">
             <label><span>左右の目に見せる画像のずれ <output>{parallax}</output></span><input type="range" min="0" max="36" value={parallax} onChange={(event) => setParallax(Number(event.target.value))} /></label>
-            <p>近い物ほど左右の目に届く像の位置が大きくずれます。脳は2枚の像を1つに重ね、その<strong>ずれの大きさを距離の手がかり</strong>にして奥行きを感じます。</p>
+            <p>左右の目に届く像の位置のずれを視差といいます。近い物ほどずれが大きく、脳は<strong>その大きさを距離の手がかり</strong>にして奥行きを感じます。</p>
           </div>
           <div className="eye-pair"><div><span>左目の像</span><i style={{ transform: 'translateX(' + parallax / 2 + 'px)' }} /></div><div><span>右目の像</span><i style={{ transform: 'translateX(' + -parallax / 2 + 'px)' }} /></div><strong>{parallax === 0 ? 'ずれ0：平面的に感じやすい' : '像を重ねる → 手前に感じる（奥行き ' + depthAmount + '）'}</strong></div>
         </div>
