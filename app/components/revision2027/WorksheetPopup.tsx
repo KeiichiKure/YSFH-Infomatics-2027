@@ -1,6 +1,8 @@
 'use client';
 
-import { useCallback, useEffect, useId, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useRef, useState, useSyncExternalStore } from 'react';
+import { createPortal } from 'react-dom';
+
 export type WorksheetExcerpt = {
   number?: string;
   label?: string;
@@ -13,6 +15,10 @@ function excerptText(text: string) {
   return term === undefined ? before : <>{before}<mark className="worksheet-term-answer">{term}</mark>{after}</>;
 }
 
+const subscribeToClient = () => () => {};
+const getClientBody = () => document.body;
+const getServerBody = () => null;
+
 export function WorksheetPopup({ worksheet, text, excerpt }: { worksheet: string; text: string; excerpt: WorksheetExcerpt }) {
   const { number, label, sentence, note } = excerpt;
   const popupId = useId();
@@ -21,6 +27,7 @@ export function WorksheetPopup({ worksheet, text, excerpt }: { worksheet: string
   const closeTimer = useRef<number>(undefined);
   const pinned = useRef(false);
   const [open, setOpen] = useState(false);
+  const popupContainer = useSyncExternalStore(subscribeToClient, getClientBody, getServerBody);
 
   function cancelClose() {
     window.clearTimeout(closeTimer.current);
@@ -38,12 +45,17 @@ export function WorksheetPopup({ worksheet, text, excerpt }: { worksheet: string
     const margin = 12;
     const gap = 6;
     const { width, height } = popup.getBoundingClientRect();
+    const contentHeight = popup.scrollHeight + height - popup.clientHeight;
+    const below = Math.max(margin, anchor.bottom + gap);
+    const above = Math.min(clientHeight - margin, anchor.top - gap);
+    const spaceBelow = clientHeight - margin - below;
+    const spaceAbove = above - margin;
+    const placeBelow = contentHeight <= spaceBelow || spaceBelow >= spaceAbove;
     const center = anchor.left + anchor.width / 2;
     const left = Math.max(margin, Math.min(center - width / 2, clientWidth - width - margin));
-    const below = anchor.bottom + gap;
-    const top = below + height + margin <= clientHeight ? below : anchor.top - height - gap;
+    popup.style.maxHeight = `${placeBelow ? spaceBelow : spaceAbove}px`;
     popup.style.left = `${left}px`;
-    popup.style.top = `${Math.max(margin, Math.min(top, clientHeight - height - margin))}px`;
+    popup.style.top = `${placeBelow ? below : above - popup.getBoundingClientRect().height}px`;
   }, []);
 
   function reveal() {
@@ -109,7 +121,7 @@ export function WorksheetPopup({ worksheet, text, excerpt }: { worksheet: string
           reveal();
         }}
       >{text}</button>
-      <span
+      {popupContainer && createPortal(<span
         ref={popupRef}
         id={popupId}
         className="worksheet-term-popup"
@@ -127,7 +139,7 @@ export function WorksheetPopup({ worksheet, text, excerpt }: { worksheet: string
         {label && <span className="worksheet-term-label">{excerptText(label)}</span>}
         <span className="worksheet-term-excerpt">{excerptText(sentence)}</span>
         {note && <span className="worksheet-term-note">{note}</span>}
-      </span>
+      </span>, popupContainer)}
     </>
   );
 }
