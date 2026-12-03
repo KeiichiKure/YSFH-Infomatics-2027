@@ -205,10 +205,10 @@ export function ImageLab() {
         <div className="zoom-steps" aria-label="拡大率を選ぶ">{zoomLevels.map((value, index) => <button type="button" className={zoomIndex === index ? 'is-active' : ''} key={value} onClick={() => setZoomIndex(index)}>{value}×</button>)}</div>
         <label className="zoom-slider"><span>拡大率</span><input type="range" min="0" max={zoomLevels.length - 1} value={zoomIndex} onChange={(event) => setZoomIndex(Number(event.target.value))} /></label>
         <div className="format-compare format-canvas-compare">
-          <div><span>ラスタ形式</span><div className="format-canvas-frame"><canvas ref={rasterCanvasRef} aria-label={zoom + '倍に拡大したラスタ画像'} /></div><b>{zoom === 1 ? 'ふつうに見ると滑らか' : '画素の角がギザギザに見える'}</b><small>写真向き · bmp / jpg / gif / png</small></div>
+          <div><span>ラスタ形式</span><div className="format-canvas-frame"><canvas ref={rasterCanvasRef} aria-label={zoom + '倍に拡大したラスタ画像'} /></div><b>{zoom === 1 ? 'ふつうに見ると滑らか' : '画素（ピクセル）の角がギザギザに見える'}</b><small>写真向き · bmp / jpg / gif / png</small></div>
           <div><span>ベクタ形式</span><div className="format-canvas-frame"><canvas ref={vectorCanvasRef} aria-label={zoom + '倍に拡大して描き直したベクタ画像'} /></div><b>何倍でも輪郭を描き直して滑らか</b><small>ロゴ・図形向き · svg / dxf</small></div>
         </div>
-        <p className="pixel-explanation">ラスタ形式の画像は、色の情報を持つ小さな点の集まりです。この点をピクセル、または画素といいます。</p>
+        <p className="pixel-explanation">ラスタ形式の画像は、色の情報を持つ画素（ピクセル）という小さな点の集まりです。</p>
         <p className="zoom-note">外側の枠と見出しは固定したまま、同じ風景の中央だけを拡大しています。</p>
       </div>
 
@@ -243,11 +243,11 @@ export function ImageLab() {
       <div className="resolution-lab">
         <div className="lab-heading"><div><p className="step-label">PIXEL &amp; GRADATION</p><h3>画素数と色の段階を変える</h3></div></div>
         <div className="resolution-controls">
-          <div className="range-card"><span>横の画素数 <output>{density}画素</output></span><input type="range" min="0" max={densityLevels.length - 1} value={densityIndex} onChange={(event) => setDensityIndex(Number(event.target.value))} /><div className="preset-row">{densityLevels.map((value, index) => <button type="button" className={densityIndex === index ? 'is-active' : ''} key={value} onClick={() => setDensityIndex(index)}>{value}</button>)}</div></div>
+          <div className="range-card"><span>横の画素数 <output>{density}</output></span><input type="range" min="0" max={densityLevels.length - 1} value={densityIndex} onChange={(event) => setDensityIndex(Number(event.target.value))} /><div className="preset-row">{densityLevels.map((value, index) => <button type="button" className={densityIndex === index ? 'is-active' : ''} key={value} onClick={() => setDensityIndex(index)}>{value}</button>)}</div></div>
           <div className="range-card"><span>1色の量子化ビット数 <output>{gradationBits} bit</output></span><input type="range" min="1" max="8" value={gradationBits} onChange={(event) => setGradationBits(Number(event.target.value))} /><div className="preset-row">{[1, 2, 4, 5, 8].map((value) => <button type="button" className={gradationBits === value ? 'is-active' : ''} key={value} onClick={() => setGradationBits(value)}>{value} bit</button>)}</div></div>
         </div>
         <div className="resolution-stage resolution-stage-rich">
-          <div><div className="resolution-canvas-frame"><canvas ref={resolutionCanvasRef} aria-label={density + '画素、1色' + gradationBits + 'ビットで表した風景'} /></div><b>{density} × {Math.round(density * 0.67)}画素の見え方</b><small>画素を減らすと輪郭が四角くなります</small></div>
+          <div><div className="resolution-canvas-frame"><canvas ref={resolutionCanvasRef} aria-label={density + '画素（ピクセル）、1色' + gradationBits + 'ビットで表した風景'} /></div><b>{density} × {Math.round(density * 0.67)}画素（ピクセル）の見え方</b><small>画素数を減らすと輪郭が四角くなります</small></div>
           <div><canvas ref={gradationCanvasRef} className="gradation-canvas rgb-gradation-canvas" aria-label={gradationBits + 'ビット、' + gradations + '階調の赤緑青グラデーション'} /><b>RGBそれぞれ {gradationBits} bit ＝ {gradations}階調</b><small>{gradationBits >= 8 ? '各色256段階では境目がほぼ見えない滑らかなグラデーション' : '赤・緑・青それぞれの段階の境目を探してみよう'} · RGB各8 bitなら24ビットフルカラー</small></div>
         </div>
         <div className="quantized-rgb-lab">

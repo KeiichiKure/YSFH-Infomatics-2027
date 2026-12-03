@@ -3,8 +3,7 @@ import { worksheetExcerpts } from './worksheetExcerpts';
 
 export const markStudyText = createStudyHighlighter([], {
   波: '(?<![周電音超津短長正余三矩交高低])波(?![形長数])',
-  画素: '画素(?![数化])',
 }, {
   name: '02-02',
-  excerpts: { ...worksheetExcerpts, 画素: worksheetExcerpts.ピクセル },
+  excerpts: { ...worksheetExcerpts, '画素（ピクセル）': worksheetExcerpts.ピクセル },
 });

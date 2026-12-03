@@ -57,11 +57,11 @@ export const worksheetExcerpts: Readonly<Record<string, WorksheetExcerpt>> = {
   },
   "画素数": {
     number: "⑭",
-    sentence: "縦横に配置された画素の数を|画素数|という。画像ファイルやディスプレイなどの画素数は、横の画素数×縦の画素数で表す。",
+    sentence: "縦横に配置された画素（ピクセル）の数を|画素数|という。画像ファイルやディスプレイなどの画素数は、横の画素数×縦の画素数で表す。",
   },
   "解像度": {
     number: "⑮",
-    sentence: "画像をディスプレイに表示したり、スキャナで読み込みをしたりする際の画素の密度を|解像度|という。",
+    sentence: "画像をディスプレイに表示したり、スキャナで読み込みをしたりする際の画素（ピクセル）の密度を|解像度|という。",
   },
   "階調": {
     number: "⑯",
@@ -69,7 +69,7 @@ export const worksheetExcerpts: Readonly<Record<string, WorksheetExcerpt>> = {
   },
   "24ビットフルカラー": {
     number: "⑰",
-    sentence: "１画素に８ビット×３色の合計24ビットを割り当てた画像は、|24ビットフルカラー|と呼ばれる。",
+    sentence: "１画素（ピクセル）に８ビット×３色の合計24ビットを割り当てた画像は、|24ビットフルカラー|と呼ばれる。",
   },
   "フレーム": {
     number: "⑱",

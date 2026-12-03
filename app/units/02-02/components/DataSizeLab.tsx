@@ -137,7 +137,7 @@ export function DataSizeLab() {
           <label><span>横の画素数 <output>{width}</output></span><input type="range" min="80" max="1920" step="80" value={width} onChange={(event) => setWidth(Number(event.target.value))} /></label>
           <div className="linked-dimension"><span>縦の画素数</span><output>{height}</output><small>横：縦 ＝ 4：3を保って自動計算</small></div>
           <label><span>1色の量子化ビット数</span><select value={colorBits} onChange={(event) => setColorBits(Number(event.target.value))}><option value="1">1 bit</option><option value="2">2 bit</option><option value="4">4 bit</option><option value="8">8 bit</option></select></label>
-          <div className="quality-preview"><canvas ref={imagePreviewRef} aria-label={width + 'かける' + height + '画素、RGB各色' + colorBits + 'ビットで再現した画像'} /><p><b>画質プレビュー</b><span>画素数を減らすとカクカクに、1色のビット数を減らすと色の段差が見えます。</span></p></div>
+          <div className="quality-preview"><canvas ref={imagePreviewRef} aria-label={width + 'かける' + height + '画素（ピクセル）、RGB各色' + colorBits + 'ビットで再現した画像'} /><p><b>画質プレビュー</b><span>画素数を減らすとカクカクに、1色のビット数を減らすと色の段差が見えます。</span></p></div>
           <div className="size-formula"><span>{width} × {height} × {colorBits} × 3色 ÷ 8</span><b>＝ {Math.round(imageBytes).toLocaleString()} B</b><SizeConversions bytes={imageBytes} /></div>
         </div>
       </div>
