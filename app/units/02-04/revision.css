@@ -26,6 +26,19 @@
 .communication-unit .u27-content :is(.cm-print small,.cm-kicker small,.cm-small,.cm-data-footnote,.cm-chart-scale-note) { font-size: var(--u27-small); }
 .communication-unit .u27-content :is(.cm-frame,.cm-poll-embed,.cm-poll-embed iframe) { scroll-margin-top: 72px; }
 .communication-unit .u27-content .cm-poll-status { padding: 16px; border: 1px solid var(--line); border-radius: 12px; background: #f5f8f5; font-size: var(--u27-body); }
+.cm-school-poll h3 { margin: 0; font-size: var(--u27-heading); }
+.cm-school-poll p { margin: 6px 0 12px; }
+.cm-school-poll a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  background: var(--teal-dark);
+  color: var(--white);
+  font-size: var(--u27-control);
+  font-weight: 800;
+}
 .communication-unit .u27-content .lesson-footer { margin-top: 40px; }
 .communication-unit .u27-content .cm-frame > :is(header,footer) { padding: 7px 12px; }
 .communication-unit .u27-content :is(#data-lab,#visibility-lab) .cm-body { min-height: 0; gap: 8px; padding: 10px; }
