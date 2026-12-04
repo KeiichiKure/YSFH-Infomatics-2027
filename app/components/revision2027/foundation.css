@@ -57,8 +57,8 @@
   line-height: 1.55;
 }
 :is(.hw-unit,.binary-unit,.logic-unit) .u27-content :is(.step-label,.logic-step-label,.hw-caption) { font-size: var(--u27-small); }
-:is(.hw-unit,.binary-unit,.logic-unit) .u27-content :is(.hw-panel,.binary-panel,.logic-panel) :is(button,input,select) { min-height: 44px; }
-:is(.hw-unit,.binary-unit,.logic-unit) .u27-content :is(.hw-panel,.binary-panel,.logic-panel) :is(button,label,th,td) { font-size: var(--u27-control); }
+:is(.hw-unit,.binary-unit,.logic-unit) .u27-content :is(.hw-panel,.binary-panel,.logic-panel) :is(button,input,select):not(:where(.worksheet-term-trigger)) { min-height: 44px; }
+:is(.hw-unit,.binary-unit,.logic-unit) .u27-content :is(.hw-panel,.binary-panel,.logic-panel) :is(button,label,th,td):not(:where(.worksheet-term-trigger)) { font-size: var(--u27-control); }
 :is(.hw-unit,.binary-unit,.logic-unit) .u27-content :is(.learn-more,.logic-note) summary {
   font-size: var(--u27-control);
   min-height: 44px;

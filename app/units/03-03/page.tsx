@@ -14,6 +14,7 @@ import '@/app/components/revision2027/layout.css';
 import '@/app/components/revision2027/course.css';
 import '@/app/components/revision2027/foundation.css';
 import './revision.css';
+import '@/app/components/revision2027/worksheet-popup.css';
 
 const title = '03-03 論理回路と論理演算｜2027年度改訂版・理数情報ラボ';
 const description = '論理回路、真理値表、半加算回路、論理演算を、スイッチとビット操作で学ぶ高校情報Ⅰの教材。';
@@ -47,7 +48,7 @@ export default function LogicCircuitUnit() {
         </div>
         <div className="u27-course-support"><div className="logic-mission"><span>今日のミッション</span><strong>入力・回路・出力の関係を真理値表で説明し、回路の組み合わせが計算につながることを確かめる。</strong></div> <aside className="arithmetic-confession"> <Image src={arithmeticMascot} alt="演算装置くん" priority /> <div className="speech-balloon"><span>演算装置くんの告白</span><h2>ぼく、計算が得意そうに見えるでしょう？</h2><p>実は、ぼくが直接使っているのは<strong>AND・OR・NOTという3つの判断</strong>。それを何度も組み合わせて、足し算までやっているんだ。</p><p className="naughty-hint">でも本音を言うと、もっと楽をしたい。発展では<strong>NANDひとつを使い回す作戦</strong>も、こっそり見せるよ。</p></div> </aside><p className="metaphor-note">※演算装置くんの話は学習用の単純化です。実際のコンピュータは、多数の論理回路を集積した電子回路で処理します。</p></div>
         <div className="logic-paths u27-course-paths" aria-label="学び方を選ぶ"><a href="#gates"><span>基本から</span><b>スイッチと回路</b><small>1時間目</small></a><a href="#combinations"><span>しくみ重視</span><b>回路を組み合わせる</b><small>NANDの作戦</small></a><a href="#adders"><span>2時間目から</span><b>加算とビット操作</b><small>03-02から続く</small></a></div>
-        <div className="logic-intro-note u27-course-note">目安2時間 · プリント06に対応 · Web上の模擬実験です</div>
+        <div className="logic-intro-note u27-course-note">目安2時間 · プリント06に対応 · Web上の模擬実験です。下線からプリントの該当箇所を確認できます。</div>
       </section>
       <LogicGateLab />
       <CircuitCombinationLab />

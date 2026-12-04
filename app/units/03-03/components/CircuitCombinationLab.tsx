@@ -4,7 +4,7 @@ import Image from 'next/image';
 import { useMemo, useState } from 'react';
 import arithmeticMascot from '@/public/images/03-01-mascot-arithmetic.png';
 import { GateSymbol, NandConstructionDiagram } from './CircuitVisuals';
-import { Note, SectionHeading, StudyTerms, markStudyText } from './LessonParts';
+import { Note, SectionHeading, StudyTerms, markCombinationText } from './LessonParts';
 import { evaluateGate, evaluateNandConstruction, gateInfo, truthRows, type Bit, type NandTarget } from './logicModels';
 
 const targets: { id: NandTarget; detail: string }[] = [
@@ -20,8 +20,8 @@ export function CircuitCombinationLab() {
   const construction = useMemo(() => evaluateNandConstruction(target, a, b), [target, a, b]);
   const rows = truthRows(target);
 
-  return markStudyText(<section className="logic-learning-section u27-section" id="combinations">
-    <SectionHeading number="02" label="論理回路の組み合わせ · 教科書 p.78" title="NANDひとつで、3つの仕事を引き受ける？" question="入力を切り替え、NANDだけの回路がNOT・AND・ORと同じ出力になることを試そう。" />
+  return markCombinationText(<section className="logic-learning-section u27-section" id="combinations">
+    <SectionHeading number="02" label="論理回路の組み合わせ · 教科書 p.78" title="NANDひとつで、3つの仕事を引き受ける？" question="入力を切り替え、NANDだけの回路がNOT・AND・ORと同じ出力になることを試そう。" formatText={markCombinationText} />
     <aside className="nand-foreshadow-payoff"><Image src={arithmeticMascot} alt="演算装置くん" /><div className="speech-balloon"><span>伏線回収 · 演算装置くん</span><h3>NANDだけ、たくさん置けばよくない？</h3><p>部品の種類を減らせば、同じ回路を使い回せる。NOTもANDもORも、<strong>NANDだけで作れる</strong>んだ。ぼく、同じ得意技だけで済ませたいんだよね。</p></div></aside>
     <div className="logic-panel nand-builder">
       <div className="logic-panel-heading"><div><p className="logic-step-label">BUILD WITH NAND ONLY</p><h3>NAND作戦を回路図で試そう</h3></div></div>

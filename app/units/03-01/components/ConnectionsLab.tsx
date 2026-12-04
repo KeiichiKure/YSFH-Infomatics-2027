@@ -40,7 +40,7 @@ export function ConnectionsLab() {
   };
   const restart = () => { setQuestion(0); setAnswer(null); setSolved(new Set()); setAttempts(0); setCorrectAttempts(0); };
   return markStudyText(<div className="hw-panel hw-connection-quiz">
-    <div className="hw-panel-heading"><div><p className="step-label">CONNECTION QUIZ</p><h3>何と何を、どうつなぐ？</h3></div><span className="print-badge"><small>プリント</small><b>4–10</b></span></div>
+    <div className="hw-panel-heading"><div><p className="step-label">CONNECTION QUIZ</p><h3>何と何を、どうつなぐ？</h3></div></div>
     <p>つなぎたい2つの機器と目的を見て、使える接続を選ぼう。選ぶと、その場で理由がわかります。</p>
     <div className="connection-question-card">
       <div className="connection-mission"><MissionDevice name={problem.left} /><div className="connection-missing"><span>何でつなぐ？</span><b>?</b></div><MissionDevice name={problem.right} /></div>
@@ -48,7 +48,7 @@ export function ConnectionsLab() {
       <div className="connection-options">{problem.choices.map(id => {
       const item = connections.find(connection => connection.id === id)!;
       const chosen = answer === id;
-      return <button type="button" key={id} className={chosen ? (correct ? 'is-correct' : 'is-wrong') : ''} aria-pressed={chosen} onClick={() => choose(id)}><div className="connector-choice-visual"><ConnectorShape id={id} /><ConnectionIllustration id={id} /></div><strong>{item.name}</strong><span>{item.shape}</span><small>{item.group}{item.number ? ` · プリント${item.number}` : ''}</small></button>;
+      return <button type="button" key={id} className={chosen ? (correct ? 'is-correct' : 'is-wrong') : ''} aria-pressed={chosen} onClick={() => choose(id)}><div className="connector-choice-visual"><ConnectorShape id={id} /><ConnectionIllustration id={id} /></div><strong>{item.name}</strong><span>{item.shape}</span><small>{item.group}</small></button>;
     })}</div>
     </div>
     <div className={`connection-explanation ${answer ? (correct ? 'is-correct' : 'is-wrong') : ''}`} role="status">{answer ? <><b>{correct ? 'そうだね！ つなげます。' : `残念！「${selected?.name}」は…`}</b><p>{correct ? problem.reason : selected?.detail}</p>{!correct && <small>機器の端子、送りたいもの、使う距離をもう一度見よう。</small>}</> : <><b>どれだと思う？</b><p>イラストも手がかりにして、1つ選んでみよう。</p></>}</div>

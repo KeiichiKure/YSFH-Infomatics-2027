@@ -14,6 +14,7 @@ import '@/app/components/revision2027/layout.css';
 import '@/app/components/revision2027/course.css';
 import '@/app/components/revision2027/foundation.css';
 import './revision.css';
+import '@/app/components/revision2027/worksheet-popup.css';
 
 const title = '03-02 2進数の計算｜2027年度改訂版・理数情報ラボ';
 const description = '2進数の加減算、補数、実数表現、演算誤差を、1桁ずつの操作で学ぶ高校情報Ⅰの教材。';
@@ -47,7 +48,7 @@ export default function BinaryArithmeticUnit() {
         </div>
         <div className="u27-course-support"><div className="mission-box"><span>今日のミッション</span><strong>2進数の計算方法と、有限のビット数で誤差が生じる理由を説明できる。</strong></div> <aside className="mascot-guide"><Image src={thinkingMascot} alt="考えている生徒のマスコット" priority /><p><b>右端の桁から、ゆっくり進めよう。</b><span>予想して、1桁動かして、理由を確認。1時間目は補数まで、2時間目は小数と誤差へ進めます。</span></p></aside></div>
         <div className="learning-paths u27-course-paths" aria-label="学び方を選ぶ"><a href="#arithmetic"><span>基本から</span><b>加減算を1桁ずつ</b><small>1時間目</small></a><a href="#complement"><span>しくみ重視</span><b>補数で引き算</b><small>プリント連動</small></a><a href="#real-numbers"><span>2時間目から</span><b>実数と誤差</b><small>発展へ</small></a></div>
-        <div className="binary-intro-note u27-course-note">目安2時間 · プリント05に対応 · Web上の模擬実験です</div>
+        <div className="binary-intro-note u27-course-note">目安2時間 · プリント05に対応 · Web上の模擬実験です。下線からプリントの該当箇所を確認できます。</div>
       </section>
       <ArithmeticLab />
       <ComplementLab />

@@ -1,12 +1,10 @@
 import { SectionTerms } from '@/app/components/revision2027/ImportantTerms';
 import { createStudyHighlighter } from '@/app/components/revision2027/StudyText';
 import { sections, importantTerms } from './lessonData';
+import { worksheetExcerpts } from '../worksheetExcerpts';
 import type { ReactNode } from 'react';
 
-export const markStudyText = createStudyHighlighter([
-  ...importantTerms.map(({ term }) => term),
-  '主記憶装置', '補助記憶装置', '主記憶', '補助記憶', '制御装置', '演算装置', '入力装置', '出力装置', 'OS', '応用ソフトウェア', '拡張子', 'ドライバ',
-]);
+export const markStudyText = createStudyHighlighter([], {}, { name: '04', excerpts: worksheetExcerpts });
 
 export function SectionHeading({ number, label, title, question }: { number: string; label: string; title: string; question: string }) {
   return <><div className="section-kicker"><span>{number}</span><p>{label}</p></div><div className="section-title-row"><h2>{markStudyText(title)}</h2><p className="section-question">{markStudyText(question)}</p></div></>;

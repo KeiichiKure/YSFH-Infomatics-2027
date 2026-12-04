@@ -1,22 +1,19 @@
 import { SectionTerms } from '@/app/components/revision2027/ImportantTerms';
 import { createStudyHighlighter } from '@/app/components/revision2027/StudyText';
-import { sections, importantTerms, worksheetLinks } from './lessonData';
+import { sections, importantTerms } from './lessonData';
+import { worksheetExcerpts } from '../worksheetExcerpts';
 import Image from 'next/image';
 import type { ReactNode } from 'react';
 import celebratingMascot from '@/public/mascots/student-celebrating.png';
 
-export const markStudyText = createStudyHighlighter([
-  ...importantTerms.map(({ term }) => term),
-  ...worksheetLinks.filter(({ kind }) => kind === '空欄').map(({ label }) => label),
-  '加算', '減算', '補数', '符号部', '指数部', '仮数部', '桁上がり', '桁借り', 'アンダーフロー', '打ち切り誤差', '情報落ち', '桁落ち',
-]);
+export const markStudyText = createStudyHighlighter([], {}, { name: '05', excerpts: worksheetExcerpts });
 
 export function SectionHeading({ number, label, title, question }: { number: string; label: string; title: string; question: string }) {
   return <><div className="section-kicker"><span>{number}</span><p>{label}</p></div><div className="section-title-row"><h2>{markStudyText(title)}</h2><p className="section-question">{markStudyText(question)}</p></div></>;
 }
 
-export function PrintBadge({ kind = '空欄', numbers }: { kind?: '空欄' | '練習'; numbers: string }) {
-  return <span className="print-badge"><small>プリント{kind}</small><b>{numbers}</b></span>;
+export function PrintBadge({ numbers }: { numbers: string }) {
+  return <span className="print-badge"><small>プリント練習</small><b>{numbers}</b></span>;
 }
 
 export function Note({ title, children }: { title: string; children: ReactNode }) {

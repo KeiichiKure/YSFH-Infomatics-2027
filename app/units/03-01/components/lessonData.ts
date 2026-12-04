@@ -64,9 +64,9 @@ export const connectionQuestions = [
 ] as const;
 
 export const sections: LearningSection[] = [
-  { id: 'hardware', number: 1, label: 'ハードウェアと接続', worksheetLabel: '04 · 1〜10' },
-  { id: 'software', number: 2, label: 'ソフトウェアとOS', worksheetLabel: '04 · 11〜17' },
-  { id: 'os-purpose', number: 3, label: 'OSの目的とファイル', worksheetLabel: '04 · 18〜21' },
+  { id: 'hardware', number: 1, label: 'ハードウェアと接続', worksheetLabel: '04 · ①〜⑨' },
+  { id: 'software', number: 2, label: 'ソフトウェアとOS', worksheetLabel: '04 · ⑩〜⑯' },
+  { id: 'os-purpose', number: 3, label: 'OSの目的とファイル', worksheetLabel: '04 · ⑰〜⑳' },
   { id: 'iot', number: 4, label: 'IoT', worksheetLabel: '04' },
 ];
 

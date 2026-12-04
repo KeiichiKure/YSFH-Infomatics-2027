@@ -36,7 +36,7 @@ function FileLab() {
   const matches = file.actual === extension;
   const chooseFile = (id: string) => { const next = createdFiles.find(item => item.id === id)!; setFileId(id); setExtension(next.actual); setOpened(false); };
   return markStudyText(<div className="hw-panel file-story-panel">
-    <div className="hw-panel-heading"><div><p className="step-label">01 · 操作支援</p><h3>拡張子を見て、誰に渡す？</h3></div><span className="print-badge"><small>プリント</small><b>18–21</b></span></div>
+    <div className="hw-panel-heading"><div><p className="step-label">01 · 操作支援</p><h3>拡張子を見て、誰に渡す？</h3></div></div>
     <div className="extension-explainer"><b>拡張子とは？</b><p>ファイル名の最後にある「<strong>.jpg</strong>」「<strong>.mp3</strong>」などの文字です。OSくんはこれを手がかりに、どの種類のファイルか、どのアプリへ渡すかを判断します。</p><code>校外学習 <mark>.jpg</mark></code></div>
     <p><b>① まず、作ったファイルの中身を選ぶ</b></p>
     <div className="created-file-options">{createdFiles.map(item => <button type="button" key={item.id} aria-pressed={fileId === item.id} className={fileId === item.id ? 'is-selected' : ''} onClick={() => chooseFile(item.id)}><span aria-hidden="true">{item.icon}</span><b>{item.title}</b><small>本当の中身：{item.kind}</small></button>)}</div>

@@ -14,6 +14,7 @@ import '@/app/components/revision2027/layout.css';
 import '@/app/components/revision2027/course.css';
 import '@/app/components/revision2027/foundation.css';
 import './revision.css';
+import '@/app/components/revision2027/worksheet-popup.css';
 
 const title = '03-01 ハードウェアとソフトウェア｜2027年度改訂版・理数情報ラボ';
 const description = '機器・OS・アプリの協力を、接続、印刷、ファイル、IoTの模擬実験で学ぶ高校情報Ⅰの教材。';
@@ -46,7 +47,7 @@ export default function HardwareSoftwareUnit() {
         </div>
         <div className="u27-course-support"><div className="mission-box"><span>今日のミッション</span><strong>機器・OS・アプリがどう協力するかを、身近な操作を例に説明できる。</strong></div> <aside className="mascot-guide"><Image src={thinkingMascot} alt="考えている生徒のマスコット" priority /><p><b>「誰と誰をつなぐ？」が手がかり。</b><span>予想して、試して、プリントへ。わからなくなったら、何度でも戻って大丈夫。</span></p></aside></div>
         <div className="learning-paths u27-course-paths" aria-label="学び方を選ぶ"><a href="#hardware"><span>はじめて</span><b>装置と接続から</b><small>おすすめ</small></a><a href="#software"><span>しくみ重視</span><b>OSの仲介を体験</b><small>プリント連動</small></a><a href="#iot"><span>身近な活用</span><b>スマートホームを試す</b><small>IoT</small></a></div>
-        <div className="hw-intro-note u27-course-note">目安50分 · プリント04に対応 · Web上の模擬実験です</div>
+        <div className="hw-intro-note u27-course-note">目安50分 · プリント04に対応 · Web上の模擬実験です。下線からプリントの該当箇所を確認できます。</div>
       </section>
       <HardwareLab />
       <SoftwareLab />

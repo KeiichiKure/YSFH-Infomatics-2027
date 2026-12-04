@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from 'react';
 import { twosComplement } from './binaryModels';
-import { PrintBadge, SectionHeading, StudyTerms, markStudyText } from './LessonParts';
+import { SectionHeading, StudyTerms, markStudyText } from './LessonParts';
 
 function placeName(power: number) {
   if (power >= 0) return `${2 ** power}の位`;
@@ -117,7 +117,7 @@ export function RealNumbersLab() {
     </div>
 
     <div className="binary-panel representation-card floating-linked-card" id="normalization-quiz">
-      <div className="binary-panel-heading"><div><p className="step-label">NORMALIZATION QUIZ</p><h3>クイズ：先頭を1.にそろえよう</h3></div><PrintBadge numbers="18〜21" /></div>
+      <div className="binary-panel-heading"><div><p className="step-label">NORMALIZATION QUIZ</p><h3>クイズ：先頭を1.にそろえよう</h3></div></div>
       <label className="normalization-decimal-input"><span>正規化する十進数を入力</span><input type="text" inputMode="decimal" value={normalizationInput} onChange={event => changeNormalizationInput(event.target.value)} aria-describedby="normalization-input-rule" /><small id="normalization-input-rule">−255〜255の小数を入力できます。2進数は有効数字8ビットに丸めます（0以外の最小値は0.00390625）。初期値は−45.25です。</small></label>
       <div className="normalization-source-bridge decimal-normalization-flow"><span><small>入力した十進数</small><strong>{normalizationInput || '—'}₁₀</strong></span><i>→</i><span><small>符号を分けて絶対値にする</small><strong>{normalizationInputValid ? magnitudeInteger : '—'}₁₀</strong></span><i>→</i><span><small>有効数字8ビットの2進数へ</small><strong>{normalizationInputValid ? binaryApproximation.display : '—'}₂</strong></span></div>
       <p className="normalization-rounding-note">{normalizationInputValid && magnitudeInteger > 0 ? Math.abs(binaryApproximation.roundedValue - magnitudeInteger) < 1e-12 ? <>この値は8ビットで<strong>正確に表せます</strong>。</> : <>8ビットへ丸めると、絶対値は約<strong>{Number(binaryApproximation.roundedValue.toPrecision(10))}</strong>になります。</> : '入力すると、8ビットに丸めた2進数をここへ表示します。'}</p>
