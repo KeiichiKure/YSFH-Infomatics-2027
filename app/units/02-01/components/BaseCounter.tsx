@@ -29,16 +29,16 @@ function isCarry(value: bigint, radix: number) {
   return value !== zero && value % BigInt(radix) === zero;
 }
 
-function describeCount(value: bigint) {
-  return bases.map(({ radix, label }) => `${label}${formatCount(value, radix)}${isCarry(value, radix) ? '、桁上がり' : ''}`).join('。');
+function describeCount(value: bigint, increased: boolean) {
+  return bases.map(({ radix, label }) => `${label}${formatCount(value, radix)}${increased && isCarry(value, radix) ? '、桁上がり' : ''}`).join('。');
 }
 
-function CountRow({ value, base }: { value: bigint; base: typeof bases[number] }) {
+function CountRow({ value, previousValue, base }: { value: bigint; previousValue: bigint; base: typeof bases[number] }) {
   const { radix, digits, system, term } = base;
   const current = formatCount(value, radix);
-  const previous = value === zero ? current : formatCount(value - one, radix).padStart(current.length, '0');
+  const previous = formatCount(previousValue, radix).padStart(current.length, '0').slice(-current.length);
   const lastCarry = value - value % BigInt(radix);
-  const carrying = lastCarry !== zero && lastCarry === value;
+  const carrying = previousValue < value && isCarry(value, radix);
   const firstChanged = [...current].findIndex((digit, index) => digit !== previous[index]);
 
   return (
@@ -134,30 +134,31 @@ function CountTable({ value }: { value: bigint }) {
 }
 
 export function BaseCounter() {
-  const [count, setCount] = useState({ value: zero, delay: 0, announcement: '' });
-  const { value, delay, announcement } = count;
+  const [count, setCount] = useState({ value: zero, previousValue: zero, delay: 0, announcement: '' });
+  const { value, previousValue, delay, announcement } = count;
 
   useEffect(() => {
     if (delay === 0) return;
     const timer = window.setInterval(() => {
-      setCount(current => current.delay === delay ? { ...current, value: current.value + one } : current);
+      setCount(current => current.delay === delay ? { ...current, previousValue: current.value, value: current.value + one } : current);
     }, delay);
     return () => window.clearInterval(timer);
   }, [delay]);
 
-  function increase() {
+  function step(amount: bigint) {
     setCount(current => {
-      const next = current.value + one;
-      return { value: next, delay: 0, announcement: describeCount(next) };
+      const next = current.value + amount;
+      if (next < zero) return current;
+      return { value: next, previousValue: current.value, delay: 0, announcement: describeCount(next, amount > zero) };
     });
   }
 
   function pause() {
-    setCount(current => ({ ...current, delay: 0, announcement: `停止。${describeCount(current.value)}` }));
+    setCount(current => ({ ...current, delay: 0, announcement: `停止。${describeCount(current.value, current.previousValue < current.value)}` }));
   }
 
   function reset() {
-    setCount({ value: zero, delay: 0, announcement: 'すべて0に戻しました。' });
+    setCount({ value: zero, previousValue: zero, delay: 0, announcement: 'すべて0に戻しました。' });
   }
 
   return (
@@ -169,7 +170,8 @@ export function BaseCounter() {
         </header>
         <div className="base-count-controls">
           <div className="base-count-buttons">
-            <button type="button" className="check-button" onClick={increase}>1増やす</button>
+            <button type="button" className="check-button" onClick={() => step(one)}>1増やす</button>
+            <button type="button" className="text-button" onClick={() => step(-one)} disabled={value === zero}>1減らす</button>
             <button type="button" className="text-button" onClick={reset}>0に戻す</button>
           </div>
           <div className="base-count-auto" role="group" aria-label="自動で1ずつ増やす">
@@ -188,7 +190,7 @@ export function BaseCounter() {
         <div className="base-count-comparison">
           <div className="base-count-display">
             <div className="base-count-readouts">
-              {bases.map(base => <CountRow key={base.radix} base={base} value={value} />)}
+              {bases.map(base => <CountRow key={base.radix} base={base} value={value} previousValue={previousValue} />)}
             </div>
             <p className="base-count-guide">桁上がりでは、右の桁が0に戻り、↑の桁が1増えます。</p>
           </div>
