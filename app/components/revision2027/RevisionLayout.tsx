@@ -14,7 +14,8 @@ function keepActivityVisible(event: SyntheticEvent<HTMLElement>) {
     const top = Math.max(0, toolbar?.getBoundingClientRect().bottom ?? 0) + 8;
     const bottom = window.innerHeight - 8;
     if (bounds.height > bottom - top) return;
-    const offset = bounds.top < top ? bounds.top - top : Math.max(0, bounds.bottom - bottom);
+    const alignStart = workspace.dataset.activityAlign === 'start' && bounds.bottom > bottom;
+    const offset = bounds.top < top || alignStart ? bounds.top - top : Math.max(0, bounds.bottom - bottom);
     if (Math.abs(offset) >= 1) window.scrollBy({ top: offset, behavior: 'instant' });
   });
 }

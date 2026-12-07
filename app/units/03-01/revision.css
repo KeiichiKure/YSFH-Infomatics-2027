@@ -1,7 +1,10 @@
 .hw-unit .u27-content .hw-panel { padding: 14px 18px; }
 .hw-unit .u27-content .hw-story-guide { margin-block: 0 8px; }
-.hw-unit .u27-content :is(.hw-story-panel,.hw-print-story-panel) .fixed-step-controls { min-height: 0; }
 .hw-unit .u27-content .hw-controls { margin-top: 8px; }
+.hw-unit .u27-content .activity-navigation { grid-column: 1 / -1; justify-content: flex-start; gap: 7px 10px; margin: 0 0 8px; }
+.hw-unit .u27-content .activity-navigation button { min-height: 44px; }
+.hw-unit .u27-content .activity-navigation output { flex: 0 0 7ch; }
+.hw-unit .u27-content .management-quiz .activity-navigation { margin-top: 8px; }
 .hw-unit .u27-content :is(.hw-feedback,.hw-role-recap,.hw-quiz-feedback,.speech-balloon) {
   min-width: 0;
   overflow-wrap: break-word;
@@ -37,8 +40,6 @@
 .hw-unit .u27-content .mission-device > b { min-width: 0; overflow-wrap: break-word; }
 .hw-unit .u27-content .connection-options button { min-width: 0; }
 .hw-unit .u27-content .connection-options button > span { overflow-wrap: break-word; }
-.hw-unit .u27-content .connection-response .hw-controls { gap: 6px; }
-.hw-unit .u27-content .connection-response .hw-controls button { padding-inline: 9px; }
 .hw-unit .u27-content .print-active .software-cast { grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: start; min-height: 0; padding: 10px; margin: 0; }
 .hw-unit .u27-content .software-cast :is(.software-user,.software-actor-wrap) { grid-row: 2; }
 .hw-unit .u27-content .software-cast :is(.system-mascot,.driver-empty) { min-width: 0; max-width: 100%; }
@@ -52,11 +53,17 @@
 @keyframes print-mail-delivery { from { left: 25%; } }
 .hw-unit .u27-content .print-response .software-speech { min-height: 0; }
 .hw-unit .u27-content .print-response .software-speech.is-api { grid-template-columns: minmax(0, 1fr); }
-.hw-unit .u27-content .print-response .software-speech.is-api .speech-balloon::before { content: none; }
+.hw-unit .u27-content .print-response .software-speech.is-api .speech-balloon::before,
+.hw-unit .u27-content .print-response .software-speech.is-api .speech-balloon::after { content: none; }
 .hw-unit .u27-content .print-response .speech-balloon { min-width: 0; min-height: 0; }
 .hw-unit .u27-content .print-response .plug-play-slot { min-height: 0; }
 .hw-unit .u27-content .print-response .print-error p { font-size: var(--u27-body); }
 .hw-unit .u27-content .hw-print-story-panel .software-role-summary { margin-top: 24px; }
+.hw-unit .u27-content :is(.memory-family-cards > div,.recall-scene,.file-app-dialogue) { gap: 14px; }
+.hw-unit .u27-content .resource-controls .resource-next { width: 100%; }
+.hw-unit .u27-content .resource-request-buttons small { display: grid; }
+.hw-unit .u27-content .resource-request-buttons small > span { grid-area: 1 / 1; }
+.hw-unit .u27-content .resource-request-buttons .is-requested .resource-route { visibility: hidden; }
 .hw-unit .u27-content :is(.software-role-summary,.recall-scene,.file-routing-lab,.iot-lab-layout) > * { min-width: 0; }
 .hw-unit .u27-content .iot-lab-layout { gap: 12px; }
 .hw-unit .u27-content .iot-phone { width: min(100%, 330px); }
@@ -83,7 +90,7 @@
 @media (min-width: 960px) {
   .hw-unit .u27-content .management-recall { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 10px; }
   .hw-unit .u27-content .management-recall > div { padding: 12px; }
-  .hw-unit .u27-content .recall-scene { grid-template-columns: 88px minmax(0,1fr); gap: 9px; }
+  .hw-unit .u27-content .recall-scene { grid-template-columns: 88px minmax(0,1fr); }
   .hw-unit .u27-content .recall-scene img { max-width: 100%; }
   .hw-unit .u27-content .hw-connection-grid { grid-template-columns: repeat(4,minmax(0,1fr)); }
   .hw-unit .u27-content .iot-environment-controls { grid-template-columns: repeat(3,minmax(0,1fr)); }
@@ -139,14 +146,14 @@
   .hw-unit .u27-content .file-active { grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); }
   .hw-unit .u27-content :is(.story-active,.connection-active,.file-active,.api-active,.resource-active,.print-response) > * { min-width: 0; }
   .hw-unit .u27-content .story-active .hw-character-stage { margin: 0; }
-  .hw-unit .u27-content .story-response { display: grid; align-self: stretch; grid-template-rows: 1fr auto; gap: 8px; }
+  .hw-unit .u27-content .story-response { display: grid; align-self: stretch; }
   .hw-unit .u27-content .story-response :is(.hw-story-start,.hw-story-speech) { grid-template-columns: 80px minmax(0, 1fr); gap: 14px; margin: 0; padding: 10px; }
   .hw-unit .u27-content .story-response .speech-data { grid-template-columns: minmax(0, 1fr); }
   .hw-unit .u27-content :is(.story-response,.print-response) .system-mascot { min-width: 0; }
   .hw-unit .u27-content :is(.story-response,.print-response) .system-mascot img { max-width: 100%; height: auto; }
   .hw-unit .u27-content .connection-active .connection-question-card,
   .hw-unit .u27-content .connection-response .connection-explanation { margin-top: 0; padding: 10px; }
-  .hw-unit .u27-content .connection-response { display: grid; align-self: stretch; grid-template-rows: 1fr auto; }
+  .hw-unit .u27-content .connection-response { display: grid; align-self: stretch; }
   .hw-unit .u27-content .connection-response .connection-explanation { min-height: 135px; }
   .hw-unit .u27-content .connection-active .connection-options button { min-height: 166px; padding: 6px; }
   .hw-unit .u27-content .connection-active .connection-picture { max-height: 70px; }
@@ -154,14 +161,13 @@
   .hw-unit .u27-content .connection-active .connection-prompt { padding: 8px; margin: 0 0 8px; }
   .hw-unit .u27-content .print-active .printer-case-tabs { margin: 0 0 8px; }
   .hw-unit .u27-content .print-response { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 8px 14px; margin-top: 8px; align-items: start; }
-  .hw-unit .u27-content .print-response .software-speech { grid-template-columns: 80px minmax(0, 1fr); gap: 12px; padding: 10px; }
+  .hw-unit .u27-content .print-response .software-speech { grid-template-columns: 80px minmax(0, 1fr); gap: 14px; padding: 10px; }
   .hw-unit .u27-content .print-response .plug-play-slot { margin: 0; }
-  .hw-unit .u27-content .print-response .fixed-step-controls { grid-column: 1 / -1; }
   .hw-unit .u27-content .file-active > :is(p,.created-file-options,.extension-controls) { grid-column: 1 / -1; margin: 0; }
   .hw-unit .u27-content .file-active .created-file-options button { padding-block: 5px; min-height: 96px; }
   .hw-unit .u27-content .file-active :is(.file-routing-lab,.file-app-dialogue) { padding: 8px; margin: 0; }
   .hw-unit .u27-content .file-active .file-routing-lab { grid-template-columns: minmax(0,1fr) 20px minmax(0,1fr) 20px minmax(0,1fr); }
-  .hw-unit .u27-content .file-active .file-app-dialogue { grid-template-columns: 76px minmax(0, 1fr); gap: 7px; }
+  .hw-unit .u27-content .file-active .file-app-dialogue { grid-template-columns: 76px minmax(0, 1fr); }
   .hw-unit .u27-content .file-active .file-app .viewer-character { width: min(100%, 132px); min-height: 88px; }
   .hw-unit .u27-content .file-active .file-os .system-mascot { width: min(100%, 100px); margin-inline: auto; }
   .hw-unit .u27-content .file-active :is(.file-app-dialogue .viewer-character,.file-os img) { width: min(100%, 84px); min-height: 72px; height: auto; }
@@ -175,11 +181,12 @@
   .hw-unit .u27-content .api-active :is(.api-world-device,.api-world-app,.api-world-os) { padding: 8px; }
   .hw-unit .u27-content .api-active .api-world :is(img,svg) { max-height: 128px; }
   .hw-unit .u27-content .resource-active { grid-template-columns: minmax(0,.92fr) minmax(0,1.65fr); }
-  .hw-unit .u27-content .resource-active > :is(.compare-switch,.resource-mission,.resource-request-buttons,.resource-next) { grid-column: 1; margin: 0; }
+  .hw-unit .u27-content .resource-controls { grid-area: 1 / 1 / span 3; display: grid; gap: 8px; }
+  .hw-unit .u27-content .resource-controls > * { margin: 0; }
   .hw-unit .u27-content .resource-active .resource-request-buttons { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 5px; }
   .hw-unit .u27-content .resource-active .resource-story-world { grid-area: 1 / 2; margin: 0; }
   .hw-unit .u27-content .resource-active .resource-job-list { grid-area: 2 / 2; margin: 0; }
-  .hw-unit .u27-content .resource-active .resource-speech { grid-area: 3 / 2; margin: 0; min-height: 0; padding: 8px; grid-template-columns: 82px minmax(0,1fr); }
+  .hw-unit .u27-content .resource-active .resource-speech { grid-area: 3 / 2; margin: 0; min-height: 0; padding: 8px; gap: 14px; grid-template-columns: 82px minmax(0,1fr); }
   .hw-unit .u27-content .resource-active .resource-speech img { width: min(100%, 82px); height: auto; }
   .hw-unit .u27-content .resource-active .resource-speech .speech-balloon { min-height: 0; padding: 8px; }
 }

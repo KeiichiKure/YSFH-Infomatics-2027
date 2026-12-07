@@ -45,7 +45,7 @@ function FileLab() {
   return markStudyText(<div className="hw-panel file-story-panel" id="file-lab">
     <div className="hw-panel-heading"><div><p className="step-label">01 · 操作支援</p><h3>拡張子を見て、誰に渡す？</h3></div></div>
     <div className="extension-explainer"><b>拡張子とは？</b><p>ファイル名の最後にある「<strong>.jpg</strong>」「<strong>.zip</strong>」などの文字です。OSくんはこれを手がかりに、どのアプリへ渡すかを判断します。</p><code>校外学習 <mark>.jpg</mark></code></div>
-    <div className="file-active" data-activity-workspace>
+    <div className="file-active" data-activity-workspace data-activity-align="start">
     <p><b>① まず、作ったファイルの中身を選ぶ</b></p>
     <div className="created-file-options">{createdFiles.map(item => <button type="button" key={item.id} aria-pressed={fileId === item.id} className={fileId === item.id ? 'is-selected' : ''} onClick={() => chooseFile(item.id)}><span aria-hidden="true">{item.icon}</span><b>{item.title}</b><small>本当の中身：{item.kind}</small></button>)}</div>
     <div className="extension-controls"><label htmlFor="rename-extension"><b>② ファイル名につける拡張子</b><select id="rename-extension" value={extension} onChange={event => { setExtension(event.target.value as keyof typeof associations); setOpened(false); }}>{Object.keys(associations).map(value => <option key={value}>{value}</option>)}</select></label><button type="button" className="hw-primary" onClick={() => setOpened(true)}>③ OSくんに開いてもらう</button></div>
@@ -164,12 +164,17 @@ function ResourceManagerLab() {
   return markStudyText(<div className="hw-panel resource-story-panel">
     <div className="hw-panel-heading"><div><p className="step-label">03 · 資源の有効利用</p><h3>OSくんは「空いている係」を見つける</h3></div></div>
     <div className="resource-mission"><b>実験：3つの仕事を、続けて依頼してみよう</b><p>管理しない場合は2つ目で止まります。OSが管理する場合は複数の依頼を受け付け、空いた係へ割り当てます。</p></div>
-    <div className="resource-active" data-activity-workspace>
-    <div className="compare-switch"><button type="button" className={!managed ? 'is-selected' : ''} onClick={() => reset(false)}>資源を管理しない</button><button type="button" className={managed ? 'is-selected' : ''} onClick={() => reset(true)}>OSが資源を管理する</button></div>
-    <div className="resource-request-buttons">{(Object.keys(tasks) as TaskId[]).map(id => <button type="button" key={id} className={jobs.some(job => job.id === id) ? 'is-requested' : ''} onClick={() => request(id)}><b>{tasks[id].name}</b><small>{jobs.some(job => job.id === id) ? '✓ 依頼済み' : `CPU → ${tasks[id].device} → CPU`}</small></button>)}</div>
+    <div className="resource-active" data-activity-workspace data-activity-align="start">
+    <div className="resource-controls">
+      <div className="compare-switch"><button type="button" className={!managed ? 'is-selected' : ''} onClick={() => reset(false)}>資源を管理しない</button><button type="button" className={managed ? 'is-selected' : ''} onClick={() => reset(true)}>OSが資源を管理する</button></div>
+      <div className="resource-request-buttons">{(Object.keys(tasks) as TaskId[]).map(id => {
+        const requested = jobs.some(job => job.id === id);
+        return <button type="button" key={id} className={requested ? 'is-requested' : ''} onClick={() => request(id)}><b>{tasks[id].name}</b><small><span className="resource-route">CPU → {tasks[id].device} → CPU</span>{requested && <span>✓ 依頼済み</span>}</small></button>;
+      })}</div>
+      <button type="button" className="hw-primary resource-next" onClick={advance}>{managed ? 'OSくんに1手進めてもらう' : 'いまの仕事を1手進める'}</button>
+    </div>
     <div className="resource-story-world"><div className="resource-os">{managed ? <SystemMascot name="os" label="管理するOSくん" portrait /> : <LazyComputer />}</div><div className="resource-units"><span className={jobs.some(job => job.phase !== 1) ? 'is-busy' : ''}><b>CPU</b>{jobs.some(job => job.phase !== 1) ? '計算・準備中' : '空き'}</span><span className={jobs.some(job => job.id === 'print' && job.phase === 1) ? 'is-busy' : ''}><b>プリンタ</b>{jobs.some(job => job.id === 'print' && job.phase === 1) ? '印刷中' : '空き'}</span><span className={jobs.some(job => job.id === 'save' && job.phase === 1) ? 'is-busy' : ''}><b>SSD</b>{jobs.some(job => job.id === 'save' && job.phase === 1) ? '保存中' : '空き'}</span><span className={jobs.some(job => job.id === 'music' && job.phase === 1) ? 'is-busy' : ''}><b>スピーカー</b>{jobs.some(job => job.id === 'music' && job.phase === 1) ? '再生中' : '空き'}</span></div></div>
     <div className="resource-job-list">{jobs.length ? jobs.map(job => <div key={job.id}><b>{tasks[job.id].name}</b><span>いま：{tasks[job.id].phases[Math.min(job.phase, 2)]}</span><progress max="3" value={job.phase} /></div>) : <p>依頼待ちです。</p>}</div>
-    <button type="button" className="hw-primary resource-next" onClick={advance}>{managed ? 'OSくんに1手進めてもらう' : 'いまの仕事を1手進める'}</button>
     <div className={`resource-speech ${blocked ? 'is-blocked' : ''}`} role="status">{managed ? <SystemMascot name="os" label="管理するOSくん" portrait /> : <LazyComputer />}<div className="speech-balloon"><h4>{blocked ? '× いま仕事中！ 次は待って！' : managed ? '空いている係へ割り当てるよ' : '1つずつしか受け付けられないよ'}</h4><p>{message}</p></div></div>
     </div>
     <Note title="同時に見えるのは、なぜ？"><p>CPUが計算している間、プリンタやSSDは別の仕事をできます。OSは各仕事の状態を見て、空いている資源へ仕事を割り当てます。短い時間で処理を切り替えることで、複数のアプリが並行して進んでいるようにも見えます。</p><p>実際には切り替えの負担や資源の取り合いもあるため、仕事を増やせば必ず速くなるわけではありません。</p></Note>

@@ -61,8 +61,9 @@ function PrintStoryLab() {
   return markStudyText(<div className="hw-panel hw-print-story-panel" id="print-story">
     <div className="hw-panel-heading"><div><p className="step-label">USER → APP → API → OS → DRIVER → PRINTER</p><h3>「これ印刷して！」を届けよう</h3></div></div>
     <p>プリンタを選び、誰が何を伝えるか会話とイラストで追おう。ドライバくんの出現に注目してください。</p>
-    <div className="print-active" data-activity-workspace>
+    <div className="print-active" data-activity-workspace data-activity-align="start">
     <div className="printer-case-tabs" aria-label="プリンタとドライバの状態">{Object.entries(printerCases).map(([value, item]) => <button type="button" key={value} aria-pressed={printer === value} className={printer === value ? 'is-selected' : ''} onClick={() => reset(value as PrinterCase)}><b>{item.name}</b><small>{item.note}</small></button>)}</div>
+    <div className="hw-controls activity-navigation" aria-label="印刷の場面を切り替える"><button type="button" disabled={step === 0} onClick={() => setStep(step - 1)}>← 前へ</button><output>{step + 1} / {story.length}</output><button type="button" disabled={step === story.length - 1 || needsSearch} onClick={() => setStep(step + 1)}>次へ →</button><button type="button" onClick={() => reset(printer)}>最初から</button></div>
     <div className="software-cast">
       <div className="software-mail-track">{(step === 1 || step === 2) && <ApiMail key={step} phase={step === 1 ? 'created' : 'delivering'} />}</div>
       <div className={`software-user ${current.actor === 'user' ? 'is-active' : ''}`}><span aria-hidden="true">👤</span><b>ユーザー</b></div>
@@ -78,7 +79,6 @@ function PrintStoryLab() {
       printer === 'missing' && step === story.length - 1 ? <div className="print-error" role="alert"><b>× 印刷できませんでした</b><p>このプリンタに対応するドライバがありません。メーカーの案内を確認し、対応ドライバを手動でインストールしてください。</p></div> :
       <div className="driver-status"><span>{driverVisible ? '✓' : searched ? '×' : '…'}</span><b>{driverVisible ? '対応ドライバ：利用できます' : searched ? '対応ドライバ：見つかりませんでした' : '対応ドライバ：検索前です'}</b></div>}
     </div>
-    <div className="fixed-step-controls"><div className="hw-controls"><button type="button" disabled={step === 0} onClick={() => setStep(step - 1)}>← 前へ</button><output>{step + 1} / {story.length}</output><button type="button" disabled={step === story.length - 1 || needsSearch} onClick={() => setStep(step + 1)}>次へ →</button><button type="button" onClick={() => reset(printer)}>最初から</button></div></div>
     </div></div>
     <div className="software-role-summary illustrated"><div><ApiMail /><b>API</b><span>決められた形式で、アプリの依頼をOSへ運ぶ手段</span></div><div><SystemMascot name="os" label="OS" portrait showLabel={false} /><b>OS</b><span>依頼と機器を確認し、担当のドライバを探す</span></div><div><SystemMascot name="driver" label="ドライバ" portrait showLabel={false} /><b>ドライバ</b><span>OSの指示を、特定の機器が読める命令へ翻訳する</span></div></div>
   </div>);
@@ -114,8 +114,12 @@ function ManagementLab() {
     <div className="hw-panel-heading"><div><p className="step-label">OS FUNCTIONS → CLASSIFICATION</p><h3>OSの機能</h3><p className="management-subtitle">この仕事は、どの管理？</p></div></div>
     <p>場面と働きを見比べて、OSの6つの機能を分類しよう。</p>
     <div className="management-progress"><div><b>正解した管理</b><strong>{solved.size} / 6</strong></div><progress max="6" value={solved.size} /><span>正解率 {attempts ? Math.round(correctAttempts / attempts * 100) : 0}%</span></div>
+    <div className="hw-scenario management-quiz" data-activity-workspace data-activity-align="start">
+      <p className="step-label">OSの機能分類クイズ</p>
+      <div className="hw-controls activity-navigation"><button type="button" disabled={scene === 0} onClick={() => { setScene(scene - 1); setAnswer(null); }}>← 前へ</button><output>{scene + 1} / 6</output><button type="button" disabled={scene === 5} onClick={() => { setScene(scene + 1); setAnswer(null); }}>次へ →</button><button type="button" onClick={restart}>問題を並べ替えてやり直す</button></div>
+      <h4>{problem.example}</h4><p>この場面で、中心となる管理はどれ？</p><div className="hw-choice-grid">{choiceOrder.map(index => { const item = managementFunctions[index]; return <button type="button" key={item.name} aria-pressed={answer === item.name} className={answer === item.name ? (correct ? 'is-correct' : 'is-wrong') : ''} onClick={() => choose(item.name)}>{item.name}</button>; })}</div><div className={`hw-answer ${answer ? (correct ? 'is-correct' : 'is-wrong') : ''}`} role="status">{answer ? <><b>{correct ? '✓ そうだね！ 正解！' : '× 残念！'}</b><p>{correct ? problem.meaning : `「${answer}」ではありません。何を割り当てたり管理したりしている場面か、下のイラストを見直そう。`}</p></> : <p>迷ったら、下のイラストと吹き出しを見よう。</p>}</div>
+    </div>
     {solved.size === 6 && <div className="management-celebration" role="status"><span aria-hidden="true">🎉</span><div><b>6問すべて正解！ やったね！</b><p>OSの6つの管理を、具体的な場面と結び付けられました。</p></div></div>}
-    <div className="hw-scenario management-quiz" data-activity-workspace><p className="step-label">OSの機能分類クイズ {scene + 1} / 6</p><h4>{problem.example}</h4><p>この場面で、中心となる管理はどれ？</p><div className="hw-choice-grid">{choiceOrder.map(index => { const item = managementFunctions[index]; return <button type="button" key={item.name} aria-pressed={answer === item.name} className={answer === item.name ? (correct ? 'is-correct' : 'is-wrong') : ''} onClick={() => choose(item.name)}>{item.name}</button>; })}</div><div className={`hw-answer ${answer ? (correct ? 'is-correct' : 'is-wrong') : ''}`} role="status">{answer ? <><b>{correct ? '✓ そうだね！ 正解！' : '× 残念！'}</b><p>{correct ? problem.meaning : `「${answer}」ではありません。何を割り当てたり管理したりしている場面か、下のイラストを見直そう。`}</p></> : <p>迷ったら、下のイラストと吹き出しを見よう。</p>}</div><div className="hw-controls"><button type="button" disabled={scene === 0} onClick={() => { setScene(scene - 1); setAnswer(null); }}>← 前へ</button><button type="button" disabled={scene === 5} onClick={() => { setScene(scene + 1); setAnswer(null); }}>次へ →</button><button type="button" onClick={restart}>問題を並べ替えてやり直す</button></div></div>
     <div className="management-recall">{managementFunctions.map((item, index) => { const actor = recallActors[index]; return <div key={item.name}><div className="recall-scene"><div className="recall-actor"><SystemMascot name={actor.name} label={actor.label} portrait /><span className="management-command">{actor.command}</span></div><p className="speech-balloon">{item.seen}</p></div><h4>{item.name}</h4><strong>{item.meaning}</strong></div>; })}</div>
     <Note title="6つの管理は完全に別々？"><p>分類には重なりがあります。例えば印刷では、入出力管理だけでなく、依頼の順番を決めるタスク管理や、プリンタという資源を割り当てる資源管理も関係します。クイズでは、説明の中心となる働きを選びます。</p></Note>
   </div>);

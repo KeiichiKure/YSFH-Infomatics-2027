@@ -531,8 +531,21 @@
 .hw-unit .system-mascot.is-portrait .system-mascot-image { width: 132px; height: 116px; border-radius: 24px; }
 .hw-unit .system-mascot.is-portrait b { font-size: 14px; }
 .hw-unit button, .hw-unit select, .hw-unit label { font-size: max(var(--u27-small), 1em); }
-.hw-unit .speech-balloon { position: relative; min-width: 0; padding: 16px 18px; border: 2px solid #9bbcaf; border-radius: 18px; background: white; box-shadow: 0 5px 0 #dce9e2; }
-.hw-unit .speech-balloon::before { position: absolute; left: -15px; top: 35px; width: 24px; height: 24px; border-left: 2px solid #9bbcaf; border-bottom: 2px solid #9bbcaf; background: white; content: ''; transform: rotate(45deg); }
+.hw-unit .speech-balloon { --speech-border: #9bbcaf; position: relative; min-width: 0; padding: 16px 18px; border: 2px solid var(--speech-border); border-radius: 18px; background: white; box-shadow: 0 5px 0 #dce9e2; }
+.hw-unit .speech-balloon::before, .hw-unit .speech-balloon::after {
+  position: absolute;
+  left: var(--tail-left, 0px);
+  top: var(--tail-top, 50%);
+  width: 12px;
+  height: 18px;
+  background: var(--speech-border);
+  clip-path: polygon(100% 0, 0 50%, 100% 100%);
+  transform: translate(-100%, -50%) rotate(var(--tail-angle, 0deg)) translateX(var(--tail-inset, 0px));
+  transform-origin: right center;
+  pointer-events: none;
+  content: '';
+}
+.hw-unit .speech-balloon::after { --tail-inset: 1px; width: 9px; height: 12px; background: white; }
 .hw-unit .speech-balloon h4 { margin: 0 0 7px; font-size: 19px; }
 .hw-unit .speech-balloon p { margin: 0; font-size: 16px; line-height: 1.75; }
 .hw-unit .speech-balloon > span:first-child { float: right; color: var(--teal-dark); font-weight: 900; }
@@ -553,8 +566,6 @@
 .hw-unit .speech-data { display: grid; grid-template-columns: 1fr 1fr; gap: 7px 12px; margin-top: 12px; padding: 10px; border-radius: 10px; color: white; background: var(--ink); }
 .hw-unit .speech-data b, .hw-unit .speech-data strong { font-size: var(--u27-small); }
 .hw-unit .speech-data small { grid-column: 1 / -1; color: #dce9e2; font-size: var(--u27-small); }
-.hw-unit .fixed-step-controls { min-height: 75px; display: grid; align-items: start; }
-.hw-unit .fixed-step-controls .hw-controls { margin-top: 14px; }
 .hw-unit .memory-family-visual { margin-top: 20px; padding: 20px; border: 2px solid #b7cfc4; border-radius: 18px; background: #f5faf6; }
 .hw-unit .memory-family-visual > h4 { margin: 0 0 16px; font-size: 21px; }
 .hw-unit .memory-family-visual > p { margin: 15px 0 0; font-size: 14px; }
@@ -661,8 +672,7 @@
 .hw-unit .extension-controls { margin: 16px 0; padding: 15px; border: 2px solid #b7cec3; border-radius: 14px; background: #eef5f1; }
 .hw-unit .extension-controls label > b { font-size: var(--u27-control); }
 .hw-unit .file-routing-lab { grid-template-columns: 1.1fr 28px 1.25fr 28px 1.25fr; }
-.hw-unit .file-os p.speech-balloon, .hw-unit .file-app p.speech-balloon { min-height: 95px; padding: 12px; font-size: var(--u27-small); }
-.hw-unit .file-os p.speech-balloon::before, .hw-unit .file-app p.speech-balloon::before { left: 50%; top: -10px; border: 0; border-left: 2px solid #9bbcaf; border-top: 2px solid #9bbcaf; transform: translateX(-50%) rotate(45deg); }
+.hw-unit :is(.file-os,.file-app) p.speech-balloon { --tail-left: 50%; --tail-top: 0px; --tail-angle: 90deg; min-height: 95px; margin-top: 14px; padding: 12px; font-size: var(--u27-small); }
 .hw-unit .api-world-app.direct > p { font-size: var(--u27-small); font-weight: 800; }
 .hw-unit .direct-handlers { display: grid; gap: 6px; margin-top: 9px; }
 .hw-unit .direct-handlers span { padding: 7px; border: 2px solid #e1b99f; border-radius: 8px; background: #fff4ec; }
@@ -678,7 +688,7 @@
 .hw-unit .resource-request-buttons button.is-requested { border-color: var(--teal); background: #e3f2e8; }
 .hw-unit .resource-speech { display: grid; grid-template-columns: 145px 1fr; align-items: center; gap: 12px; min-height: 190px; margin-top: 15px; padding: 12px; border-radius: 16px; background: #edf5f1; }
 .hw-unit .resource-speech.is-blocked { background: #fff0e8; }
-.hw-unit .resource-speech.is-blocked .speech-balloon { border-color: #bb5339; }
+.hw-unit .resource-speech.is-blocked .speech-balloon { --speech-border: #bb5339; }
 
 .hw-unit .iot-environment-controls { display: grid; grid-template-columns: 1.2fr 1fr 1fr; gap: 10px; margin: 20px 0; padding: 16px; border: 2px dashed #d29f50; border-radius: 16px; background: #fff9e8; }
 .hw-unit .iot-environment-controls > div:first-child { grid-column: 1 / -1; }
@@ -729,9 +739,8 @@
 @container (max-width: 500px) {
   .hw-unit .hw-character-stage { min-height: 600px; }
   .hw-unit .hw-story-speech, .hw-unit .software-speech, .hw-unit .resource-speech { grid-template-columns: 1fr; }
-  .hw-unit .hw-story-speech .speech-balloon::before, .hw-unit .software-speech .speech-balloon::before, .hw-unit .resource-speech .speech-balloon::before { left: 50%; top: -14px; border: 0; border-left: 2px solid #9bbcaf; border-top: 2px solid #9bbcaf; transform: translateX(-50%) rotate(45deg); }
   .hw-unit .memory-family-cards > div, .hw-unit .recall-scene { grid-template-columns: 1fr; }
-  .hw-unit .memory-family-cards .speech-balloon::before, .hw-unit .recall-scene .speech-balloon::before { left: 50%; top: -14px; border: 0; border-left: 2px solid #9bbcaf; border-top: 2px solid #9bbcaf; transform: translateX(-50%) rotate(45deg); }
+  .hw-unit :is(.hw-story-speech,.hw-story-start,.software-speech,.resource-speech,.memory-family-cards,.recall-scene) .speech-balloon { --tail-left: 50%; --tail-top: 0px; --tail-angle: 90deg; }
   .hw-unit .mission-device { grid-template-columns: 1fr; text-align: center !important; }
   .hw-unit .connector-choice-visual { grid-template-columns: 1fr; }
   .hw-unit .software-cast { grid-template-columns: repeat(2, 1fr); }
@@ -968,7 +977,7 @@
 
 @container (max-width: 559px) {
   .hw-unit .file-app-dialogue { grid-template-columns: 1fr; }
-  .hw-unit .file-app-dialogue .speech-balloon::before { left: 50%; top: -14px; border: 0; border-left: 2px solid #9bbcaf; border-top: 2px solid #9bbcaf; transform: translateX(-50%) rotate(45deg); }
+  .hw-unit .file-app-dialogue .speech-balloon { --tail-left: 50%; --tail-top: 0px; --tail-angle: 90deg; }
 }
 
 /* Persistent data, device illustrations, and clearer smart-home states */
@@ -1053,9 +1062,6 @@
 .hw-unit .hw-story-panel .speech-data { gap: 4px 8px; margin-top: 6px; padding: 7px; }
 .hw-unit .hw-story-panel .speech-data b, .hw-unit .hw-story-panel .speech-data strong { font-size: var(--u27-small); }
 .hw-unit .hw-story-panel .speech-data small { font-size: var(--u27-small); }
-.hw-unit .hw-story-panel .fixed-step-controls { min-height: 55px; }
-.hw-unit .hw-story-panel .fixed-step-controls .hw-controls { min-height: 48px; margin-top: 6px; }
-.hw-unit .hw-story-panel .fixed-step-controls button { min-height: 40px; }
 .hw-unit .hw-story-panel .hw-story-guide { margin: 5px 0; font-size: var(--u27-small); }
 
 @container (max-width: 500px) {

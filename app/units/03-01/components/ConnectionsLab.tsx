@@ -42,7 +42,8 @@ export function ConnectionsLab() {
   return markStudyText(<div className="hw-panel hw-connection-quiz" id="connection-quiz">
     <div className="hw-panel-heading"><div><p className="step-label">CONNECTION QUIZ</p><h3>何と何を、どうつなぐ？</h3></div></div>
     <p>機器の間でデータをやり取りするための規格や機能を<strong>インタフェース</strong>といいます。端子の形や送りたいデータを手がかりに、2つの機器をつなぐ方法を選ぼう。</p>
-    <div className="connection-active" data-activity-workspace>
+    <div className="connection-active" data-activity-workspace data-activity-align="start">
+      <div className="hw-controls activity-navigation"><button type="button" disabled={question === 0} onClick={() => { setQuestion(question - 1); setAnswer(null); }}>← 前の問題</button><output>{question + 1} / {connectionQuestions.length}</output><button type="button" disabled={question === connectionQuestions.length - 1} onClick={() => { setQuestion(question + 1); setAnswer(null); }}>次の問題 →</button><button type="button" onClick={restart}>最初から</button></div>
       <div className="connection-question-card">
         <div className="connection-mission"><MissionDevice name={problem.left} /><div className="connection-missing"><span>何でつなぐ？</span><b>?</b></div><MissionDevice name={problem.right} /></div>
         <div className="connection-prompt"><span>Q{question + 1}</span><div><h4>{problem.text}</h4><p>{problem.focus.map(word => <strong key={word}>{word}</strong>)}</p></div></div>
@@ -56,7 +57,6 @@ export function ConnectionsLab() {
         <div className={`connection-explanation ${answer ? (correct ? 'is-correct' : 'is-wrong') : ''}`} role="status">
           {answer ? <><b>{correct ? 'そうだね！ つなげます。' : `残念！「${selected?.name}」は…`}</b><p>{correct ? problem.reason : selected?.detail}</p>{!correct && <small>機器の端子、送りたいもの、使う距離をもう一度見よう。</small>}</> : <><b>どれだと思う？</b><p>イラストも手がかりにして、1つ選んでみよう。</p></>}
         </div>
-        <div className="hw-controls"><button type="button" disabled={question === 0} onClick={() => { setQuestion(question - 1); setAnswer(null); }}>← 前の問題</button><output>{question + 1} / {connectionQuestions.length}</output><button type="button" disabled={question === connectionQuestions.length - 1} onClick={() => { setQuestion(question + 1); setAnswer(null); }}>次の問題 →</button><button type="button" onClick={restart}>最初から</button></div>
       </div>
     </div>
     <div className="connection-progress"><div><b>正解した問題</b><strong>{solved.size} / {connectionQuestions.length}</strong></div><progress max={connectionQuestions.length} value={solved.size} /><span>正解率 {attempts ? Math.round(correctAttempts / attempts * 100) : 0}%</span></div>
