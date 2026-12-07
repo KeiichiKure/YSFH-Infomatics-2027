@@ -12,8 +12,26 @@
 .hw-unit .u27-content :is(.hw-controls output,.hw-connection-grid button strong,.connection-options strong,.hw-file-grid button strong) {
   font-size: var(--u27-control);
 }
+.hw-unit .u27-content :is(.system-mascot > b,.connection-options button > span,.printer-case-tabs button > b,.created-file-options button > b,.extension-explainer code,.created-file-card b,.created-file-card strong,.viewer-character > b,.software-role-summary > div > span,.iot-environment-controls label span,.iot-automation label strong,.house-switch-strip b,.iot-phone-screen header b,.iot-phone-controls b,.iot-house-title b,.iot-network-link b,.iot-phone-readings b) {
+  font-size: var(--u27-control);
+}
+.hw-unit .u27-content :is(.connection-explanation > b,.hw-answer > b,.management-recall > div > strong,.iot-app-message b) {
+  font-size: var(--u27-body);
+}
+.hw-unit .u27-content .hw-story-panel .memory-slot-stack { width: min(100%, 144px); }
+.hw-unit .u27-content .hw-story-panel .memory-slot-stack span { min-height: 26px; padding-inline: 3px; }
+.hw-unit .u27-content .hw-cpu-room-label { font-size: var(--u27-control); }
 .hw-unit .u27-content :is(.software-role-summary,.recall-scene,.file-routing-lab,.iot-lab-layout) > * { min-width: 0; }
-.hw-unit .u27-content .iot-phone-controls button { padding-inline: 0; }
+.hw-unit .u27-content .iot-lab-layout { gap: 12px; }
+.hw-unit .u27-content .iot-phone { width: min(100%, 330px); }
+.hw-unit .u27-content .iot-phone-screen header { flex-wrap: wrap; }
+.hw-unit .u27-content .iot-phone-status > div { flex-wrap: wrap; gap: 4px; }
+.hw-unit .u27-content :is(.iot-phone-controls,.house-switch-strip) button { min-width: 44px; min-height: 44px; padding-inline: 0; }
+.hw-unit .u27-content .iot-phone-controls > div { grid-template-columns: minmax(0, 1fr) repeat(2, 44px); }
+.hw-unit .u27-content .house-switch-strip > div { flex-wrap: wrap; }
+.hw-unit .u27-content .iot-environment-controls label > span { flex-wrap: wrap; }
+.hw-unit .u27-content .house-fridge { width: 82px; }
+.hw-unit .u27-content .fridge-inside { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); place-content: center; place-items: center; padding: 4px; }
 .hw-unit .u27-content .hw-role-recap { margin-top: 14px; }
 .hw-unit .u27-content .memory-family-visual { margin-top: 14px; }
 .hw-unit .u27-content .hw-story-panel :is(.hw-story-speech,.hw-story-start),
@@ -48,4 +66,8 @@
 @media (max-width: 700px) {
   .hw-unit .u27-content .hw-panel { padding-inline: 10px; }
   .hw-unit .u27-content .hw-controls button { padding-inline: 8px; }
+}
+
+@container (min-width: 721px) {
+  .hw-unit .u27-content .iot-lab-layout { grid-template-columns: minmax(0, 1.2fr) 120px minmax(0, 1fr); }
 }

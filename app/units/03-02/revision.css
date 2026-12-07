@@ -8,6 +8,16 @@
 .binary-unit .u27-content .school-workspace { margin-block: 0; }
 .binary-unit .u27-content :is(.practice-grid,.rounding-results,.error-card-grid,.number-inputs) > * { min-width: 0; }
 .binary-unit .u27-content :is(.stage-ready,.micro-moment) { overflow-wrap: anywhere; }
+.binary-unit .u27-content :is(.column-label,.flip-row-label,.place-head-row span,.fixed-point-summary span,.floating-origin-story small,.floating-record small,.fraction-target small,.rounding-comparison i,.four-bit-rule span,.worksheet-practice label span) {
+  font-size: var(--u27-control);
+}
+.binary-unit .u27-content :is(.stage-ready b,.practice-instruction,.input-validation-message,.input-message,.rounding-decision strong,.continuing-bits span,.floating-origin-story b) {
+  font-size: var(--u27-body);
+}
+.binary-unit .u27-content .place-value-board > div > button { width: min(48px, 100%); min-height: 44px; padding-inline: 0; font-size: var(--u27-value); }
+.binary-unit .u27-content .fixed-point-control output { white-space: nowrap; }
+.binary-unit .u27-content .floating-record .mantissa-part b { font-size: max(var(--u27-control), 1.6vw); }
+.binary-unit .u27-content .formula-main > span { min-width: 62px; }
 
 @media (min-width: 900px) {
   .binary-unit .u27-content .arithmetic-workspace {
@@ -23,4 +33,8 @@
   .binary-unit .u27-content .binary-panel { padding-inline: 10px; }
   .binary-unit .u27-content .binary-tabs { display: flex; }
   .binary-unit .u27-content .binary-tabs button { min-width: 0; flex: 1; }
+  .binary-unit .u27-content :is(.place-value-board,.complement-place-board,.fraction-place-cells) { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+  .binary-unit .u27-content :is(.place-value-board,.complement-place-board) > .after-point::before { left: -6px; }
+  .binary-unit .u27-content :is(.place-value-board,.complement-place-board) :is(small,i),
+  .binary-unit .u27-content .fraction-place-cells i { overflow-wrap: anywhere; }
 }

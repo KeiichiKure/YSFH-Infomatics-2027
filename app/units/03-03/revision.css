@@ -8,16 +8,23 @@
 .logic-unit .u27-course-support .speech-balloon p { font-size: var(--u27-body); }
 .logic-unit .u27-course-support .metaphor-note { font-size: var(--u27-small); }
 .logic-unit .u27-content :is(.gate-workspace,.gate-explanation,.color-studio-workspace,.interactive-circuit-stage) > * { min-width: 0; }
-.logic-unit .u27-content :is(.gate-choice-title strong,.input-switches span,.logic-lamp span,.truth-table-wrap th,.truth-table-wrap td) {
+.logic-unit .u27-content :is(.gate-choice-title b,.gate-choice-title strong,.input-switches span,.logic-lamp span,.truth-table-wrap th,.truth-table-wrap td,.door-inputs button > span,.nand-input-row button > span,.adder-inputs button > span,.adder-basis-tabs button > b,.circuit-column-row > b,.color-mask-bits legend,.color-mask-bits output,.bitwise-tabs button > span,.color-control-zone summary) {
   font-size: var(--u27-control);
 }
 .logic-unit .u27-content :is(.logic-lamp small,.input-switches small,.venn-logic span) { font-size: var(--u27-small); }
-.logic-unit .u27-content .gate-diagram text { font-size: 14px; }
+.logic-unit .u27-content :is(.circuit-stage-ready span,.adder-equivalence b,.adder-equivalence span,.color-feedback,.venn-diagram figcaption) {
+  font-size: var(--u27-body);
+}
+.logic-unit .u27-content .gate-diagram text { font-size: 20px; }
 .logic-unit .u27-content :is(.bit-row,.color-mask-bits,.circuit-binary-inputs) button { padding-inline: 2px; }
-.logic-unit .u27-content .bit-row button { font-size: clamp(18px, 3.2vw, 24px); }
+.logic-unit .u27-content :is(.bit-row,.color-mask-bits) button { font-size: clamp(18px, 3.2vw, 24px); }
 .logic-unit .u27-content .bit-row strong { font-size: var(--u27-control); }
 .logic-unit .u27-content .color-mask-studio { min-width: 0; }
 .logic-unit .u27-content .circuit-width-note { display: none; }
+.logic-unit .u27-content .circuit-scroll { overflow-x: auto; }
+.logic-unit .u27-content .adder-interactive-stage .adder-circuit { min-width: 690px; }
+.logic-unit .u27-content .adder-interactive-stage .adder-circuit.full { min-width: 825px; }
+.logic-unit .u27-content .nand-interactive-stage .nand-circuit { min-width: 620px; }
 
 @media (min-width: 960px) {
   .logic-unit .u27-content .gate-lab {
@@ -44,6 +51,10 @@
   .logic-unit .u27-content .gate-lab .logic-panel-heading h3 { line-height: 1.35; }
 }
 
+@media (max-width: 1090px) {
+  .logic-unit .u27-content .circuit-width-note { display: block; margin-block: 0 4px; font-size: var(--u27-small); }
+}
+
 @media (max-width: 700px) {
   .logic-unit .u27-content .logic-panel { padding-inline: 10px; }
   .logic-unit .u27-course-support .logic-mission { grid-template-columns: minmax(0,1fr); gap: 4px; }
@@ -52,5 +63,5 @@
   .logic-unit .u27-content .bit-row > strong { grid-column: 1 / -1; }
   .logic-unit .u27-content .bit-operator { min-width: 0; grid-template-columns: auto minmax(0,1fr); }
   .logic-unit .u27-content .bit-row :is(button,span) { min-width: 0; min-height: 44px; border-width: 2px; }
-  .logic-unit .u27-content .circuit-width-note { display: block; margin-block: 0 4px; font-size: var(--u27-small); }
+  .logic-unit .u27-content .interactive-circuit-stage :is(.nand-input-row,.adder-inputs) { grid-template-columns: repeat(auto-fit, minmax(min(90px, 100%), 1fr)); }
 }

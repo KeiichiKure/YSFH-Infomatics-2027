@@ -50,7 +50,11 @@
   gap: 6px 12px;
   margin-bottom: 10px;
 }
-:is(.hw-unit,.binary-unit,.logic-unit) .u27-content :is(.hw-panel,.binary-panel,.logic-panel) h3 { font-size: var(--u27-heading); }
+:is(.hw-unit,.binary-unit,.logic-unit) .u27-content :is(.hw-panel,.binary-panel,.logic-panel) :is(h3,h4) {
+  font-size: var(--u27-heading);
+  line-height: 1.35;
+}
+:is(.hw-unit,.binary-unit,.logic-unit) .u27-content :is(.hw-panel,.binary-panel,.logic-panel) h5 { font-size: var(--u27-body); }
 :is(.hw-unit,.binary-unit,.logic-unit) .u27-content :is(.hw-panel,.binary-panel,.logic-panel) p:not(.step-label,.logic-step-label,.hw-caption) {
   font-size: var(--u27-body);
   overflow-wrap: anywhere;
@@ -58,12 +62,15 @@
 }
 :is(.hw-unit,.binary-unit,.logic-unit) .u27-content :is(.step-label,.logic-step-label,.hw-caption) { font-size: var(--u27-small); }
 :is(.hw-unit,.binary-unit,.logic-unit) .u27-content :is(.hw-panel,.binary-panel,.logic-panel) :is(button,input,select):not(:where(.worksheet-term-trigger)) { min-height: 44px; }
-:is(.hw-unit,.binary-unit,.logic-unit) .u27-content :is(.hw-panel,.binary-panel,.logic-panel) :is(button,label,th,td):not(:where(.worksheet-term-trigger)) { font-size: var(--u27-control); }
+:is(.hw-unit,.binary-unit,.logic-unit) .u27-content :is(.hw-panel,.binary-panel,.logic-panel) :is(button,label,select,th,td):not(:where(.worksheet-term-trigger)) { font-size: var(--u27-control); }
 :is(.hw-unit,.binary-unit,.logic-unit) .u27-content :is(.learn-more,.logic-note) summary {
   font-size: var(--u27-control);
   min-height: 44px;
 }
 :is(.hw-unit,.binary-unit,.logic-unit) .u27-content .lesson-footer { margin-top: 40px; }
+:is(.hw-unit,.binary-unit,.logic-unit) :is(.lesson-progress,.lesson-footer :is(span,p,a),.print-badge small) {
+  font-size: var(--u27-small);
+}
 
 @media (max-width: 700px) {
   :is(.hw-unit,.binary-unit,.logic-unit) .u27-content :is(.section-title-row,.logic-section-title,.u27-course-paths) {

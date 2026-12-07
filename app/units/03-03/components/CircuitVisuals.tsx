@@ -32,7 +32,7 @@ export function GateSymbol({ gate }: { gate: GateType }) {
   return <svg className="gate-symbol-small" viewBox="0 0 140 78" aria-hidden="true">
     <line {...wireAttributes()} x1="4" y1={isNot ? 38 : 25} x2="32" y2={isNot ? 38 : 25} />
     {!isNot && <line {...wireAttributes()} x1="4" y1="52" x2="32" y2="52" />}
-    <GateGlyph gate={gate} />
+    <GateGlyph gate={gate} label={false} />
     <line {...wireAttributes()} x1={outputX} y1="38" x2="136" y2="38" />
   </svg>;
 }
@@ -112,11 +112,11 @@ function HalfAdderBlock({ x, y, number, basis, top, bottom, sum, carry }: { x: n
     <text className="adder-block-title" fill={circuitColors.ink} textAnchor="middle" x="155" y="28">半加算回路 {number}</text>
     <text className="adder-block-inputs" fill={circuitColors.ink} textAnchor="middle" x="155" y="51">入力 {top} ＋ {bottom}</text>
     {basis === 'basic' ? <>
-      <GateGlyph gate="OR" x={18} y={67} scale={0.58} /><GateGlyph gate="AND" x={84} y={67} scale={0.58} />
-      <GateGlyph gate="NOT" x={151} y={67} scale={0.58} /><GateGlyph gate="AND" x={218} y={67} scale={0.58} />
+      <GateGlyph gate="OR" x={18} y={67} scale={0.58} label={false} /><GateGlyph gate="AND" x={84} y={67} scale={0.58} label={false} />
+      <GateGlyph gate="NOT" x={151} y={67} scale={0.58} label={false} /><GateGlyph gate="AND" x={218} y={67} scale={0.58} label={false} />
       <text className="adder-block-formula" fill={circuitColors.teal} textAnchor="middle" x="155" y="153">OR・AND → NOT → AND</text>
     </> : <>
-      {[18, 72, 126, 180, 234].map((gateX, index) => <GateGlyph key={gateX} gate="NAND" x={gateX} y={70 + (index % 2) * 14} scale={0.48} />)}
+      {[18, 72, 126, 180, 234].map((gateX, index) => <GateGlyph key={gateX} gate="NAND" x={gateX} y={70 + (index % 2) * 14} scale={0.48} label={false} />)}
       <text className="adder-block-formula" fill={circuitColors.teal} textAnchor="middle" x="155" y="153">NAND × 5</text>
     </>}
     <line {...wireAttributes(carry)} x1="18" y1="178" x2="310" y2="178" />
@@ -179,7 +179,7 @@ export function AdderCircuitDiagram({ basis, mode, a, b, x, carry, sum, firstSum
     </> : <>
       <rect fill="white" stroke={circuitColors.teal} strokeWidth="3" x="850" y="76" width="178" height="138" rx="18" />
       <text className="adder-block-title" fill={circuitColors.ink} textAnchor="middle" x="939" y="101">OR相当</text>
-      {[862, 912, 962].map(gateX => <GateGlyph key={gateX} gate="NAND" x={gateX} y={112} scale={0.45} />)}
+      {[862, 912, 962].map(gateX => <GateGlyph key={gateX} gate="NAND" x={gateX} y={112} scale={0.45} label={false} />)}
       <text className="adder-block-formula" fill={circuitColors.teal} textAnchor="middle" x="939" y="190">NAND × 3</text>
       <path {...wire(carry)} d="M1028 145 H1040" />
     </>}
