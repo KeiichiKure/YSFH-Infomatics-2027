@@ -3,10 +3,11 @@
 import Image from 'next/image';
 import { useMemo, useState } from 'react';
 import { BaseCounter } from './BaseCounter';
+import { ConversionWalkthrough, type Base } from './ConversionWalkthrough';
 import { SectionTerms } from './ImportantTerms';
 import understoodMascot from '@/public/mascots/student-understood.png';
+import '../conversion.css';
 
-type Base = 2 | 10 | 16;
 const MAX_VALUE = 0xFFFFFFFF;
 
 function bitWidthFor(value: number) {
@@ -16,39 +17,12 @@ function bitWidthFor(value: number) {
   return 32;
 }
 
-function displayHexDigit(digit: string) {
-  return /[A-F]/.test(digit) ? `${digit}（${parseInt(digit, 16)}）` : digit;
-}
-
 function parseValue(text: string, base: Base) {
   const normalized = text.trim();
   const patterns = { 2: /^[01]{1,32}$/, 10: /^\d{1,10}$/, 16: /^[0-9a-fA-F]{1,8}$/ };
   if (!patterns[base].test(normalized)) return null;
   const value = parseInt(normalized, base);
   return value >= 0 && value <= MAX_VALUE ? value : null;
-}
-
-function ConversionSteps({ value, base }: { value: number; base: Base }) {
-  if (base === 10) {
-    if (value === 0) return <p className="calculation-line">0 は2進数でも 0</p>;
-    const steps: { n: number; q: number; r: number }[] = [];
-    let current = value;
-    while (current > 0) {
-      steps.push({ n: current, q: Math.floor(current / 2), r: current % 2 });
-      current = Math.floor(current / 2);
-    }
-    const groups = Array.from({ length: Math.ceil(steps.length / 8) }, (_, index) => steps.slice(index * 8, index * 8 + 8));
-    return <div className="division-steps"><p>2で割り、余りを<strong>下から上へ</strong>読む</p><div className="division-groups">{groups.map((group, index) => <div className="division-group" key={index}>{groups.length > 1 && <p>{index * 8 + 1}〜{index * 8 + group.length}回目</p>}{group.map(step => <div className="division-row" key={step.n}><span>{step.n}</span><i>÷ 2 =</i><b>{step.q}</b><em>余り {step.r}</em></div>)}</div>)}</div></div>;
-  }
-  if (base === 2) {
-    const width = bitWidthFor(value);
-    const binary = value.toString(2).padStart(width, '0');
-    const active = binary.split('').map((digit, index) => ({ digit, power: width - 1 - index })).filter((item) => item.digit === '1');
-    return <div className="weight-steps"><p>1が立っている桁の重みを足す</p><div>{active.length ? active.map((item, index) => <span key={item.power}>{index > 0 && ' + '}2<sup>{item.power}</sup></span>) : <span>0</span>}<b> = {value}</b></div></div>;
-  }
-  const width = bitWidthFor(value) / 4;
-  const hex = value.toString(16).toUpperCase().padStart(width, '0');
-  return <div className="weight-steps"><p>各桁に16の重みを掛ける。A～Fは、かっこ内に10進数の値も示します。</p><div className="hex-weight-expression">{hex.split('').map((digit, index) => <span key={`${digit}-${index}`}>{index > 0 && ' ＋ '}{displayHexDigit(digit)} × 16<sup>{hex.length - 1 - index}</sup></span>)}<b> ＝ {value}</b></div></div>;
 }
 
 const practiceSets = [
@@ -76,17 +50,22 @@ export function BaseLab() {
   const [responses, setResponses] = useState(['', '']);
   const [checked, setChecked] = useState(false);
   const current = practiceSets[quizIndex];
-  const outputBitWidth = value === null ? 8 : bitWidthFor(value);
+  const typedBitWidth = base === 10 ? 0 : input.trim().length * (base === 16 ? 4 : 1);
+  const outputBitWidth = value === null ? 8 : Math.max(bitWidthFor(value), Math.ceil(typedBitWidth / 8) * 8);
   const outputHexWidth = outputBitWidth / 4;
   const outputBinary = value === null ? null : value.toString(2).padStart(outputBitWidth, '0');
   const outputHex = value === null ? null : value.toString(16).toUpperCase().padStart(outputHexWidth, '0');
-  const binaryGroups = outputBinary?.match(/.{4}/g) ?? [];
   const answerResults = current.answers.map((answer, index) => practiceAnswerIsCorrect(answer.label, responses[index], answer.value));
   const allCorrect = checked && answerResults.every(Boolean);
   const changeBase = (next: Base) => {
     const currentValue = parseValue(input, base) ?? 120;
     setBase(next);
     setInput(currentValue.toString(next).toUpperCase());
+  };
+  const changeDigit = (index: number, digit: string) => {
+    const digits = base === 2 ? outputBinary : outputHex;
+    if (digits === null) return;
+    setInput(`${digits.slice(0, index)}${digit}${digits.slice(index + 1)}`);
   };
   const moveQuestion = (offset: number) => {
     setQuizIndex((index) => (index + offset + practiceSets.length) % practiceSets.length);
@@ -99,25 +78,24 @@ export function BaseLab() {
       <div className="section-kicker"><span>4</span><p>進法の関係 · 教科書 p.55</p></div>
       <div className="section-title-row"><div><p className="step-label">変換する</p><h2>同じ数を、3つの顔で見る</h2></div><p className="section-question">答えだけでなく、変換の道筋を説明できるようになろう。</p></div>
       <BaseCounter />
-      <div className="converter-panel" data-long-division={base === 10 && value !== null && value > 255}>
-        <div className="converter-workbench">
+      <div className="converter-panel" id="base-converter">
         <div className="converter-source">
-        <div className="converter-input">
-          <div className="segmented-control" aria-label="入力する進法">
-            {[10, 2, 16].map((item) => <button type="button" key={item} className={base === item ? 'selected' : ''} aria-pressed={base === item} onClick={() => changeBase(item as Base)}>{item}進数から</button>)}
+          <div className="converter-input">
+            <div className="segmented-control" aria-label="入力する進法">
+              {([10, 2, 16] as const).map(item => <button type="button" key={item} className={base === item ? 'selected' : ''} aria-pressed={base === item} onClick={() => changeBase(item)}>{item}進数から</button>)}
+            </div>
+            <label><span>{base}進数の値</span><input value={input} onChange={event => setInput(event.target.value)} inputMode={base === 16 ? 'text' : 'numeric'} aria-invalid={value === null} /></label>
+            {value === null && <p className="input-error" role="alert">2進数32桁・10進数4294967295・16進数FFFFFFFFまでの範囲で入力してください。</p>}
           </div>
-          <label><span>0～4294967295の値を入力（16進数はFFFFFFFFまで）</span><input value={input} onChange={(event) => setInput(event.target.value)} inputMode={base === 16 ? 'text' : 'numeric'} aria-invalid={value === null} /></label>
-          {value === null && <p className="input-error" role="alert">2進数32桁・10進数4294967295・16進数FFFFFFFFまでの範囲で入力してください。</p>}
+          <div className="conversion-output" aria-live="polite">
+            <div><span>10進数</span><strong>{value ?? '—'}</strong></div>
+            <div><span>2進数（{outputBitWidth}ビット表示）</span><strong>{outputBinary ?? '—'}</strong></div>
+            <div><span>16進数</span><strong>{outputHex ?? '—'}</strong></div>
+          </div>
         </div>
-        <div className="conversion-output" aria-live="polite">
-          <div><span>10進数</span><strong>{value === null ? '—' : value}</strong></div>
-          <div><span>2進数（{outputBitWidth}ビット表示）</span><strong>{outputBinary ?? '—'}</strong></div>
-          <div><span>16進数</span><strong>{outputHex ?? '—'}</strong></div>
-        </div>
-        </div>
-        {value !== null && <ConversionSteps value={value} base={base} />}
-        </div>
-        <div className="nibble-tip expanded-nibbles" style={{ gridTemplateColumns: `repeat(${Math.max(2, binaryGroups.length)}, 1fr)` }}>{value === null ? <><span>----</span><span>----</span></> : binaryGroups.map((group, index) => <span key={`${group}-${index}`}>{group}</span>)}<i>4ビットずつ区切ると、16進数{outputHexWidth}桁になる</i></div>
+        {value !== null && outputBinary !== null && outputHex !== null && (
+          <ConversionWalkthrough value={value} base={base} binary={outputBinary} hex={outputHex} onDigitChange={changeDigit} />
+        )}
         <p className="converter-capacity">通常のプリント問題は8ビットで扱います。発展として、ここでは<strong>32ビット符号なし整数（0～4294967295、16進数でFFFFFFFF）</strong>まで試せます。</p>
       </div>
 
