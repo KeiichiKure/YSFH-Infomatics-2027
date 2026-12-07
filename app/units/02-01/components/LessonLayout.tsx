@@ -1,10 +1,12 @@
 'use client';
 
 import { useRef, useState, type ReactNode } from 'react';
+import { keepActivityVisible } from '../../../components/revision2027/RevisionLayout';
 
 export function LessonLayout({ navigation, children }: { navigation: ReactNode; children: ReactNode }) {
   const [navigationOpen, setNavigationOpen] = useState(false);
   const toggleRef = useRef<HTMLButtonElement>(null);
+  const toolbarRef = useRef<HTMLDivElement>(null);
 
   return (
     <div className="lesson-layout" data-navigation={navigationOpen ? 'visible' : 'hidden'} onKeyDown={event => {
@@ -13,7 +15,7 @@ export function LessonLayout({ navigation, children }: { navigation: ReactNode; 
         toggleRef.current?.focus();
       }
     }}>
-      <div className="lesson-toolbar">
+      <div className="lesson-toolbar" ref={toolbarRef}>
         <div className="lesson-toolbar-inner">
           <button
             ref={toggleRef}
@@ -36,7 +38,7 @@ export function LessonLayout({ navigation, children }: { navigation: ReactNode; 
           </div>
         </div>
       </div>
-      <div className="lesson-shell">
+      <div className="lesson-shell" onClick={event => keepActivityVisible(event, toolbarRef.current)}>
         {children}
       </div>
     </div>

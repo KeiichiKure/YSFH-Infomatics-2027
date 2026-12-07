@@ -2,11 +2,10 @@
 
 import { useId, useRef, useState, type ReactNode, type SyntheticEvent } from 'react';
 
-function keepActivityVisible(event: SyntheticEvent<HTMLElement>) {
+export function keepActivityVisible(event: SyntheticEvent<HTMLElement>, toolbar = event.currentTarget.previousElementSibling) {
   if (!(event.target instanceof Element) || window.innerWidth < 960) return;
   const selector = event.type === 'change' ? 'select, input[type="range"], input[type="checkbox"]' : 'button:not(.worksheet-term-trigger,[data-activity-jump])';
   const workspace = event.target.closest(selector)?.closest<HTMLElement>('[data-activity-workspace]');
-  const toolbar = event.currentTarget.previousElementSibling;
   if (!workspace) return;
 
   window.requestAnimationFrame(() => {

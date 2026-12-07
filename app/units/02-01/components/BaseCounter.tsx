@@ -1,11 +1,13 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState, type Ref } from 'react';
 import { WorksheetTerm } from './WorksheetTerm';
 import '../base-counter.css';
 
 const zero = BigInt(0);
 const one = BigInt(1);
+const tableBlockSize = BigInt(64);
+const tableRowCount = 257;
 
 const bases = [
   { radix: 2, label: '2進数', digits: '0・1', system: 'binary-system', term: 'binary-number' },
@@ -23,11 +25,12 @@ function formatCount(value: bigint, radix: number) {
   return value.toString(radix).toUpperCase();
 }
 
+function isCarry(value: bigint, radix: number) {
+  return value !== zero && value % BigInt(radix) === zero;
+}
+
 function describeCount(value: bigint) {
-  return bases.map(({ radix, label }) => {
-    const carried = value !== zero && value % BigInt(radix) === zero;
-    return `${label}${formatCount(value, radix)}${carried ? '、桁上がり' : ''}`;
-  }).join('。');
+  return bases.map(({ radix, label }) => `${label}${formatCount(value, radix)}${isCarry(value, radix) ? '、桁上がり' : ''}`).join('。');
 }
 
 function CountRow({ value, base }: { value: bigint; base: typeof bases[number] }) {
@@ -68,6 +71,68 @@ function CountRow({ value, base }: { value: bigint; base: typeof bases[number] }
   );
 }
 
+const CountTableRow = memo(function CountTableRow({ value, active, rowRef }: {
+  value: bigint;
+  active: boolean;
+  rowRef?: Ref<HTMLTableRowElement>;
+}) {
+  return (
+    <tr ref={rowRef} aria-current={active ? 'true' : undefined}>
+      {bases.map(({ radix }) => {
+        const carried = isCarry(value, radix);
+        return (
+          <td key={radix} data-carry={carried || undefined}>
+            <span className="base-table-number">{formatCount(value, radix)}</span>
+            {carried && <><span className="base-table-arrow" aria-hidden="true">↑</span><span className="base-count-assistive"> 桁上がり</span></>}
+            {active && radix === 10 && <span className="base-table-current">現在</span>}
+          </td>
+        );
+      })}
+    </tr>
+  );
+});
+
+function CountTable({ value }: { value: bigint }) {
+  const scrollport = useRef<HTMLDivElement>(null);
+  const header = useRef<HTMLTableSectionElement>(null);
+  const currentRow = useRef<HTMLTableRowElement>(null);
+  const block = value / tableBlockSize;
+  const start = block > zero ? (block - one) * tableBlockSize : zero;
+  const rows = useMemo(() => Array.from({ length: tableRowCount }, (_, index) => start + BigInt(index)), [start]);
+
+  function showCurrent() {
+    const viewport = scrollport.current;
+    const row = currentRow.current;
+    const head = header.current;
+    if (!viewport || !row || !head) return;
+
+    const rowBounds = row.getBoundingClientRect();
+    const availableCenter = (viewport.clientHeight + head.offsetHeight) / 2;
+    const offset = rowBounds.top - viewport.getBoundingClientRect().top + rowBounds.height / 2 - availableCenter;
+    viewport.scrollTo({ top: viewport.scrollTop + offset, behavior: 'instant' });
+  }
+
+  useLayoutEffect(showCurrent, [value]);
+
+  return (
+    <section className="base-count-table" aria-labelledby="base-table-title">
+      <div className="base-table-bar">
+        <h4 id="base-table-title">数の変化を一覧で見る</h4>
+        <button type="button" className="text-button" data-activity-jump onClick={showCurrent}>現在の行へ</button>
+      </div>
+      <p id="base-table-guide"><span className="base-table-arrow" aria-hidden="true">↑</span> 前の行から桁上がり。停止中は表をスクロールできます。</p>
+      <div ref={scrollport} className="base-table-scroll" tabIndex={0} role="region" aria-labelledby="base-table-title" aria-describedby="base-table-guide">
+        <table aria-labelledby="base-table-title">
+          <thead ref={header}><tr>{bases.map(({ radix, label }) => <th key={radix} scope="col">{label}</th>)}</tr></thead>
+          <tbody>
+            {rows.map(row => <CountTableRow key={row.toString()} value={row} active={row === value} rowRef={row === value ? currentRow : undefined} />)}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  );
+}
+
 export function BaseCounter() {
   const [count, setCount] = useState({ value: zero, delay: 0, announcement: '' });
   const { value, delay, announcement } = count;
@@ -96,31 +161,38 @@ export function BaseCounter() {
   }
 
   return (
-    <section className="base-counter" aria-labelledby="base-counter-title">
-      <header>
-        <h3 id="base-counter-title">0から数えて、桁上がりを見つけよう</h3>
-        <p>同じ数を3つの進法で表示します。16進数のA〜Fは10〜15です。</p>
-      </header>
-      <div className="base-count-readouts">
-        {bases.map(base => <CountRow key={base.radix} base={base} value={value} />)}
-      </div>
-      <p className="base-count-guide">桁上がりでは、右の桁が0に戻り、↑の桁が1増えます。</p>
-      <div className="base-count-controls">
-        <div className="base-count-buttons">
-          <button type="button" className="check-button" onClick={increase}>1増やす</button>
-          <button type="button" className="text-button" onClick={reset}>0に戻す</button>
-        </div>
-        <div className="base-count-auto" role="group" aria-label="自動で1ずつ増やす">
-          <span>自動</span>
+    <section className="base-counter" id="base-counter" aria-labelledby="base-counter-title">
+      <div className="base-count-workspace" data-activity-workspace data-activity-align="start">
+        <header>
+          <h3 id="base-counter-title">0から数えて、桁上がりを見つけよう</h3>
+          <p>同じ数を3つの進法で表示します。16進数のA〜Fは10〜15です。</p>
+        </header>
+        <div className="base-count-controls">
           <div className="base-count-buttons">
-            {speeds.map(speed => (
-              <button type="button" className="text-button" key={speed.delay} aria-pressed={delay === speed.delay}
-                onClick={() => setCount(current => ({ ...current, delay: speed.delay, announcement: '' }))}>
-                {speed.label}
-              </button>
-            ))}
-            <button type="button" className="text-button" onClick={pause} disabled={delay === 0}>停止</button>
+            <button type="button" className="check-button" onClick={increase}>1増やす</button>
+            <button type="button" className="text-button" onClick={reset}>0に戻す</button>
           </div>
+          <div className="base-count-auto" role="group" aria-label="自動で1ずつ増やす">
+            <span>自動</span>
+            <div className="base-count-buttons">
+              {speeds.map(speed => (
+                <button type="button" className="text-button" key={speed.delay} aria-pressed={delay === speed.delay}
+                  onClick={() => setCount(current => ({ ...current, delay: speed.delay, announcement: '' }))}>
+                  {speed.label}
+                </button>
+              ))}
+              <button type="button" className="text-button" onClick={pause} disabled={delay === 0}>停止</button>
+            </div>
+          </div>
+        </div>
+        <div className="base-count-comparison">
+          <div className="base-count-display">
+            <div className="base-count-readouts">
+              {bases.map(base => <CountRow key={base.radix} base={base} value={value} />)}
+            </div>
+            <p className="base-count-guide">桁上がりでは、右の桁が0に戻り、↑の桁が1増えます。</p>
+          </div>
+          <CountTable value={value} />
         </div>
       </div>
       <p className="base-count-assistive" role="status">{announcement}</p>
