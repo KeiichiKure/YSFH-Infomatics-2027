@@ -15,21 +15,37 @@ const cast: { name: SystemMascotName; label: string; role: string }[] = [
   { name: 'storage', label: '補助記憶お母さん', role: '長く保存する' },
 ];
 
+const routes = [
+  ['input', 'control'], ['control', 'memory'], ['memory', 'memory'], ['control', 'arithmetic'],
+  ['memory', 'arithmetic'], ['arithmetic', 'memory'], ['memory', 'memory'], ['control', 'output'],
+  ['memory', 'output'], ['control', 'storage'], ['memory', 'storage'], ['storage', 'storage'],
+  ['control', 'memory'], ['memory', 'memory'],
+] as const;
+
+const stagePositions = {
+  wide: { input: [18, 14], control: [18, 75], arithmetic: [50, 75], memory: [50, 13], output: [82, 14], storage: [82, 75] },
+  narrow: { input: [26, 10], control: [26, 56], arithmetic: [74, 56], memory: [74, 10], output: [26, 82], storage: [74, 82] },
+} as const;
+
+function RelayPacket({ step, layout }: { step: number; layout: keyof typeof stagePositions }) {
+  const [sender, receiver] = routes[step];
+  const [[sx, sy], [ex, ey]] = [stagePositions[layout][sender], stagePositions[layout][receiver]];
+  const packetStyle = { '--sx': `${sx}%`, '--sy': `${sy}%`, '--ex': `${ex}%`, '--ey': `${ey}%` } as CSSProperties;
+  const numeric = [2, 4, 6, 8, 10].includes(step);
+  const arrowId = `hw-arrow-head-${layout}`;
+  return <div className={`hw-relay-route is-${layout}`} aria-hidden="true">
+    <svg className="hw-data-trail" viewBox="0 0 100 100" preserveAspectRatio="none"><defs><marker id={arrowId} markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 Z" /></marker></defs><line x1={sx} y1={sy} x2={ex} y2={ey} markerEnd={`url(#${arrowId})`} /></svg>
+    <div className={`hw-moving-packet${numeric ? ' is-numeric' : ''}`} style={packetStyle}><b>{hardwareSteps[step].packet}</b></div>
+  </div>;
+}
+
 export function HardwareLab() {
   const [step, setStep] = useState(0);
   const [started, setStarted] = useState(false);
   const current = hardwareSteps[step];
-  const routes = [
-    [17, 25, 17, 72], [17, 72, 50, 25], [50, 25, 50, 25], [17, 72, 50, 72], [50, 25, 50, 72],
-    [50, 72, 50, 25], [50, 25, 50, 25], [17, 72, 83, 25], [50, 25, 83, 25], [17, 72, 83, 72],
-    [50, 25, 83, 72], [83, 72, 83, 72], [17, 72, 50, 25], [50, 25, 50, 25],
-  ];
-  const [sx, sy, ex, ey] = routes[step];
   const focusedSlots = [[], [], [0, 1], [], [0, 1], [], [3], [], [3], [], [3], [], [], [0, 1, 3]][step];
   const receivingSlots = [[], [], [0, 1], [], [], [], [3], [], [], [], [], [], [], []][step];
-  const numericPacket = [2, 4, 6, 8, 10].includes(step);
   const speaker = cast.find(character => current.speaker.startsWith(character.label.replace('くん', '').replace('ちゃん', '').replace('お母さん', ''))) ?? cast.find(character => (current.actors as readonly string[]).includes(character.name))!;
-  const packetStyle = { '--sx': `${sx}%`, '--sy': `${sy}%`, '--ex': `${ex}%`, '--ey': `${ey}%` } as CSSProperties;
   return markStudyText(<section className="learning-section u27-section" id="hardware">
     <SectionHeading number="01" label="ハードウェアと接続 · 教科書 p.68" title="コンピュータの中を、キャラクターで追跡！" question="「3＋5」を入力してから「8」を保存するまで、誰が誰に何を頼むのだろう？" />
     <div className="hw-panel hw-story-panel" id="hardware-story">
@@ -41,12 +57,12 @@ export function HardwareLab() {
           const classes = [value ? 'has-data' : '', started && focusedSlots.includes(index) ? 'is-focused' : '', started && receivingSlots.includes(index) ? 'is-receiving' : '', started && step === 10 && index === 3 ? 'is-sending' : ''].filter(Boolean).join(' ');
           return <span key={`${step}-${index}-${value}`} className={classes}><small>箱{index + 1}</small><b>{value || '空'}</b></span>;
         })}</div></>}{character.name === 'storage' && <em>親</em>}</div>)}
-        <div className="hw-cpu-room"><small>制御装置＋演算装置</small></div>
-        <span className="hw-cpu-room-label">CPU（中央処理装置）</span>
-        {started && <><svg className="hw-data-trail" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><defs><marker id="hw-arrow-head" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 Z" /></marker></defs><line x1={sx} y1={sy} x2={ex} y2={ey} markerEnd="url(#hw-arrow-head)" /></svg><div className={`hw-moving-packet ${numericPacket ? 'is-numeric' : ''}`} key={step} style={packetStyle}><b>{current.packet}</b></div></>}
+        <div className="hw-cpu-room" aria-hidden="true" />
+        <div className="hw-cpu-room-label"><b>CPU（中央処理装置）</b><small>制御装置＋演算装置</small></div>
+        {started && <><RelayPacket key={`wide-${step}`} step={step} layout="wide" /><RelayPacket key={`narrow-${step}`} step={step} layout="narrow" /></>}
       </div>
       <div className="story-response">
-      {!started ? <div className="hw-story-start" role="status"><SystemMascot name="input" label="入力装置さん" portrait /><div className="speech-balloon"><span>入力前</span><h4>まず、ユーザーが式を入力</h4><p>まだデータは動いていません。下のボタンを押すと、入力装置さんから制御装置くんへ「3＋5」が届きます。</p><button type="button" className="hw-primary" onClick={() => { setStep(0); setStarted(true); }}>3＋5を入力する</button></div></div> : <div className="hw-story-speech" role="status"><SystemMascot name={speaker.name} label={current.speaker} portrait /><div className="speech-balloon"><span>{step + 1} / {hardwareSteps.length}</span><h4>{current.speaker}</h4><p>{current.line}</p><div className="speech-data"><b>運んでいるデータ：{current.packet}</b><strong>{current.route}</strong><small>主記憶・保存：{current.memory}</small></div></div></div>}
+      {!started ? <div className="hw-story-start" role="status"><SystemMascot name="input" label="入力装置さん" portrait showLabel={false} /><div className="speech-balloon"><span>入力前</span><h4>まず、ユーザーが式を入力</h4><p>まだデータは動いていません。下のボタンを押すと、入力装置さんから制御装置くんへ「3＋5」が届きます。</p><button type="button" className="hw-primary" onClick={() => { setStep(0); setStarted(true); }}>3＋5を入力する</button></div></div> : <div className="hw-story-speech" role="status"><SystemMascot name={speaker.name} label={current.speaker} portrait showLabel={false} /><div className="speech-balloon"><span>{step + 1} / {hardwareSteps.length}</span><h4>{current.speaker}</h4><p>{current.line}</p><div className="speech-data"><b>運んでいるデータ：<span>{current.packet}</span></b><strong>{current.route}</strong><small>主記憶・保存：{current.memory}</small></div></div></div>}
       <div className="fixed-step-controls"><div className="hw-controls" aria-label="キャラクターの処理を進める"><button type="button" disabled={!started || step === 0} onClick={() => setStep(step - 1)}>← 前へ</button><output>{started ? `${step + 1} / ${hardwareSteps.length}` : '入力前'}</output><button type="button" disabled={!started || step === hardwareSteps.length - 1} onClick={() => setStep(step + 1)}>次へ →</button><button type="button" onClick={() => { setStep(0); setStarted(false); }}>入力前に戻す</button></div></div>
       </div></div>
       <div className="hw-story-review">

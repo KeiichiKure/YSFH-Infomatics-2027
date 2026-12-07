@@ -20,8 +20,8 @@ const associations = {
 type AppKind = (typeof associations)[keyof typeof associations]['kind'];
 const appIcons: Record<AppKind, string> = { image: '🖼️', music: '🎧', pdf: '📕', text: '✏️', archive: '📦' };
 
-function AppCharacter({ kind, name, upset = false }: { kind: AppKind; name: string; upset?: boolean }) {
-  return <div className={`viewer-character viewer-${kind} ${upset ? 'is-upset' : ''}`}><span className="viewer-face" aria-hidden="true">{upset ? '×﹏×' : '•ᴗ•'}</span><i aria-hidden="true">{appIcons[kind]}</i><b>{name}</b></div>;
+function AppCharacter({ kind, name, upset = false }: { kind: AppKind; name?: string; upset?: boolean }) {
+  return <div className={`viewer-character viewer-${kind} ${upset ? 'is-upset' : ''}`}><span className="viewer-face" aria-hidden="true">{upset ? '×﹏×' : '•ᴗ•'}</span><i aria-hidden="true">{appIcons[kind]}</i>{name && <b>{name}</b>}</div>;
 }
 
 function appFailureLine(kind: AppKind) {
@@ -50,14 +50,14 @@ function FileLab() {
     <div className="created-file-options">{createdFiles.map(item => <button type="button" key={item.id} aria-pressed={fileId === item.id} className={fileId === item.id ? 'is-selected' : ''} onClick={() => chooseFile(item.id)}><span aria-hidden="true">{item.icon}</span><b>{item.title}</b><small>本当の中身：{item.kind}</small></button>)}</div>
     <div className="extension-controls"><label htmlFor="rename-extension"><b>② ファイル名につける拡張子</b><select id="rename-extension" value={extension} onChange={event => { setExtension(event.target.value as keyof typeof associations); setOpened(false); }}>{Object.keys(associations).map(value => <option key={value}>{value}</option>)}</select></label><button type="button" className="hw-primary" onClick={() => setOpened(true)}>③ OSくんに開いてもらう</button></div>
     <div className="file-routing-lab">
-      <div className="created-file-card"><span aria-hidden="true">{file.icon}</span><b>{file.title}{extension}</b><small>保存されている本当の中身</small><strong>{file.kind}</strong></div>
+      <div className="created-file-card"><span aria-hidden="true">{file.icon}</span><b>{file.title}<wbr />{extension}</b><small>保存されている本当の中身</small><strong>{file.kind}</strong></div>
       <div className="file-route-arrow" aria-hidden="true">→</div>
-      <div className="file-os"><SystemMascot name="os" label="OSくん" portrait /><p className="speech-balloon">「名前の最後は<strong>{extension}</strong>だね。<br /><strong>{association.app}</strong>へ渡そう！」</p></div>
+      <div className="file-os"><SystemMascot name="os" label="OSくん" portrait /><p className="speech-balloon">「名前の最後は<strong>{extension}</strong>だね。<strong>{association.app}</strong>へ渡そう！」</p></div>
       <div className="file-route-arrow" aria-hidden="true">→</div>
       <div className="file-app"><AppCharacter kind={association.kind} name={association.app} /><p className="speech-balloon">「受け取った中身を読んでみるね」</p></div>
     </div>
     <div className={`file-app-dialogue ${opened ? (matches ? 'is-correct' : 'is-wrong') : ''}`} role="status">
-      <AppCharacter kind={association.kind} name={association.app} upset={opened && !matches} />
+      <AppCharacter kind={association.kind} upset={opened && !matches} />
       <div className="speech-balloon">
         <b>{opened ? association.app : 'まだ開いていません'}</b>
         <p>{!opened ? '拡張子を変えると、渡されるアプリや結果はどう変わるだろう？' : matches ? (archiveContents ? '「.zipを展開したよ。まとめてあった元のファイルを取り出せたね！」' : successLine) : appFailureLine(association.kind)}</p>

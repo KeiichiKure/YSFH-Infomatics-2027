@@ -13,8 +13,8 @@ const printerCases = {
   missing: { name: 'とても古い特殊プリンタ', note: 'OSくんが探しても見つからない' },
 } as const;
 
-function ApiMail({ active = false, phase = 'static' }: { active?: boolean; phase?: 'static' | 'created' | 'delivering' }) {
-  return <div className={`api-mail ${active ? 'is-active' : ''} is-${phase}`} aria-label="APIという決められた形式で依頼を運ぶ仕組み"><span className="api-envelope">印刷して！</span><span className="api-truck" aria-hidden="true">▰</span><b>API</b><small>決められた書き方のお手紙</small></div>;
+function ApiMail({ phase }: { phase?: 'created' | 'delivering' }) {
+  return <div className={`api-mail${phase ? ` is-${phase}` : ''}`} aria-label="APIという決められた形式で依頼を運ぶ仕組み"><span className="api-envelope">印刷して！</span>{!phase && <span className="api-truck" aria-hidden="true">▰</span>}<b>API</b>{!phase && <small>決められた書き方のお手紙</small>}</div>;
 }
 
 function printStory(kind: PrinterCase, installed: boolean, searched: boolean): { actor: StoryActor; title: string; line: string }[] {
@@ -41,8 +41,8 @@ function printStory(kind: PrinterCase, installed: boolean, searched: boolean): {
 
 function SpeakerVisual({ actor }: { actor: StoryActor }) {
   if (actor === 'user') return <div className="story-user-portrait"><span aria-hidden="true">👤</span><b>ユーザー</b></div>;
-  if (actor === 'api') return <ApiMail active />;
-  return <SystemMascot name={actor} label={actor === 'app' ? 'アプリちゃん' : actor === 'os' ? 'OSくん' : actor === 'driver' ? 'ドライバくん' : 'プリンタくん'} portrait />;
+  if (actor === 'api') return null;
+  return <SystemMascot name={actor} label={actor === 'app' ? 'アプリちゃん' : actor === 'os' ? 'OSくん' : actor === 'driver' ? 'ドライバくん' : 'プリンタくん'} portrait showLabel={false} />;
 }
 
 function PrintStoryLab() {
@@ -64,15 +64,15 @@ function PrintStoryLab() {
     <div className="print-active" data-activity-workspace>
     <div className="printer-case-tabs" aria-label="プリンタとドライバの状態">{Object.entries(printerCases).map(([value, item]) => <button type="button" key={value} aria-pressed={printer === value} className={printer === value ? 'is-selected' : ''} onClick={() => reset(value as PrinterCase)}><b>{item.name}</b><small>{item.note}</small></button>)}</div>
     <div className="software-cast">
+      <div className="software-mail-track">{(step === 1 || step === 2) && <ApiMail key={step} phase={step === 1 ? 'created' : 'delivering'} />}</div>
       <div className={`software-user ${current.actor === 'user' ? 'is-active' : ''}`}><span aria-hidden="true">👤</span><b>ユーザー</b></div>
-      {actorItems.map((actor, index) => <div key={actor.name} className={`software-actor-wrap ${actor.name === 'driver' && !driverVisible ? 'is-missing' : ''}`}>
-        {index === 1 && (step === 1 || step === 2) && <ApiMail phase={step === 1 ? 'created' : 'delivering'} />}
+      {actorItems.map(actor => <div key={actor.name} className={`software-actor-wrap ${actor.name === 'driver' && !driverVisible ? 'is-missing' : ''}`}>
         {actor.name === 'driver' && !driverVisible ? <div className="driver-empty"><span>?</span><b>{printer === 'download' ? 'まだ呼ばれていない' : searched ? '見つからなかった' : 'まだ探していない'}</b></div> : <SystemMascot name={actor.name} label={actor.label} active={current.actor === actor.name} portrait />}
         {actor.name === 'printer' && current.actor === 'printer' && <div className="printed-page-output" role="status"><span>印刷完了</span><b>✓</b></div>}
       </div>)}
     </div>
     <div className="print-response">
-    <div className="software-speech"><SpeakerVisual actor={current.actor} /><div className="speech-balloon" role="status"><span>{step + 1} / {story.length}</span><h4>{current.title}</h4><p>{current.line}</p>{current.actor === 'api' && <small><strong>API</strong>は、アプリがOSなどの機能へ依頼するときの、決められた呼び出し方・窓口です。</small>}</div></div>
+    <div className={`software-speech${current.actor === 'api' ? ' is-api' : ''}`}><SpeakerVisual actor={current.actor} /><div className="speech-balloon" role="status"><span>{step + 1} / {story.length}</span><h4>{current.title}</h4><p>{current.line}</p>{current.actor === 'api' && <small><strong>API</strong>は、アプリがOSなどの機能へ依頼するときの、決められた呼び出し方・窓口です。</small>}</div></div>
     <div className="plug-play-slot">
       {needsSearch ? <div className="plug-play-action"><b>プラグ＆プレイ</b><p>OSが接続機器を認識しました。ボタンを押して、対応ドライバを自動で探してみよう。</p><button type="button" className="hw-primary" onClick={() => { setSearched(true); if (printer === 'download') setInstalled(true); }}>{printer === 'download' ? 'ドライバを探してインストール' : '対応ドライバを探す'}</button></div> :
       printer === 'missing' && step === story.length - 1 ? <div className="print-error" role="alert"><b>× 印刷できませんでした</b><p>このプリンタに対応するドライバがありません。メーカーの案内を確認し、対応ドライバを手動でインストールしてください。</p></div> :
