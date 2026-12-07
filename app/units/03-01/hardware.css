@@ -377,7 +377,7 @@
 .hw-unit .extension-explainer p { margin: 5px 0 9px; font-size: 13px; }
 .hw-unit .extension-explainer code { display: inline-block; padding: 7px 12px; border-radius: 7px; background: var(--ink); color: white; font-size: 14px; }
 .hw-unit .extension-explainer mark { color: #ffe68a; background: transparent; }
-.hw-unit .created-file-options { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 9px; }
+.hw-unit .created-file-options { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 9px; }
 .hw-unit .created-file-options button { min-width: 0; padding: 12px 8px; border: 2px solid var(--line); border-radius: 12px; color: var(--ink); background: white; }
 .hw-unit .created-file-options button.is-selected { border-color: var(--teal); background: var(--hw-soft); }
 .hw-unit .created-file-options span, .hw-unit .created-file-options b, .hw-unit .created-file-options small { display: block; }
@@ -778,6 +778,7 @@
 .hw-unit .viewer-character.viewer-music { border-color: #a6668e; background: #f4deeb; }
 .hw-unit .viewer-character.viewer-pdf { border-color: #b35949; background: #f7e0da; }
 .hw-unit .viewer-character.viewer-text { border-color: #5b789d; background: #e2e9f3; }
+.hw-unit .viewer-character.viewer-archive { border-color: #97703d; background: #f5ead3; }
 .hw-unit .viewer-face { font: 900 25px/1.4 Consolas, monospace; }
 .hw-unit .viewer-character > i { position: absolute; right: 7px; top: 6px; font-size: 28px; font-style: normal; }
 .hw-unit .viewer-character > b { margin-top: 9px; padding: 0 6px; font-size: 12px; text-align: center; }
@@ -786,6 +787,8 @@
 .hw-unit .file-app-dialogue { display: grid; grid-template-columns: 145px 1fr; align-items: center; gap: 14px; padding: 16px; border-left-width: 5px; }
 .hw-unit .file-app-dialogue .speech-balloon { min-height: 115px; }
 .hw-unit .file-app-dialogue .speech-balloon p { font-size: 14px; }
+.hw-unit .file-archive-contents { display: flex; flex-wrap: wrap; gap: 6px; margin: 7px 0 0; padding: 0; list-style: none; }
+.hw-unit .file-archive-contents li { padding: 4px 9px; border: 1px solid var(--line); border-radius: 7px; background: var(--paper); font-size: var(--u27-body); }
 
 .hw-unit .lazy-computer { position: relative; display: flex; flex-direction: column; align-items: center; min-width: 125px; text-align: center; filter: saturate(.45); }
 .hw-unit .lazy-screen { display: grid; place-items: center; width: 112px; height: 85px; border: 7px solid #586b70; border-radius: 15px; color: #52666b; background: #dce4e2; box-shadow: 0 7px 0 #9eaaa7; }

@@ -41,7 +41,7 @@ export function ConnectionsLab() {
   const restart = () => { setQuestion(0); setAnswer(null); setSolved(new Set()); setAttempts(0); setCorrectAttempts(0); };
   return markStudyText(<div className="hw-panel hw-connection-quiz">
     <div className="hw-panel-heading"><div><p className="step-label">CONNECTION QUIZ</p><h3>何と何を、どうつなぐ？</h3></div></div>
-    <p>つなぎたい2つの機器と目的を見て、使える接続を選ぼう。選ぶと、その場で理由がわかります。</p>
+    <p>機器の間でデータをやり取りするための規格や機能を<strong>インタフェース</strong>といいます。端子の形や送りたいデータを手がかりに、2つの機器をつなぐ方法を選ぼう。</p>
     <div className="connection-question-card">
       <div className="connection-mission"><MissionDevice name={problem.left} /><div className="connection-missing"><span>何でつなぐ？</span><b>?</b></div><MissionDevice name={problem.right} /></div>
       <div className="connection-prompt"><span>Q{question + 1}</span><div><h4>{problem.text}</h4><p>{problem.focus.map(word => <strong key={word}>{word}</strong>)}</p></div></div>

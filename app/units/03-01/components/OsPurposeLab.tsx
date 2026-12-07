@@ -9,21 +9,26 @@ const createdFiles = [
   { id: 'voice', title: '発表練習の録音', actual: '.mp3', kind: 'MP3音声', icon: '🎙️', correctApp: '音楽プレーヤー' },
   { id: 'report', title: '完成したレポート', actual: '.pdf', kind: 'PDF文書', icon: '📄', correctApp: 'PDFビューア' },
   { id: 'memo', title: '連絡事項のメモ', actual: '.txt', kind: 'テキスト', icon: '📝', correctApp: 'テキストエディタ' },
+  { id: 'archive', title: '提出資料のまとめ', actual: '.zip', kind: 'ZIP形式の圧縮ファイル', icon: '📦', contents: ['レポート.pdf', '写真.jpg'] },
 ] as const;
 const associations = {
   '.jpg': { app: '画像ビューアーくん', accepts: 'JPEG画像', kind: 'image' }, '.mp3': { app: '音楽プレーヤーちゃん', accepts: 'MP3音声', kind: 'music' },
   '.pdf': { app: 'PDFビューアー先生', accepts: 'PDF文書', kind: 'pdf' }, '.txt': { app: 'テキストエディタくん', accepts: 'テキスト', kind: 'text' },
+  '.zip': { app: '展開ツールくん', accepts: 'ZIP形式の圧縮ファイル', kind: 'archive' },
 } as const;
 
-function AppCharacter({ kind, name, upset = false }: { kind: string; name: string; upset?: boolean }) {
-  const tool = kind === 'image' ? '🖼️' : kind === 'music' ? '🎧' : kind === 'pdf' ? '📕' : '✏️';
-  return <div className={`viewer-character viewer-${kind} ${upset ? 'is-upset' : ''}`}><span className="viewer-face" aria-hidden="true">{upset ? '×﹏×' : '•ᴗ•'}</span><i aria-hidden="true">{tool}</i><b>{name}</b></div>;
+type AppKind = (typeof associations)[keyof typeof associations]['kind'];
+const appIcons: Record<AppKind, string> = { image: '🖼️', music: '🎧', pdf: '📕', text: '✏️', archive: '📦' };
+
+function AppCharacter({ kind, name, upset = false }: { kind: AppKind; name: string; upset?: boolean }) {
+  return <div className={`viewer-character viewer-${kind} ${upset ? 'is-upset' : ''}`}><span className="viewer-face" aria-hidden="true">{upset ? '×﹏×' : '•ᴗ•'}</span><i aria-hidden="true">{appIcons[kind]}</i><b>{name}</b></div>;
 }
 
-function appFailureLine(kind: string) {
+function appFailureLine(kind: AppKind) {
   if (kind === 'music') return '「音声データの並びだと思って読んだけれど、音として再生できないよ！」';
   if (kind === 'image') return '「画像の色や位置のデータとして読もうとしたけれど、絵を作れないよ！」';
   if (kind === 'pdf') return '「PDFのページを組み立てようとしたけれど、決まりに合わなくて開けないよ！」';
+  if (kind === 'archive') return '「ZIP形式として読もうとしたけれど、展開できないよ！」';
   return '「文字コードとして読んでみたけれど、意味のある文字にならないよ！」';
 }
 
@@ -34,10 +39,12 @@ function FileLab() {
   const file = createdFiles.find(item => item.id === fileId)!;
   const association = associations[extension];
   const matches = file.actual === extension;
+  const archiveContents = opened && matches && file.id === 'archive' ? file.contents : null;
+  const successLine = association.kind === 'music' ? '「♪ 音声を再生できたよ！」' : `「うん、${association.accepts}として正しく開けたよ！」`;
   const chooseFile = (id: string) => { const next = createdFiles.find(item => item.id === id)!; setFileId(id); setExtension(next.actual); setOpened(false); };
   return markStudyText(<div className="hw-panel file-story-panel">
     <div className="hw-panel-heading"><div><p className="step-label">01 · 操作支援</p><h3>拡張子を見て、誰に渡す？</h3></div></div>
-    <div className="extension-explainer"><b>拡張子とは？</b><p>ファイル名の最後にある「<strong>.jpg</strong>」「<strong>.mp3</strong>」などの文字です。OSくんはこれを手がかりに、どの種類のファイルか、どのアプリへ渡すかを判断します。</p><code>校外学習 <mark>.jpg</mark></code></div>
+    <div className="extension-explainer"><b>拡張子とは？</b><p>ファイル名の最後にある「<strong>.jpg</strong>」「<strong>.zip</strong>」などの文字です。OSくんはこれを手がかりに、どのアプリへ渡すかを判断します。</p><code>校外学習 <mark>.jpg</mark></code></div>
     <p><b>① まず、作ったファイルの中身を選ぶ</b></p>
     <div className="created-file-options">{createdFiles.map(item => <button type="button" key={item.id} aria-pressed={fileId === item.id} className={fileId === item.id ? 'is-selected' : ''} onClick={() => chooseFile(item.id)}><span aria-hidden="true">{item.icon}</span><b>{item.title}</b><small>本当の中身：{item.kind}</small></button>)}</div>
     <div className="extension-controls"><label htmlFor="rename-extension"><b>② ファイル名につける拡張子</b><select id="rename-extension" value={extension} onChange={event => { setExtension(event.target.value as keyof typeof associations); setOpened(false); }}>{Object.keys(associations).map(value => <option key={value}>{value}</option>)}</select></label><button type="button" className="hw-primary" onClick={() => setOpened(true)}>③ OSくんに開いてもらう</button></div>
@@ -48,7 +55,15 @@ function FileLab() {
       <div className="file-route-arrow" aria-hidden="true">→</div>
       <div className="file-app"><AppCharacter kind={association.kind} name={association.app} /><p className="speech-balloon">「受け取った中身を読んでみるね」</p></div>
     </div>
-    <div className={`file-app-dialogue ${opened ? (matches ? 'is-correct' : 'is-wrong') : ''}`} role="status"><AppCharacter kind={association.kind} name={association.app} upset={opened && !matches} /><div className="speech-balloon">{opened ? matches ? <><b>{association.app}</b><p>{association.kind === 'music' ? '「♪ 音声を再生できたよ！」' : `「うん、${association.accepts}として正しく開けたよ！」`}</p></> : <><b>{association.app}</b><p>{appFailureLine(association.kind)}</p><small>アプリは自分が扱える形式として読み取ろうとします。ファイル名の拡張子だけを変えても、中身の形式は変換されません。</small></> : <><b>まだ開いていません</b><p>正しい拡張子、またはわざと違う拡張子を選び、アプリの表情と反応を比べよう。</p></>}</div></div>
+    <div className={`file-app-dialogue ${opened ? (matches ? 'is-correct' : 'is-wrong') : ''}`} role="status">
+      <AppCharacter kind={association.kind} name={association.app} upset={opened && !matches} />
+      <div className="speech-balloon">
+        <b>{opened ? association.app : 'まだ開いていません'}</b>
+        <p>{!opened ? '拡張子を変えると、渡されるアプリや結果はどう変わるだろう？' : matches ? (archiveContents ? '「.zipを展開したよ。まとめてあった元のファイルを取り出せたね！」' : successLine) : appFailureLine(association.kind)}</p>
+        {archiveContents && <ul className="file-archive-contents" aria-label="取り出したファイル">{archiveContents.map(name => <li key={name}>{name}</li>)}</ul>}
+        {opened && !matches && <small>アプリは自分が扱える形式として読み取ろうとします。ファイル名の拡張子だけを変えても、中身の形式は変換されません。</small>}
+      </div>
+    </div>
     <Note title="拡張子を変えることと、形式を変換すること"><p>JPEG画像をPDF文書にしたい場合は、対応するアプリで「PDFとして書き出す」などの<strong>変換</strong>が必要です。ファイル名を「写真.pdf」にするだけでは、保存されているJPEGのデータは変わりません。</p><p>実際のOSやアプリには中身を調べて開けるものもあります。この実験では、拡張子による関連付けをわかりやすく単純化しています。</p></Note>
   </div>);
 }

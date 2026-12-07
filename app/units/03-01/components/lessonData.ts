@@ -53,12 +53,12 @@ export const connections = [
 ] as const;
 
 export const connectionQuestions = [
-  { left: 'パソコン', right: 'キーボード', text: 'キーボードを、パソコンへ有線でつなぎたい。', focus: ['キーボード', '有線', '端子の形を見よう'], choices: ['type-a', 'hdmi', 'nfc'], answer: 'type-a', reason: 'このキーボードとパソコンにはUSB Type-A端子があるため、USBで接続できます。' },
+  { left: 'パソコン', right: 'キーボード', text: 'キーボードを、パソコンへ有線でつなぎたい。', focus: ['キーボード', '有線', '端子の形を見よう'], choices: ['type-a', 'hdmi', 'nfc'], answer: 'type-a', reason: 'このキーボードとパソコンにはUSB Type-A端子があります。USBという共通のインタフェースを通して、押したキーの情報をパソコンへ送れます。' },
   { left: '薄型パソコン', right: 'USBメモリ（Type-C）', text: 'このUSBメモリを、変換器なしで直接つなぎたい。', focus: ['小さな長円形', '上下対称'], choices: ['type-c', 'displayport', 'bluetooth'], answer: 'type-c', reason: 'USBメモリのType-C端子とパソコンの端子の形が合うため、直接接続できます。形が同じでも機能や速度は製品ごとに確認します。' },
   { left: 'パソコン', right: 'プロジェクタ', text: '映像と音声を、1本のデジタルケーブルで送りたい。', focus: ['映像＋音声', '1本', 'デジタル'], choices: ['vga', 'hdmi', 'type-a'], answer: 'hdmi', reason: 'HDMIはデジタルの映像と音声を一緒に送れます。VGAは映像だけです。' },
   { left: 'パソコン', right: 'ディスプレイ', text: '映像と音声を、1本のデジタルケーブルで送りたい。', focus: ['映像＋音声', '1本', 'デジタル'], choices: ['displayport', 'nfc', 'type-a'], answer: 'displayport', reason: 'この選択肢ではDisplayPortが、デジタルの映像と音声を1本で送れます。' },
   { left: '古いパソコン', right: '古いプロジェクタ', text: '青い15本ピンの端子で、映像だけを送りたい。', focus: ['映像だけ', 'アナログ', '15ピン'], choices: ['vga', 'hdmi', 'wifi'], answer: 'vga', reason: 'VGAはアナログ映像を送ります。音声は別の接続が必要です。' },
-  { left: 'スマートフォン', right: 'ワイヤレスイヤホン', text: '近くのイヤホンへ、ケーブルなしで音声を送りたい。', focus: ['近く', '音声', '無線'], choices: ['bluetooth', 'nfc', 'wifi'], answer: 'bluetooth', reason: 'Bluetoothは近くのイヤホンやマウスなどを無線でつなぐ技術です。' },
+  { left: 'スマートフォン', right: 'ワイヤレスイヤホン', text: '近くのイヤホンへ、ケーブルなしで音声を送りたい。', focus: ['近く', '音声', '無線'], choices: ['bluetooth', 'nfc', 'wifi'], answer: 'bluetooth', reason: 'この場面では、Bluetoothが無線のインタフェースです。スマートフォンから近くのイヤホンに音声を送れます。' },
   { left: 'スマートフォン', right: '決済端末', text: '読み取り部へ近づけて、非接触で支払いたい。', focus: ['タッチ', '数cm', '非接触'], choices: ['nfc', 'bluetooth', 'hdmi'], answer: 'nfc', reason: 'NFCは数cmほどまで近づけて使う近距離無線通信です。' },
   { left: 'ノートPC', right: '無線LANアクセスポイント', text: 'アクセスポイントを通して、学校のネットワークへ接続したい。', focus: ['無線LAN', 'アクセスポイント'], choices: ['wifi', 'bluetooth', 'displayport'], answer: 'wifi', reason: 'IEEE 802.11は無線LANの標準規格です。アクセスポイントから先はケーブルでネットワークへつながることもあります。' },
 ] as const;

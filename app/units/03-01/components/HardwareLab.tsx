@@ -34,7 +34,7 @@ export function HardwareLab() {
     <SectionHeading number="01" label="ハードウェアと接続 · 教科書 p.68" title="コンピュータの中を、キャラクターで追跡！" question="「3＋5」を入力してから「8」を保存するまで、誰が誰に何を頼むのだろう？" />
     <div className="hw-panel hw-story-panel">
       <div className="hw-panel-heading"><div><p className="step-label">CHARACTER STORY</p><h3>「3＋5」のお仕事リレー</h3></div></div>
-      <p className="hw-story-guide"><b>「次へ」</b>を押して、キャラクターの会話とデータの行き先を追おう。光っているキャラクターが今の担当です。</p>
+      <p className="hw-story-guide">入力装置やCPUなど、図に登場する実物の装置を<strong>ハードウェア</strong>といいます。<b>「次へ」</b>を押して、光っている装置とデータの行き先を追おう。</p>
       <div className="hw-character-stage" aria-label="コンピュータの5大装置を擬人化した処理の流れ">
         {cast.map(character => <div className={`hw-cast hw-cast-${character.name}`} key={character.name}><SystemMascot name={character.name} label={character.label} active={started && (current.actors as readonly string[]).includes(character.name)} /><small>{character.role}</small>{character.name === 'memory' && <><em>子</em><div className="memory-slot-stack" aria-label="主記憶ちゃんが持つ4つの箱">{(started ? current.slots : ['', '', '', '']).map((value, index) => {
           const classes = [value ? 'has-data' : '', started && focusedSlots.includes(index) ? 'is-focused' : '', started && receivingSlots.includes(index) ? 'is-receiving' : '', started && step === 10 && index === 3 ? 'is-sending' : ''].filter(Boolean).join(' ');
