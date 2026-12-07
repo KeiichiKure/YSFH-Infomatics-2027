@@ -21,11 +21,11 @@ function BitAnswerInput({ id, label, answer, onAnimate, onStateChange }: { id: s
   const [state, setState] = useState<CheckState>();
   function update(next: string) { setValue(next.replace(/[^01]/g, '').slice(0, 4)); setState(undefined); onStateChange(id, undefined); }
   function check() { const next = value.length !== 4 ? 'empty' : value === answer ? 'correct' : 'wrong'; setState(next); onStateChange(id, next); }
-  return markStudyText(<article className={state ? `is-${state}` : ''}>
+  return markStudyText(<article data-activity-workspace className={state ? `is-${state}` : ''}>
     <small>プリント練習{id}</small><h4>{label}</h4>
     <label><span>4ビットの答え</span><input value={value} onChange={event => update(event.target.value)} inputMode="numeric" maxLength={4} placeholder="0000" aria-label={`プリント練習${id}の答え`} /></label>
     <button type="button" onClick={check}>答え合わせ</button>
-    {state === 'wrong' && <button type="button" className="secondary-practice-button" onClick={onAnimate}>上のアニメーションで確認</button>}
+    {state === 'wrong' && <button type="button" className="secondary-practice-button" data-activity-jump onClick={onAnimate}>上のアニメーションで確認</button>}
     <p role="status">{state === 'correct' ? '✓ 正解！' : state === 'wrong' ? '× もう一度。アニメーションで途中を確認しよう。' : state === 'empty' ? '4桁すべてを入力してください。' : '　'}</p>
   </article>);
 }
@@ -96,14 +96,17 @@ export function ComplementLab() {
     </div>
     <div className="binary-panel complement-builder" id="complement-animation">
       <div className="binary-panel-heading"><div><p className="step-label">CUSTOM COMPLEMENT</p><h3>好きな4ビットの2の補数を作る</h3></div><span className="binary-model-badge">上下を見比べます</span></div>
+      <div className="complement-active" data-activity-workspace>
       <div className="single-bit-input"><label>元の4ビット<input value={bitsInput} onChange={event => setBitsInput(clean(event.target.value))} inputMode="numeric" maxLength={4} aria-label="補数を作る元の4ビット" /></label><button type="button" onClick={() => applyComplement()}>この数で準備</button></div>
       <p className="input-message" role="status">{inputError || `${bits} の補数を作ります。`}</p>
+      <div className="complement-stages"><div>
       <h4 className="process-title"><span>1</span>すべてのビットを反転させる</h4>
       <div className="vertical-flip-stage" aria-live="polite">
         <div className="flip-row-label">元の数</div><div className="source-bit-row">{[...bits].map((bit, index) => <span key={index}>{bit}</span>)}</div>
         <div className="flip-row-label">反転したコピー</div><div className="target-bit-row">{[...complement.inverted].map((bit, index) => <span className={`${index < flipCount ? 'is-visible' : ''} ${index === flipCount - 1 && phase <= 4 ? 'is-copying' : ''}`} key={index}>{index < flipCount ? bit : '·'}</span>)}</div>
       </div>
       <div className="binary-step-controls embedded-step-controls"><button type="button" disabled={phase === 0 || phase > 4} onClick={() => setPhase(phase - 1)}>← 1つ戻る</button><output>{phase > 4 ? 'ステップ1 完了' : phase === 0 ? '開始前' : `反転 ${phase}/4`}</output><button type="button" className={phase === 0 ? 'is-primary' : ''} disabled={phase > 4} onClick={() => setPhase(phase + 1)}>{phase === 0 ? '開始' : phase < 4 ? '次へ →' : 'ステップ2へ →'}</button><button type="button" onClick={() => setPhase(0)}>最初に戻す</button></div>
+      </div><div>
       <h4 className="process-title"><span>2</span>反転した数に1を足す</h4>
       <div className={`plus-one-calculation ${phase >= 5 ? 'is-active' : ''} ${phase === 5 ? 'is-setting' : ''}`}>
         <div className="column-row mini-carry-row">{[0,1,2,3].map(column => <span key={column}>{plusCarryAt(column)}</span>)}</div>
@@ -113,7 +116,9 @@ export function ComplementLab() {
         <p>{phase < 5 ? '4桁の反転が終わると、下に筆算を作れます。' : phase === 5 ? `反転した${complement.inverted}を式へ移し、その下に＋0001を置きました。次に計算します。` : plusOne.steps[Math.min(plusCount - 1, 3)].outgoing ? '1＋1＝10₂。0を書き、左隣へ1を繰り上げます。' : 'この桁の答えを書きます。'}</p>
       </div>
       <div className="binary-step-controls embedded-step-controls"><button type="button" disabled={phase < 5} onClick={() => setPhase(Math.max(4, phase - 1))}>← 1つ戻る</button><output>{phase < 5 ? 'ステップ1の後' : phase === 5 ? '式を準備' : `＋1の筆算 ${plusCount}/4`}</output><button type="button" className={phase === 5 ? 'is-primary' : ''} disabled={phase < 5 || phase === 9} onClick={() => setPhase(phase + 1)}>{phase === 5 ? '計算を始める' : phase < 9 ? '次へ →' : '完了'}</button><button type="button" onClick={() => setPhase(0)}>最初に戻す</button></div>
+      </div></div>
       <div className={`arithmetic-dialogue complement-dialogue ${phase === 9 ? 'is-conclusion' : ''}`} role="status"><Image src={arithmeticMascot} alt="補数を作る演算装置のマスコット" /><div className="speech-balloon"><span>演算装置くん</span><h4>{phase === 0 ? '元のカードは、その場所に残すよ。' : phase <= 4 ? `${bits[phase - 1]}をコピーして回すと、下では${complement.inverted[phase - 1]}になる。` : phase === 5 ? '反転した数と＋0001で式を作ったよ。' : phase < 9 ? '右端から、1を加算中。' : `${bits}の2の補数は、${complement.result}とわかったね！`}</h4><p>{phase <= 4 ? `反転 ${flipCount} / 4 桁` : phase === 5 ? '＋1の式を準備' : phase < 9 ? `＋1の筆算 ${plusCount} / 4 桁` : `元の数 ${bits} → 2の補数 ${complement.result}`}</p></div></div>
+      </div>
       <SignBitExplorer />
     </div>
 
@@ -124,6 +129,7 @@ export function ComplementLab() {
       <div className="binary-tabs"><button type="button" className={width === 4 ? 'is-active' : ''} onClick={() => changeWidth(4)}>4ビット</button><button type="button" className={width === 8 ? 'is-active' : ''} onClick={() => changeWidth(8)}>8ビット</button></div>
       <div className="custom-bit-inputs"><label>引かれる数<input value={minuendInput} onChange={event => { setMinuendInput(clean(event.target.value, width)); setSubtractionInputError(''); }} inputMode="numeric" maxLength={width} aria-invalid={Boolean(subtractionInputError) || minuendInput.length !== width || subtractionDraftOrderInvalid} /></label><b>－</b><label>引く数<input value={subtrahendInput} onChange={event => { setSubtrahendInput(clean(event.target.value, width)); setSubtractionInputError(''); }} inputMode="numeric" maxLength={width} aria-invalid={Boolean(subtractionInputError) || subtrahendInput.length !== width || subtractionDraftOrderInvalid} /></label><button type="button" disabled={!subtractionDraftComplete || subtractionDraftOrderInvalid} onClick={() => applySubtraction()}>この数で準備</button></div>
       {(subtractionInputError || subtractionDraftMessage) && <p className="input-validation-message" role="alert"><b>！入力を確認</b>{subtractionInputError || subtractionDraftMessage}<span>{subtractionDraftOrderInvalid ? '負の数を計算するには、別に符号ビットを用意する必要があります。' : '0と1以外は入力できません。'}</span></p>}
+      <div className="subtraction-active" data-activity-workspace>
       <div className="subtraction-steps-vertical" aria-live="polite">
         <article className={subtractionPhase <= 2 ? 'is-current' : subtractionPhase > 2 ? 'is-complete' : ''}>
           <h4><span>1</span>引く数の2の補数を作る</h4>
@@ -144,7 +150,6 @@ export function ComplementLab() {
           <h4><span>3</span>{width}ビットの枠からはみ出した桁を取り除く</h4>
           {subtractionPhase < 5 ? <div className="pending-discard">ステップ2の計算結果を見てから、枠の外側だけを取ります。</div> : <div className={`carry-removal-stage ${subtractionPhase === 6 ? 'is-removing' : ''}`} key={`${minuend}-${subtrahend}-${width}`}><small>{subtractionPhase === 5 ? `計算結果 ${subtraction.addition.fullResult.padStart(width + 1,'0')} をそのまま置きます` : `${width}ビットの枠外だけを取り除きます`}</small><div className="carry-removal-bits"><span className="outside-bit">{subtraction.addition.fullResult.padStart(width + 1,'0')[0]}</span><div><small className="fixed-width-label">{width}ビットの保存範囲</small><div className="fixed-width-result">{[...subtraction.addition.fullResult.padStart(width + 1,'0').slice(1)].map((bit, index) => <span className="inside-bit" key={index}>{bit}</span>)}</div></div></div><p>{subtractionPhase === 5 ? `枠で囲まれた${width}桁が保存範囲です。その左の1桁だけが枠の外へはみ出しています。` : <><strong>枠内に残った答え：{subtraction.result}</strong><br />数の「一番左」ではなく、{width}ビットの枠より外へ出た桁だけを取り除きます。</>}</p></div>}
           <div className="binary-step-controls embedded-step-controls"><button type="button" disabled={subtractionPhase < 5} onClick={() => setSubtractionPhase(subtractionPhase - 1)}>← 1つ戻る</button><output>{subtractionPhase < 5 ? 'ステップ2の後' : subtractionPhase === 5 ? '枠外を確認' : '完了'}</output><button type="button" className={subtractionPhase === 5 ? 'is-primary' : ''} disabled={subtractionPhase !== 5} onClick={() => setSubtractionPhase(6)}>{width}ビットの枠外を取り除く</button><button type="button" onClick={() => setSubtractionPhase(0)}>最初に戻す</button></div>
-          {subtractionPhase === 6 && <div className="subtraction-proof" aria-live="polite"><h5>確かめ算：2進数と10進数を縦に並べる</h5><div><span><small>2進数の式</small><b>{minuend}₂ − {subtrahend}₂ ＝ {subtraction.result}₂</b></span><i>それぞれ10進数へ直す</i><span><small>10進数の式</small><b>{minuendDecimal} − {subtrahendDecimal} ＝ {minuendDecimal - subtrahendDecimal}</b></span><strong>{minuendDecimal - subtrahendDecimal === subtractionResultDecimal ? `✓ ${subtraction.result}₂は10進数で${subtractionResultDecimal}。答えが一致しました。` : `固定${width}ビットでは答えを${2 ** width}で一周させて保存するため、保存値は${subtractionResultDecimal}です。`}</strong></div></div>}
         </article>
       </div>
       <p className="machine-message" role="status">{[
@@ -156,6 +161,8 @@ export function ComplementLab() {
         `結果${subtraction.addition.fullResult.padStart(width + 1,'0')}を置きます。囲まれた${width}ビットより外の桁を確認します。`,
         subtraction.addition.carryOut ? `${width}ビットの枠からはみ出した桁だけを取り除きます。枠内に残る答えは${subtraction.result}です。` : `枠からはみ出した1はありません。${width}ビットの答えは${subtraction.result}です。`,
       ][subtractionPhase]}</p>
+      </div>
+      {subtractionPhase === 6 && <div className="subtraction-proof" aria-live="polite"><h5>確かめ算：2進数と10進数を縦に並べる</h5><div><span><small>2進数の式</small><b>{minuend}₂ − {subtrahend}₂ ＝ {subtraction.result}₂</b></span><i>それぞれ10進数へ直す</i><span><small>10進数の式</small><b>{minuendDecimal} − {subtrahendDecimal} ＝ {minuendDecimal - subtrahendDecimal}</b></span><strong>{minuendDecimal - subtrahendDecimal === subtractionResultDecimal ? `✓ ${subtraction.result}₂は10進数で${subtractionResultDecimal}。答えが一致しました。` : `固定${width}ビットでは答えを${2 ** width}で一周させて保存するため、保存値は${subtractionResultDecimal}です。`}</strong></div></div>}
       <div className="review-links"><button type="button" onClick={() => width === 4 ? loadComplement(subtrahend) : document.getElementById('complement-animation')?.scrollIntoView({ behavior: 'smooth' })}>2の補数の作り方を確認</button><button type="button" onClick={() => loadAddition(minuend.slice(-4), subtraction.complement.result.slice(-4))}>足し算の仕方を確認</button></div>
       <aside className="important-rule"><b>無視するのは、固定した{width}ビットの外へ出た桁だけ</b><p>補数を作る → 引かれる数へ加える → 最後にはみ出した左端だけを取り除く、の順です。計算途中のビットは消しません。</p></aside>
     </div>

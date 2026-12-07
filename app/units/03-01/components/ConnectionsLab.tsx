@@ -39,22 +39,28 @@ export function ConnectionsLab() {
     }
   };
   const restart = () => { setQuestion(0); setAnswer(null); setSolved(new Set()); setAttempts(0); setCorrectAttempts(0); };
-  return markStudyText(<div className="hw-panel hw-connection-quiz">
+  return markStudyText(<div className="hw-panel hw-connection-quiz" id="connection-quiz">
     <div className="hw-panel-heading"><div><p className="step-label">CONNECTION QUIZ</p><h3>何と何を、どうつなぐ？</h3></div></div>
     <p>機器の間でデータをやり取りするための規格や機能を<strong>インタフェース</strong>といいます。端子の形や送りたいデータを手がかりに、2つの機器をつなぐ方法を選ぼう。</p>
-    <div className="connection-question-card">
-      <div className="connection-mission"><MissionDevice name={problem.left} /><div className="connection-missing"><span>何でつなぐ？</span><b>?</b></div><MissionDevice name={problem.right} /></div>
-      <div className="connection-prompt"><span>Q{question + 1}</span><div><h4>{problem.text}</h4><p>{problem.focus.map(word => <strong key={word}>{word}</strong>)}</p></div></div>
-      <div className="connection-options">{problem.choices.map(id => {
-      const item = connections.find(connection => connection.id === id)!;
-      const chosen = answer === id;
-      return <button type="button" key={id} className={chosen ? (correct ? 'is-correct' : 'is-wrong') : ''} aria-pressed={chosen} onClick={() => choose(id)}><div className="connector-choice-visual"><ConnectorShape id={id} /><ConnectionIllustration id={id} /></div><strong>{item.name}</strong><span>{item.shape}</span><small>{item.group}</small></button>;
-    })}</div>
+    <div className="connection-active" data-activity-workspace>
+      <div className="connection-question-card">
+        <div className="connection-mission"><MissionDevice name={problem.left} /><div className="connection-missing"><span>何でつなぐ？</span><b>?</b></div><MissionDevice name={problem.right} /></div>
+        <div className="connection-prompt"><span>Q{question + 1}</span><div><h4>{problem.text}</h4><p>{problem.focus.map(word => <strong key={word}>{word}</strong>)}</p></div></div>
+        <div className="connection-options">{problem.choices.map(id => {
+          const item = connections.find(connection => connection.id === id)!;
+          const chosen = answer === id;
+          return <button type="button" key={id} className={chosen ? (correct ? 'is-correct' : 'is-wrong') : ''} aria-pressed={chosen} onClick={() => choose(id)}><div className="connector-choice-visual"><ConnectorShape id={id} /><ConnectionIllustration id={id} /></div><strong>{item.name}</strong><span>{item.shape}</span><small>{item.group}</small></button>;
+        })}</div>
+      </div>
+      <div className="connection-response">
+        <div className={`connection-explanation ${answer ? (correct ? 'is-correct' : 'is-wrong') : ''}`} role="status">
+          {answer ? <><b>{correct ? 'そうだね！ つなげます。' : `残念！「${selected?.name}」は…`}</b><p>{correct ? problem.reason : selected?.detail}</p>{!correct && <small>機器の端子、送りたいもの、使う距離をもう一度見よう。</small>}</> : <><b>どれだと思う？</b><p>イラストも手がかりにして、1つ選んでみよう。</p></>}
+        </div>
+        <div className="hw-controls"><button type="button" disabled={question === 0} onClick={() => { setQuestion(question - 1); setAnswer(null); }}>← 前の問題</button><output>{question + 1} / {connectionQuestions.length}</output><button type="button" disabled={question === connectionQuestions.length - 1} onClick={() => { setQuestion(question + 1); setAnswer(null); }}>次の問題 →</button><button type="button" onClick={restart}>最初から</button></div>
+      </div>
     </div>
-    <div className={`connection-explanation ${answer ? (correct ? 'is-correct' : 'is-wrong') : ''}`} role="status">{answer ? <><b>{correct ? 'そうだね！ つなげます。' : `残念！「${selected?.name}」は…`}</b><p>{correct ? problem.reason : selected?.detail}</p>{!correct && <small>機器の端子、送りたいもの、使う距離をもう一度見よう。</small>}</> : <><b>どれだと思う？</b><p>イラストも手がかりにして、1つ選んでみよう。</p></>}</div>
     <div className="connection-progress"><div><b>正解した問題</b><strong>{solved.size} / {connectionQuestions.length}</strong></div><progress max={connectionQuestions.length} value={solved.size} /><span>正解率 {attempts ? Math.round(correctAttempts / attempts * 100) : 0}%</span></div>
     {solved.size === connectionQuestions.length && <div className="connection-celebration" role="status"><span aria-hidden="true">🎉</span><div><b>8問すべて正解！ やったね！</b><p>端子の形、送る情報、距離を見分けて接続を選べました。</p></div></div>}
-    <div className="hw-controls"><button type="button" disabled={question === 0} onClick={() => { setQuestion(question - 1); setAnswer(null); }}>← 前の問題</button><output>{question + 1} / {connectionQuestions.length}</output><button type="button" disabled={question === connectionQuestions.length - 1} onClick={() => { setQuestion(question + 1); setAnswer(null); }}>次の問題 →</button><button type="button" onClick={restart}>最初から</button></div>
     <Note title="有線・無線の図と端子を見比べる"><div className="connection-reference">{connections.map(item => <div key={item.id}><div className="reference-visual"><ConnectorShape id={item.id} /><ConnectionIllustration id={item.id} /></div><b>{item.name}</b><strong>{item.shape}</strong><p>{item.detail}</p></div>)}</div><p>Type-Cは端子の形の名前です。同じ形でも映像出力・速度・給電などの機能が同じとは限りません。Bluetoothの通信距離も機器や障害物などで変わります。</p></Note>
   </div>);
 }

@@ -27,21 +27,20 @@
 .logic-unit .u27-content .nand-interactive-stage .nand-circuit { min-width: 620px; }
 
 @media (min-width: 960px) {
-  .logic-unit .u27-content .gate-lab {
+  .logic-unit .u27-content .gate-active {
     display: grid;
     grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
     gap: 8px 16px;
     align-items: start;
-    padding-block: 12px;
   }
-  .logic-unit .u27-content .gate-lab > :is(.logic-panel-heading,.gate-picker) { grid-column: 1 / -1; }
+  .logic-unit .u27-content .gate-active > .gate-picker { grid-column: 1 / -1; }
   .logic-unit .u27-content .gate-lab .gate-picker { grid-template-columns: repeat(6,minmax(0,1fr)); }
   .logic-unit .u27-content .gate-lab .gate-choice { min-height: 0; padding: 6px; }
   .logic-unit .u27-content .gate-lab .gate-choice-title { display: grid !important; gap: 0; }
   .logic-unit .u27-content .gate-lab .gate-symbol-small { height: 51px; margin-top: 1px; }
   .logic-unit .u27-content .gate-lab .gate-workspace { grid-column: 1; margin: 0; }
-  .logic-unit .u27-content .gate-lab .truth-table-wrap { grid-column: 2; grid-row: 3 / span 2; margin: 0; }
-  .logic-unit .u27-content .gate-lab .gate-explanation { grid-column: 1; gap: 10px; }
+  .logic-unit .u27-content .gate-lab .truth-table-wrap { grid-column: 2; grid-row: 2; margin: 0; }
+  .logic-unit .u27-content .gate-lab .gate-explanation { gap: 10px; margin-top: 14px; }
   .logic-unit .u27-content .gate-lab .gate-explanation > div { padding: 9px; }
   .logic-unit .u27-content .gate-lab .gate-explanation .venn-logic { min-height: 145px; }
   .logic-unit .u27-content .gate-lab .gate-stage { min-height: 190px; padding: 8px; }
@@ -49,6 +48,28 @@
   .logic-unit .u27-content .gate-lab .input-switches button { min-height: 86px; padding: 6px; }
   .logic-unit .u27-content .gate-lab .logic-panel-heading { margin-bottom: 0; }
   .logic-unit .u27-content .gate-lab .logic-panel-heading h3 { line-height: 1.35; }
+  .logic-unit .u27-content .door-practice-grid > div { padding: 10px; }
+  .logic-unit .u27-content .door-practice-grid button { min-height: 56px; }
+  .logic-unit .u27-content .nand-active :is(.nand-targets button,.fixed-nand-dialogue) { min-height: 0; padding: 7px; }
+  .logic-unit .u27-content .nand-active :is(.interactive-circuit-stage,.fixed-nand-dialogue) { margin-block: 6px; }
+  .logic-unit .u27-content .nand-active .nand-targets .gate-symbol-small { height: 46px; }
+  .logic-unit .u27-content .adder-active { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 6px 10px; align-items: start; }
+  .logic-unit .u27-content .adder-active > * { min-width: 0; margin: 0; }
+  .logic-unit .u27-content .adder-active :is(.adder-interactive-stage,.adder-equivalence) { grid-column: 1 / -1; }
+  .logic-unit .u27-content .adder-active .adder-basis-switch { grid-template-columns: minmax(0,.8fr) minmax(0,1.4fr); gap: 8px; padding: 6px; }
+  .logic-unit .u27-content .adder-active .adder-basis-tabs { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .logic-unit .u27-content .adder-active .adder-circuit { max-height: 388px; }
+  .logic-unit .u27-content .walkthrough-active { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 6px 12px; align-items: start; }
+  .logic-unit .u27-content .walkthrough-active > * { min-width: 0; margin: 0; }
+  .logic-unit .u27-content .walkthrough-active .circuit-column-workspace { padding: 8px; }
+  .logic-unit .u27-content .walkthrough-active .circuit-stage-moment { grid-template-columns: minmax(0,1fr) minmax(0, .7fr); padding: 8px; gap: 8px; }
+  .logic-unit .u27-content .walkthrough-active > :is(.circuit-addition-final,.binary-walkthrough-controls) { grid-column: 1 / -1; }
+  .logic-unit .u27-content .bitwise-active { display: grid; grid-template-columns: minmax(0, .52fr) minmax(0,1.5fr); gap: 6px 12px; align-items: start; }
+  .logic-unit .u27-content .bitwise-active > * { grid-column: 2; min-width: 0; margin: 0; }
+  .logic-unit .u27-content .bitwise-active .bitwise-tabs { grid-area: 1 / 1 / span 4; grid-template-columns: 1fr; }
+  .logic-unit .u27-content .bitwise-active .bitwise-tabs button { min-height: 0; padding: 7px; }
+  .logic-unit .u27-content .bitwise-active .bit-matrix { padding: 10px; }
+  .logic-unit .u27-content .bitwise-active .bit-execute-bar { padding: 8px; }
 }
 
 @media (max-width: 1090px) {

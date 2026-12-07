@@ -38,12 +38,12 @@ function DoorLab() {
   return markStudyText(<div className="logic-panel door-lab">
     <div className="logic-panel-heading"><div><p className="logic-step-label">REAL-LIFE OR CIRCUIT</p><h3>人が近づく「か」、ボタンを押すと開く</h3></div><PrintBadge numbers="29〜32" kind="表" /></div>
     <p className="logic-panel-lead">「か」に注目。人感センサAとリモコンBの少なくとも一方が1なら、自動ドアMは開きます。</p>
-    <div className="door-circuit">
+    <div className="door-circuit" data-activity-workspace>
       <div className="door-inputs"><button type="button" className={person ? 'is-on' : ''} aria-pressed={person === 1} onClick={() => setPerson(person ? 0 : 1)}><PersonIllustration active={person === 1} /><span>人感センサ A</span><b>A = {person}</b><small>{person ? '人が近づいている' : '人がいない'}</small></button><button type="button" className={remote ? 'is-on' : ''} aria-pressed={remote === 1} onClick={() => setRemote(remote ? 0 : 1)}><RemoteIllustration active={remote === 1} /><span>リモコン B</span><b>B = {remote}</b><small>{remote ? 'ボタンを押している' : 'ボタンを押していない'}</small></button></div>
       <GateDiagram gate="OR" a={person} b={remote} output={output} compact />
       <div className={`door-output ${output ? 'is-open' : ''}`} role="status"><span>出力 M={output}</span><DoorIllustration open={output === 1} /><b>ドアが{output ? '開く' : '閉じる'}</b></div>
     </div>
-    <div className="door-practice"><h4>プリントの4行を完成させよう</h4><p>人物をA、リモコンをB、ドアの動きをMとして考えます。</p><div className="door-practice-grid">{doorRows.map((row, index) => <div key={`${row.person}-${row.remote}`} className={answers[index] === null ? '' : answers[index] === row.output ? 'is-correct' : 'is-wrong'}><div className="door-question-visual"><div><PersonIllustration active={row.person === 1} compact /><span>A={row.person}<small>{row.person ? '人がいる' : '人がいない'}</small></span></div><b>かつ</b><div><RemoteIllustration active={row.remote === 1} compact /><span>B={row.remote}<small>{row.remote ? '押す' : '押さない'}</small></span></div><i>→</i><DoorIllustration open={answers[index] === null ? null : answers[index] === 1} compact /></div><span><b>{row.person ? '人が近づいている' : '人が近づいていない'}</b>（A={row.person}）／ <b>{row.remote ? 'リモコンを押した' : 'リモコンを押していない'}</b>（B={row.remote}）</span><div><button type="button" aria-pressed={answers[index] === 0} onClick={() => setAnswers(previous => previous.map((value, position) => position === index ? 0 : value))}>ドアが閉じる<small>（M=0）</small></button><button type="button" aria-pressed={answers[index] === 1} onClick={() => setAnswers(previous => previous.map((value, position) => position === index ? 1 : value))}>ドアが開く<small>（M=1）</small></button></div><small>{answers[index] === null ? 'ドアの動きを選ぼう' : answers[index] === row.output ? '✓ 正解！' : '× 「どちらかが1」を確認'}</small></div>)}</div></div>
+    <div className="door-practice"><h4>プリントの4行を完成させよう</h4><p>人物をA、リモコンをB、ドアの動きをMとして考えます。</p><div className="door-practice-grid">{doorRows.map((row, index) => <div data-activity-workspace key={`${row.person}-${row.remote}`} className={answers[index] === null ? '' : answers[index] === row.output ? 'is-correct' : 'is-wrong'}><div className="door-question-visual"><div><PersonIllustration active={row.person === 1} compact /><span>A={row.person}<small>{row.person ? '人がいる' : '人がいない'}</small></span></div><b>かつ</b><div><RemoteIllustration active={row.remote === 1} compact /><span>B={row.remote}<small>{row.remote ? '押す' : '押さない'}</small></span></div><i>→</i><DoorIllustration open={answers[index] === null ? null : answers[index] === 1} compact /></div><span><b>{row.person ? '人が近づいている' : '人が近づいていない'}</b>（A={row.person}）／ <b>{row.remote ? 'リモコンを押した' : 'リモコンを押していない'}</b>（B={row.remote}）</span><div><button type="button" aria-pressed={answers[index] === 0} onClick={() => setAnswers(previous => previous.map((value, position) => position === index ? 0 : value))}>ドアが閉じる<small>（M=0）</small></button><button type="button" aria-pressed={answers[index] === 1} onClick={() => setAnswers(previous => previous.map((value, position) => position === index ? 1 : value))}>ドアが開く<small>（M=1）</small></button></div><small>{answers[index] === null ? 'ドアの動きを選ぼう' : answers[index] === row.output ? '✓ 正解！' : '× 「どちらかが1」を確認'}</small></div>)}</div></div>
     {complete && <PracticeCelebration message="自動ドアのOR回路、㉙〜㉜を完成できました。" />}
   </div>);
 }
@@ -59,6 +59,7 @@ export function LogicGateLab() {
     <SectionHeading number="01" label="論理回路 · 教科書 pp.76–77" title="スイッチを入れると、どの回路が答える？" question="入力A・Bを動かし、回路記号・真理値表・出力Lを一緒に見よう。" />
     <div className="logic-panel gate-lab">
       <div className="logic-panel-heading"><div><p className="logic-step-label">SWITCH → GATE → OUTPUT</p><h3>6つの回路を比べよう</h3></div><div className="badge-pair"><PrintBadge numbers="7〜28" kind="表" /></div></div>
+      <div className="gate-active" data-activity-workspace>
       <div className="gate-picker" aria-label="確認する論理回路">{gateOrder.map(item => <button key={item} type="button" className={`gate-choice ${gate === item ? 'is-selected' : ''}`} aria-pressed={gate === item} onClick={() => setGate(item)}><span className="gate-choice-title"><b>{item}</b><strong>{gateInfo[item].japanese}</strong></span><GateSymbol gate={item} /></button>)}</div>
       <div className="gate-workspace">
         <div className="input-switches" aria-label="論理回路の入力">
@@ -67,8 +68,9 @@ export function LogicGateLab() {
         </div>
         <div className="gate-stage"><GateDiagram gate={gate} a={a} b={b} output={output} /><div className={`logic-lamp ${output ? 'is-on' : ''}`} role="status" aria-label={`出力Lは${output}`}><i aria-hidden="true" /><span>出力 L</span><b>{output}</b><small>{output ? '点灯' : '消灯'}</small></div></div>
       </div>
-      <div className="gate-explanation"><div><h4>{gate}回路＝{info.japanese}</h4><p>{info.rule}</p><code>{info.formula}</code></div><VennDiagram gate={gate} /></div>
       <div className="truth-table-wrap"><h4>{gate}回路の真理値表</h4><table><thead><tr><th>入力 A</th>{gate !== 'NOT' && <th>入力 B</th>}<th>出力 L</th></tr></thead><tbody>{rows.map(row => { const active = row.a === a && (gate === 'NOT' || row.b === b); return <tr key={`${row.a}-${row.b ?? 'n'}`} className={active ? 'is-current' : ''}><td>{row.a}</td>{gate !== 'NOT' && <td>{row.b}</td>}<td>{row.output}</td></tr>; })}</tbody></table><p><b>いまの入力</b>に当たる行を太枠で示しています。</p></div>
+      </div>
+      <div className="gate-explanation"><div><h4>{gate}回路＝{info.japanese}</h4><p>{info.rule}</p><code>{info.formula}</code></div><VennDiagram gate={gate} /></div>
     </div>
     <DoorLab />
     <StudyTerms number={1} />

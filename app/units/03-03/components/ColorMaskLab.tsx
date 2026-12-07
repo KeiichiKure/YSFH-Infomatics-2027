@@ -98,7 +98,7 @@ export function ColorMaskLab() {
     <p className="logic-step-label">COLOR MASK STUDIO</p><h4 id="color-mask-title">実際のプログラムでは、なぜマスクを使う？</h4>
     <p>1画素の色を変え、その操作を写真の全画素にも広げてみよう。ここでは<strong>赤・緑・青が各4ビット、合計12ビット</strong>。各成分は0〜15、4096色の学習用モデルです。</p>
     <div className="color-missions" aria-label="色のマスク演習">{missions.map((item, index) => <button type="button" key={item.title} aria-pressed={mission === index} onClick={() => { setMission(index); invalidate(); }}><small>演習{index + 1}{done.includes(index) ? ' ✓' : ''}</small>{item.title}</button>)}</div>
-    <div className="color-studio-workspace">
+    <div className="color-studio-workspace" data-activity-workspace>
       <div className="color-visual-zone">
         <div className="color-pixel-comparison">
           <PixelCard title="元の1画素（拡大）" color={source}>

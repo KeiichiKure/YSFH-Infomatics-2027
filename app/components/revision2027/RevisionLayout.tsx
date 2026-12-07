@@ -1,6 +1,23 @@
 'use client';
 
-import { useId, useRef, useState, type ReactNode } from 'react';
+import { useId, useRef, useState, type ReactNode, type SyntheticEvent } from 'react';
+
+function keepActivityVisible(event: SyntheticEvent<HTMLElement>) {
+  if (!(event.target instanceof Element) || window.innerWidth < 960) return;
+  const selector = event.type === 'change' ? 'select, input[type="range"], input[type="checkbox"]' : 'button:not(.worksheet-term-trigger,[data-activity-jump])';
+  const workspace = event.target.closest(selector)?.closest<HTMLElement>('[data-activity-workspace]');
+  const toolbar = event.currentTarget.previousElementSibling;
+  if (!workspace) return;
+
+  window.requestAnimationFrame(() => {
+    const bounds = workspace.getBoundingClientRect();
+    const top = Math.max(0, toolbar?.getBoundingClientRect().bottom ?? 0) + 8;
+    const bottom = window.innerHeight - 8;
+    if (bounds.height > bottom - top) return;
+    const offset = bounds.top < top ? bounds.top - top : Math.max(0, bounds.bottom - bottom);
+    if (Math.abs(offset) >= 1) window.scrollBy({ top: offset, behavior: 'instant' });
+  });
+}
 
 export function RevisionLayout({ header, navigation, children }: {
   header?: ReactNode; navigation: ReactNode; children: ReactNode;
@@ -20,6 +37,6 @@ export function RevisionLayout({ header, navigation, children }: {
         if ((event.target as HTMLElement).closest('a[href^="#"]')) { setOpen(false); toggle.current?.focus(); }
       }}>{navigation}</div>
     </div></div>
-    <article className="u27-content">{children}</article>
+    <article className="u27-content" onClick={keepActivityVisible} onChange={keepActivityVisible}>{children}</article>
   </div>;
 }

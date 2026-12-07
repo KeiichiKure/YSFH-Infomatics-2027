@@ -38,3 +38,61 @@
   .binary-unit .u27-content :is(.place-value-board,.complement-place-board) :is(small,i),
   .binary-unit .u27-content .fraction-place-cells i { overflow-wrap: anywhere; }
 }
+
+.binary-unit .u27-content .error-active-stage { margin-block: 12px; }
+.binary-unit .u27-content .error-active-stage .error-history { margin-block: 0; }
+.binary-unit .u27-content .previous-error-steps { margin-top: 18px; }
+.binary-unit .u27-content .previous-error-steps > section { animation: none; border-color: var(--line); box-shadow: none; }
+.binary-unit .u27-content .subtraction-active .carry-removal-stage { padding: 8px; }
+.binary-unit .u27-content .subtraction-active .carry-removal-bits { display: grid; grid-template-columns: 34px minmax(0,1fr); gap: 4px; width: 100%; }
+.binary-unit .u27-content .subtraction-active .carry-removal-bits > div { width: 100%; min-width: 0; }
+.binary-unit .u27-content .subtraction-active .fixed-width-result { width: 100%; gap: 2px; padding: 4px 2px; border-width: 2px; }
+.binary-unit .u27-content .subtraction-active .carry-removal-bits span { min-width: 0; width: 100%; height: 38px; border-width: 2px; font-size: 22px; }
+.binary-unit .u27-content .subtraction-active .fixed-width-result span { flex: 1 1 0; }
+
+@media (min-width: 960px) {
+  .binary-unit .u27-content .arithmetic-active .slow-stage { min-height: 0; }
+  .binary-unit .u27-content .arithmetic-active :is(.micro-moment,.stage-ready) { min-height: 232px; padding: 10px; }
+  .binary-unit .u27-content .arithmetic-active :is(.binary-tabs,.custom-bit-inputs) { margin-block: 4px; }
+  .binary-unit .u27-content .arithmetic-active .school-workspace { padding-block: 8px; }
+  .binary-unit .u27-content .arithmetic-active .column-row:not(.place-head-row) span { height: 39px; }
+  .binary-unit .u27-content #arithmetic-practice .practice-grid { grid-template-columns: repeat(4, minmax(0,1fr)); }
+  .binary-unit .u27-content .complement-active { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 4px 12px; align-items: start; }
+  .binary-unit .u27-content .complement-active > :is(.single-bit-input,.input-message) { grid-column: 1 / -1; margin: 0; }
+  .binary-unit .u27-content .complement-stages { display: contents; }
+  .binary-unit .u27-content .complement-stages > div:last-child { grid-area: 3 / 2 / span 2; }
+  .binary-unit .u27-content .complement-stages > div { min-width: 0; }
+  .binary-unit .u27-content .complement-stages :is(.vertical-flip-stage,.plus-one-calculation) { margin-block: 6px; padding-block: 8px; }
+  .binary-unit .u27-content .complement-active .complement-dialogue { min-height: 0; margin-block: 6px; padding: 8px; grid-template-columns: 72px minmax(0,1fr); }
+  .binary-unit .u27-content .complement-active .complement-dialogue img { width: 72px; height: 78px; }
+  .binary-unit .u27-content .complement-active .speech-balloon { min-height: 0; padding: 8px; }
+  .binary-unit .u27-content .subtraction-steps-vertical { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .binary-unit .u27-content .subtraction-steps-vertical > article { min-width: 0; padding: 9px; }
+  .binary-unit .u27-content .subtraction-steps-vertical .vertical-step-equation { display: flex; flex-wrap: wrap; gap: 4px; padding: 6px; }
+  .binary-unit .u27-content .subtraction-steps-vertical .subtraction-equation-stage { min-height: 0; }
+  .binary-unit .u27-content .subtraction-steps-vertical .embedded-step-controls { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
+  .binary-unit .u27-content .subtraction-steps-vertical .embedded-step-controls output { grid-column: 1 / -1; grid-row: 1; }
+  .binary-unit .u27-content .fixed-point-active .fixed-point-control { margin-block: 6px; padding: 8px 12px; }
+  .binary-unit .u27-content .fixed-point-active .place-value-board { padding-bottom: 4px; }
+  .binary-unit .u27-content .fixed-point-active .fraction-total { margin-block: 4px; padding: 10px; }
+  .binary-unit .u27-content .normalization-active :is(.normalization-decimal-input,.normalization-target-banner,.normalization-source-bridge,.normalization-quiz,.normalization-feedback) { margin-block: 6px; }
+  .binary-unit .u27-content .normalization-active .normalization-target-banner { min-height: 0; padding: 9px; }
+  .binary-unit .u27-content .rounding-active { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); align-items: start; gap: 6px 12px; }
+  .binary-unit .u27-content .rounding-active > * { min-width: 0; margin: 0; }
+  .binary-unit .u27-content .rounding-active > :is(.fraction-stream,.rounding-message,.machine-precision-result,.input-validation-message) { grid-column: 1 / -1; }
+  .binary-unit .u27-content .rounding-active :is(.rounding-decision,.rounding-comparison,.precision-control,.fraction-stream) { min-height: 0; padding: 8px; }
+  .binary-unit .u27-content .rounding-active .rounding-decision { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 5px; }
+  .binary-unit .u27-content .rounding-active .rounding-decision > strong { grid-column: 1 / -1; grid-row: 2; }
+  .binary-unit .u27-content .rounding-active .rounding-decision > span { padding: 7px; }
+  .binary-unit .u27-content .rounding-active .rounding-decision > span b { max-width: 100%; overflow-wrap: anywhere; }
+  .binary-unit .u27-content .rounding-active .rounding-decision > p { padding: 5px; }
+  .binary-unit .u27-content .rounding-active .rounding-comparison > i { grid-column: 1 / -1; grid-row: 2; }
+  .binary-unit .u27-content .rounding-active .rounding-comparison { gap: 5px; grid-template-columns: minmax(0,.72fr) minmax(0,1.28fr); }
+  .binary-unit .u27-content .rounding-active .rounding-comparison > :is(div,strong) { padding: 6px; }
+  .binary-unit .u27-content .rounding-active .rounding-stored span { gap: 3px; }
+  .binary-unit .u27-content .rounding-active .rounding-stored span b { font-size: 20px; }
+  .binary-unit .u27-content .rounding-active .rounding-original > b { font-size: 24px; overflow-wrap: anywhere; max-width: 100%; }
+  .binary-unit .u27-content .rounding-active .precision-control input { margin-top: 4px; }
+  .binary-unit .u27-content .error-active-stage :is(.error-history,.overflow-step-stage) { min-height: 0; }
+  .binary-unit .u27-content .error-active-stage .experiment-step-controls { margin-top: 6px; }
+}

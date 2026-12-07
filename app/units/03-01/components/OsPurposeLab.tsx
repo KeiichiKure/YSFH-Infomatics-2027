@@ -42,9 +42,10 @@ function FileLab() {
   const archiveContents = opened && matches && file.id === 'archive' ? file.contents : null;
   const successLine = association.kind === 'music' ? '「♪ 音声を再生できたよ！」' : `「うん、${association.accepts}として正しく開けたよ！」`;
   const chooseFile = (id: string) => { const next = createdFiles.find(item => item.id === id)!; setFileId(id); setExtension(next.actual); setOpened(false); };
-  return markStudyText(<div className="hw-panel file-story-panel">
+  return markStudyText(<div className="hw-panel file-story-panel" id="file-lab">
     <div className="hw-panel-heading"><div><p className="step-label">01 · 操作支援</p><h3>拡張子を見て、誰に渡す？</h3></div></div>
     <div className="extension-explainer"><b>拡張子とは？</b><p>ファイル名の最後にある「<strong>.jpg</strong>」「<strong>.zip</strong>」などの文字です。OSくんはこれを手がかりに、どのアプリへ渡すかを判断します。</p><code>校外学習 <mark>.jpg</mark></code></div>
+    <div className="file-active" data-activity-workspace>
     <p><b>① まず、作ったファイルの中身を選ぶ</b></p>
     <div className="created-file-options">{createdFiles.map(item => <button type="button" key={item.id} aria-pressed={fileId === item.id} className={fileId === item.id ? 'is-selected' : ''} onClick={() => chooseFile(item.id)}><span aria-hidden="true">{item.icon}</span><b>{item.title}</b><small>本当の中身：{item.kind}</small></button>)}</div>
     <div className="extension-controls"><label htmlFor="rename-extension"><b>② ファイル名につける拡張子</b><select id="rename-extension" value={extension} onChange={event => { setExtension(event.target.value as keyof typeof associations); setOpened(false); }}>{Object.keys(associations).map(value => <option key={value}>{value}</option>)}</select></label><button type="button" className="hw-primary" onClick={() => setOpened(true)}>③ OSくんに開いてもらう</button></div>
@@ -63,6 +64,7 @@ function FileLab() {
         {archiveContents && <ul className="file-archive-contents" aria-label="取り出したファイル">{archiveContents.map(name => <li key={name}>{name}</li>)}</ul>}
         {opened && !matches && <small>アプリは自分が扱える形式として読み取ろうとします。ファイル名の拡張子だけを変えても、中身の形式は変換されません。</small>}
       </div>
+    </div>
     </div>
     <Note title="拡張子を変えることと、形式を変換すること"><p>JPEG画像をPDF文書にしたい場合は、対応するアプリで「PDFとして書き出す」などの<strong>変換</strong>が必要です。ファイル名を「写真.pdf」にするだけでは、保存されているJPEGのデータは変わりません。</p><p>実際のOSやアプリには中身を調べて開けるものもあります。この実験では、拡張子による関連付けをわかりやすく単純化しています。</p></Note>
   </div>);
@@ -101,14 +103,16 @@ function ApiAbstractionLab() {
   return markStudyText(<div className="hw-panel api-compare-panel">
     <div className="hw-panel-heading"><div><p className="step-label">02 · 基本機能の提供</p><h3>OSがいない世界／いる世界</h3></div></div>
     <p>端末とアプリを切り替えて、「ポインタの位置を知る」ために誰が機器の違いへ対応するか比べよう。</p>
+    <div className="api-active" data-activity-workspace>
     <div className="compare-switch" aria-label="OSによる抽象化の比較"><button type="button" className={!withOs ? 'is-selected' : ''} aria-pressed={!withOs} onClick={() => setWithOs(false)}>OSの共通機能を使わない</button><button type="button" className={withOs ? 'is-selected' : ''} aria-pressed={withOs} onClick={() => setWithOs(true)}>OS＋APIを使う</button></div>
     <div className="platform-pickers"><div><b>端末を選ぶ</b>{platforms.map((item, index) => <button type="button" key={item.id} className={platform === index ? 'is-selected' : ''} onClick={() => setPlatform(index)}>{item.name}</button>)}</div><div><b>アプリを選ぶ</b>{apps.map((item, index) => <button type="button" key={item.name} className={app === index ? 'is-selected' : ''} onClick={() => setApp(index)}>{item.tool} {item.name}</button>)}</div></div>
     <div className={`api-world ${withOs ? 'with-os' : 'without-os'}`}>
       <div className="api-world-device"><PlatformDevice id={current.id} label={current.name} /><b>{current.name}</b><span>{current.device}で位置を入力</span></div><i aria-hidden="true">→</i>
       {withOs ? <><div className="api-world-os"><SystemMascot name="os" label={`${current.os}のOSくん`} portrait /><span>{current.driver}で受け取る</span><strong>API「位置を教えて」</strong></div><i aria-hidden="true">→</i><div className="api-world-app"><LearningAppCharacter app={currentApp} busy={false} /><code>APIから位置を受け取る</code><span>端末固有の読み方を知らなくてよい</span></div></> : <div className="api-world-app direct"><LearningAppCharacter app={currentApp} busy /><p>このアプリ自身に、3種類すべての判定処理が必要</p><div className="direct-handlers">{platforms.map((item, index) => <span key={item.id} className={platform === index ? 'is-current' : ''}><b>{item.device}</b><small>{item.direct}</small></span>)}</div><strong>いま使っている：{current.device}</strong></div>}
     </div>
-    <div className="implementation-matrix"><b>3つのアプリ × 3種類の入力機器</b>{withOs ? <p><strong>OS側：</strong>機器ごとの3つの対応　＋　<strong>アプリ側：</strong>各OSの共通APIを利用</p> : <p><strong>各アプリに同じ3種類</strong>を入れるため、3×3＝9通りの機器別処理が必要</p>}<div>{apps.map(appItem => <span key={appItem.name}><strong>{appItem.tool} {appItem.name}</strong><small>{withOs ? '共通API「位置を教えて」' : '🖱 マウス　👆 タッチ　✎ ペン'}</small></span>)}</div></div>
     <div className="hw-dialogue" role="status"><h4>{withOs ? 'OSくんが機器の違いを引き受ける' : '各アプリが機器の違いを引き受ける'}</h4><p>{withOs ? `${currentApp.name}は、${current.device}の細かな読み取り方をOSへ任せ、APIで共通化された位置を受け取れます。` : `${currentApp.name}自身に「${current.direct}」を書かなければ、この端末の入力を使えません。`}</p></div>
+    </div>
+    <div className="implementation-matrix"><b>3つのアプリ × 3種類の入力機器</b>{withOs ? <p><strong>OS側：</strong>機器ごとの3つの対応　＋　<strong>アプリ側：</strong>各OSの共通APIを利用</p> : <p><strong>各アプリに同じ3種類</strong>を入れるため、3×3＝9通りの機器別処理が必要</p>}<div>{apps.map(appItem => <span key={appItem.name}><strong>{appItem.tool} {appItem.name}</strong><small>{withOs ? '共通API「位置を教えて」' : '🖱 マウス　👆 タッチ　✎ ペン'}</small></span>)}</div></div>
     <Note title="OSが違っても、まったく同じAPI？"><p>Windows・Android・iPadOSなどでは、実際のAPIやアプリの作り方が異なります。そのためアプリには対応OS向けの版が必要です。ただし、<strong>対応するOSの中では、OSが機器の違いを吸収する</strong>ため、アプリがすべての製品を個別に制御する必要を減らせます。</p></Note>
   </div>);
 }
@@ -159,13 +163,15 @@ function ResourceManagerLab() {
   };
   return markStudyText(<div className="hw-panel resource-story-panel">
     <div className="hw-panel-heading"><div><p className="step-label">03 · 資源の有効利用</p><h3>OSくんは「空いている係」を見つける</h3></div></div>
-    <div className="compare-switch"><button type="button" className={!managed ? 'is-selected' : ''} onClick={() => reset(false)}>資源を管理しない</button><button type="button" className={managed ? 'is-selected' : ''} onClick={() => reset(true)}>OSが資源を管理する</button></div>
     <div className="resource-mission"><b>実験：3つの仕事を、続けて依頼してみよう</b><p>管理しない場合は2つ目で止まります。OSが管理する場合は複数の依頼を受け付け、空いた係へ割り当てます。</p></div>
+    <div className="resource-active" data-activity-workspace>
+    <div className="compare-switch"><button type="button" className={!managed ? 'is-selected' : ''} onClick={() => reset(false)}>資源を管理しない</button><button type="button" className={managed ? 'is-selected' : ''} onClick={() => reset(true)}>OSが資源を管理する</button></div>
     <div className="resource-request-buttons">{(Object.keys(tasks) as TaskId[]).map(id => <button type="button" key={id} className={jobs.some(job => job.id === id) ? 'is-requested' : ''} onClick={() => request(id)}><b>{tasks[id].name}</b><small>{jobs.some(job => job.id === id) ? '✓ 依頼済み' : `CPU → ${tasks[id].device} → CPU`}</small></button>)}</div>
     <div className="resource-story-world"><div className="resource-os">{managed ? <SystemMascot name="os" label="管理するOSくん" portrait /> : <LazyComputer />}</div><div className="resource-units"><span className={jobs.some(job => job.phase !== 1) ? 'is-busy' : ''}><b>CPU</b>{jobs.some(job => job.phase !== 1) ? '計算・準備中' : '空き'}</span><span className={jobs.some(job => job.id === 'print' && job.phase === 1) ? 'is-busy' : ''}><b>プリンタ</b>{jobs.some(job => job.id === 'print' && job.phase === 1) ? '印刷中' : '空き'}</span><span className={jobs.some(job => job.id === 'save' && job.phase === 1) ? 'is-busy' : ''}><b>SSD</b>{jobs.some(job => job.id === 'save' && job.phase === 1) ? '保存中' : '空き'}</span><span className={jobs.some(job => job.id === 'music' && job.phase === 1) ? 'is-busy' : ''}><b>スピーカー</b>{jobs.some(job => job.id === 'music' && job.phase === 1) ? '再生中' : '空き'}</span></div></div>
     <div className="resource-job-list">{jobs.length ? jobs.map(job => <div key={job.id}><b>{tasks[job.id].name}</b><span>いま：{tasks[job.id].phases[Math.min(job.phase, 2)]}</span><progress max="3" value={job.phase} /></div>) : <p>依頼待ちです。</p>}</div>
     <button type="button" className="hw-primary resource-next" onClick={advance}>{managed ? 'OSくんに1手進めてもらう' : 'いまの仕事を1手進める'}</button>
     <div className={`resource-speech ${blocked ? 'is-blocked' : ''}`} role="status">{managed ? <SystemMascot name="os" label="管理するOSくん" portrait /> : <LazyComputer />}<div className="speech-balloon"><h4>{blocked ? '× いま仕事中！ 次は待って！' : managed ? '空いている係へ割り当てるよ' : '1つずつしか受け付けられないよ'}</h4><p>{message}</p></div></div>
+    </div>
     <Note title="同時に見えるのは、なぜ？"><p>CPUが計算している間、プリンタやSSDは別の仕事をできます。OSは各仕事の状態を見て、空いている資源へ仕事を割り当てます。短い時間で処理を切り替えることで、複数のアプリが並行して進んでいるようにも見えます。</p><p>実際には切り替えの負担や資源の取り合いもあるため、仕事を増やせば必ず速くなるわけではありません。</p></Note>
     <aside className="hw-writeback"><b>プリント「OSの目的」へ</b><p>操作支援／基本機能の提供／資源の有効利用を、今の3つの体験から説明しよう。</p></aside>
   </div>);

@@ -71,3 +71,74 @@
 @container (min-width: 721px) {
   .hw-unit .u27-content .iot-lab-layout { grid-template-columns: minmax(0, 1.2fr) 120px minmax(0, 1fr); }
 }
+
+.hw-unit .u27-content .management-panel .management-recall { margin-top: 18px; }
+
+@media (min-width: 960px) {
+  .hw-unit .u27-content :is(.story-active,.connection-active,.print-active,.file-active,.api-active,.resource-active) {
+    display: grid;
+    gap: 8px 14px;
+    align-items: start;
+  }
+  .hw-unit .u27-content :is(.story-active,.connection-active,.print-active,.file-active) { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); }
+  .hw-unit .u27-content :is(.story-active,.connection-active,.print-active,.file-active,.api-active,.resource-active) > * { min-width: 0; }
+  .hw-unit .u27-content .story-active .hw-character-stage { margin: 0; }
+  .hw-unit .u27-content .story-response { display: grid; align-self: stretch; grid-template-rows: 1fr auto; gap: 8px; }
+  .hw-unit .u27-content .story-response :is(.hw-story-start,.hw-story-speech) { grid-template-columns: minmax(66px, .3fr) minmax(0, 1fr); gap: 8px; margin: 0; padding: 10px; }
+  .hw-unit .u27-content :is(.story-response,.print-response) .system-mascot { min-width: 0; }
+  .hw-unit .u27-content :is(.story-response,.print-response) .system-mascot img { max-width: 100%; height: auto; }
+  .hw-unit .u27-content .connection-active .connection-question-card,
+  .hw-unit .u27-content .connection-response .connection-explanation { margin-top: 0; padding: 10px; }
+  .hw-unit .u27-content .connection-response { display: grid; align-self: stretch; grid-template-rows: 1fr auto; }
+  .hw-unit .u27-content .connection-response .connection-explanation { min-height: 135px; }
+  .hw-unit .u27-content .connection-active .connection-options button { min-height: 166px; padding: 6px; }
+  .hw-unit .u27-content .connection-active .connection-picture { max-height: 70px; }
+  .hw-unit .u27-content .connection-active .mission-device { min-height: 0; padding-block: 5px; }
+  .hw-unit .u27-content .connection-active .connection-prompt { padding: 8px; margin: 0 0 8px; }
+  .hw-unit .u27-content .print-active .printer-case-tabs { grid-column: 1 / -1; margin: 0; }
+  .hw-unit .u27-content .print-active .software-cast { grid-template-columns: minmax(40px, .65fr) repeat(4, minmax(0, 1fr)); margin: 0; }
+  .hw-unit .u27-content .print-active .software-cast img { max-width: 100%; height: auto; }
+  .hw-unit .u27-content .print-response .software-speech { grid-template-columns: 74px minmax(0,1fr); min-height: 0; padding: 8px; gap: 8px; }
+  .hw-unit .u27-content .print-response .speech-balloon { min-height: 0; padding: 9px; }
+  .hw-unit .u27-content .print-response .plug-play-slot { min-height: 68px; margin-top: 6px; }
+  .hw-unit .u27-content .print-response .plug-play-action { padding: 8px; }
+  .hw-unit .u27-content .file-active > :is(p,.created-file-options,.extension-controls) { grid-column: 1 / -1; margin: 0; }
+  .hw-unit .u27-content .file-active .created-file-options button { padding-block: 5px; min-height: 96px; }
+  .hw-unit .u27-content .file-active :is(.file-routing-lab,.file-app-dialogue) { padding: 8px; margin: 0; }
+  .hw-unit .u27-content .file-active .file-routing-lab { grid-template-columns: minmax(0,1fr) 20px minmax(0,1fr) 20px minmax(0,1fr); }
+  .hw-unit .u27-content .file-active .file-app-dialogue { grid-template-columns: 76px minmax(0, 1fr); gap: 7px; }
+  .hw-unit .u27-content .file-active :is(.viewer-character,.file-os img) { width: min(100%, 85px); min-height: 76px; height: auto; }
+  .hw-unit .u27-content .file-active .viewer-character > i { font-size: 18px; }
+  .hw-unit .u27-content .api-active { grid-template-columns: minmax(0,.85fr) minmax(0,1.6fr); }
+  .hw-unit .u27-content .api-active .api-world { grid-column: 2; grid-row: 1 / span 3; margin: 0; padding: 8px; }
+  .hw-unit .u27-content .api-active > :is(.compare-switch,.platform-pickers,.hw-dialogue) { grid-column: 1; margin: 0; }
+  .hw-unit .u27-content .api-active .platform-pickers { gap: 6px; }
+  .hw-unit .u27-content .api-active .compare-switch { gap: 6px; }
+  .hw-unit .u27-content .api-active :is(.api-world-device,.api-world-app,.api-world-os) { padding: 8px; }
+  .hw-unit .u27-content .api-active .api-world :is(img,svg) { max-height: 128px; }
+  .hw-unit .u27-content .resource-active { grid-template-columns: minmax(0,.92fr) minmax(0,1.65fr); }
+  .hw-unit .u27-content .resource-active > :is(.compare-switch,.resource-mission,.resource-request-buttons,.resource-next) { grid-column: 1; margin: 0; }
+  .hw-unit .u27-content .resource-active .resource-request-buttons { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 5px; }
+  .hw-unit .u27-content .resource-active .resource-story-world { grid-area: 1 / 2; margin: 0; }
+  .hw-unit .u27-content .resource-active .resource-job-list { grid-area: 2 / 2; margin: 0; }
+  .hw-unit .u27-content .resource-active .resource-speech { grid-area: 3 / 2; margin: 0; min-height: 0; padding: 8px; grid-template-columns: 82px minmax(0,1fr); }
+  .hw-unit .u27-content .resource-active .resource-speech img { width: min(100%, 82px); height: auto; }
+  .hw-unit .u27-content .resource-active .resource-speech .speech-balloon { min-height: 0; padding: 8px; }
+}
+
+@media (min-width: 1100px) {
+  .hw-unit .u27-content .iot-active { display: grid; grid-template-columns: minmax(0, 320px) minmax(0,1fr); gap: 6px 12px; align-items: start; }
+  .hw-unit .u27-content .iot-active > * { min-width: 0; margin: 0; }
+  .hw-unit .u27-content .iot-active .iot-environment-controls { grid-area: 1 / 1; grid-template-columns: 1fr; gap: 5px; padding: 8px; }
+  .hw-unit .u27-content .iot-active .iot-environment-controls h4 { font-size: var(--u27-control); }
+  .hw-unit .u27-content .iot-active .iot-lab-layout { grid-area: 1 / 2 / span 2; grid-template-columns: minmax(0,1fr) 90px minmax(0,1fr); gap: 6px; }
+  .hw-unit .u27-content .iot-active .iot-app-message { grid-area: 2 / 1; min-height: 0; padding: 6px 10px; }
+  .hw-unit .u27-content .iot-active .iot-phone { min-height: 0; }
+  .hw-unit .u27-content .iot-active .iot-phone-screen { min-height: 0; }
+  .hw-unit .u27-content .iot-active :is(.fridge-experiment,.iot-environment-controls label) { padding: 5px; }
+  .hw-unit .u27-content .iot-active .fridge-experiment button { padding-inline: 5px; }
+  .hw-unit .u27-content .iot-automation-workspace { display: grid; grid-template-columns: minmax(0,1.6fr) minmax(0,1fr); gap: 8px 12px; align-items: start; margin-top: 14px; }
+  .hw-unit .u27-content .iot-automation-workspace .iot-automation { grid-template-columns: repeat(3, minmax(0,1fr)); margin: 0; }
+  .hw-unit .u27-content .iot-automation-workspace .iot-automation > div { grid-column: 1 / -1; }
+  .hw-unit .u27-content .iot-automation-workspace .iot-app-message { margin: 0; }
+}

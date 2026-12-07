@@ -60,6 +60,7 @@ export function IoTLab() {
       <div className="hw-panel-heading"><div><p className="step-label">SMART HOME LAB</p><h3>IoTスマートホーム実験</h3></div><span className="hw-model-badge">実機を使わない模擬実験</span></div>
       <p><strong>IoT</strong>は、家電やセンサなどの「モノ」をネットワークにつなぎ、情報を見たり操作したりする仕組みです。家のスイッチとスマホ、自動化を比べよう。</p>
 
+      <div className="iot-active" data-activity-workspace>
       <div className="iot-environment-controls">
         <div><p className="step-label">環境を変えてみよう（実験用）</p><h4>家の外から条件を動かす「神の視点」</h4></div>
         <label><span>外が暗く／明るくなる <output>明るさ {brightness}</output></span><input type="range" min="0" max="100" value={brightness} onInput={event => changeBrightness(Number(event.currentTarget.value))} /></label>
@@ -94,14 +95,18 @@ export function IoTLab() {
         </div>
       </div>
 
+      <div className={`iot-app-message ${!online ? 'is-offline' : ''}`} role="status"><span aria-hidden="true">💬</span><div><b>わが家アプリからのお知らせ</b><p>{message}</p></div></div>
+      </div>
+      <div className="iot-automation-workspace" data-activity-workspace>
       <div className="iot-automation">
         <div><p className="step-label">AUTOMATION PROGRAM</p><h4>「もし〜なら」を家へ設定する</h4><p>スイッチをONにしたら、上の明るさ・室温・冷蔵庫の中身を変えて、家とスマホを見比べよう。</p></div>
         <label className={autoLight ? 'is-on' : ''}><input type="checkbox" checked={autoLight} onChange={event => { const next = event.target.checked; setAutoLight(next); if (online) setReported({ brightness, roomTemp, light: next ? brightness < 35 : manualLight, ac: acActive, inventory }); setMessage(next ? `照明の自動化を開始。明るさが${brightness}なので照明を${brightness < 35 ? 'ON' : 'OFF'}にしました。` : '照明の自動化を停止しました。'); }} /><span>明るさが <b>35未満ならON</b><br />35以上ならOFF</span><strong>照明を自動化</strong></label>
         <label className={autoAc ? 'is-on' : ''}><input type="checkbox" checked={autoAc} onChange={event => { const next = event.target.checked; setAutoAc(next); if (online) setReported({ brightness, roomTemp, light: lightActive, ac: next ? roomTemp >= 28 : manualAc, inventory }); setMessage(next ? `エアコンの自動化を開始。室温が${roomTemp}℃なのでエアコンを${roomTemp >= 28 ? 'ON' : 'OFF'}にしました。` : 'エアコンの自動化を停止しました。'); }} /><span>室温が <b>28℃以上ならON</b><br />28℃未満ならOFF</span><strong>エアコンを自動化</strong></label>
         <label className={stockAlert ? 'is-on' : ''}><input type="checkbox" checked={stockAlert} onChange={event => { setStockAlert(event.target.checked); setMessage(event.target.checked ? '冷蔵庫カメラと買い物リストを連携しました。牛乳がなくなるとスマホへ知らせます。' : '冷蔵庫の買い物通知を停止しました。'); }} /><span>カメラで <b>牛乳がない</b> と確認したら</span><strong>買い物リストへ通知</strong></label>
       </div>
-      <div className={`iot-app-message ${!online ? 'is-offline' : ''}`} role="status"><span aria-hidden="true">💬</span><div><b>わが家アプリからのお知らせ</b><p>{message}</p></div></div>
+      <div className="iot-app-message iot-automation-result"><span aria-hidden="true">💬</span><div><b>自動化の結果</b><p>{message}</p><p>照明 {lightActive ? 'ON' : 'OFF'} ／ エアコン {acActive ? 'ON' : 'OFF'} ／ 冷蔵庫 {inventory.length}品</p></div></div>
       <div className="hw-controls"><button type="button" onClick={reset}>最初の状態に戻す</button></div>
+      </div>
       <aside className="hw-writeback"><b>プリント「IoT」へ</b><p>「何を測り、どこへ伝え、何を自動化する？」家や学校の例を1つ考え、モノ・ネットワーク・アプリ・条件を対応させて説明しよう。</p></aside>
     </div>
     <StudyTerms number={4} />
