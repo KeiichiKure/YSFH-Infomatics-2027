@@ -1,7 +1,7 @@
 'use client';
 
 import Image from 'next/image';
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState, type RefObject } from 'react';
 import arithmeticMascot from '@/public/images/03-01-mascot-arithmetic.png';
 
 export type Base = 2 | 10 | 16;
@@ -103,30 +103,61 @@ export function ConversionIntro() {
   );
 }
 
-function ForwardNibbles({ binary, stage, rawLength = binary.length }: { binary: string; stage: number; rawLength?: number }) {
+function ForwardNibbles({ binary, stage, rawLength = binary.length, sourceBits }: {
+  binary: string;
+  stage: number;
+  rawLength?: number;
+  sourceBits?: RefObject<HTMLSpanElement | null>;
+}) {
   const groups = binary.match(/.{4}/g) ?? [];
-  const place = Math.max(0, Math.ceil((stage - 1) / 3));
-  const phase = stage < 2 ? 0 : ((stage - 2) % 3) + 1;
+  const filled = stage >= 2;
+  const split = stage >= 3;
+  const place = Math.max(0, Math.ceil((stage - 3) / 3));
+  const phase = stage < 4 ? 0 : ((stage - 4) % 3) + 1;
+  const padding = binary.length - rawLength;
   const digits = groups.map((group, index) => {
     const position = groups.length - index;
     return position < place || (position === place && phase === 3) ? hexDigits[Number.parseInt(group, 2)] : '·';
   });
   const scroller = useRef<HTMLOListElement>(null);
   const active = useRef<HTMLLIElement>(null);
+  const rack = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => showWithin(scroller.current, active.current), [place, stage]);
+  useLayoutEffect(() => {
+    if (stage !== 2 || !sourceBits?.current || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const source = [...sourceBits.current.querySelectorAll<HTMLElement>('[data-answer-bit]')];
+    const slots = [...(rack.current?.querySelectorAll<HTMLElement>('.conversion-rack-slot') ?? [])];
+    const animations = source.flatMap((bit, index) => {
+      const slot = slots[padding + index];
+      const next = slot?.querySelector<HTMLElement>('.conversion-rack-value');
+      const zero = slot?.querySelector<HTMLElement>('.conversion-rack-zero');
+      const copy = slot?.querySelector<HTMLElement>('.conversion-moving-copy');
+      if (!next || !zero || !copy) return [];
+      const delay = index * 24;
+      const timing = { duration: 110, delay: 630 + delay, fill: 'both' } as const;
+      return [animateCopy(copy, bit, slot, delay), next.animate([{ opacity: 0 }, { opacity: 1 }], timing), zero.animate([{ opacity: 1 }, { opacity: 0 }], timing)];
+    });
+    return () => animations.forEach(animation => animation?.cancel());
+  }, [stage, padding, sourceBits]);
 
   return (
     <section className="conversion-nibble-panel conversion-forward-panel" aria-labelledby="conversion-forward-title">
       <div className="conversion-forward-heading">
         <h4 id="conversion-forward-title">16進数の作り方</h4>
-        <span>{binary.length}ビットにそろえ、右から4ビットずつ区切る。{rawLength < binary.length ? '色のついた0は左端に補ったビットです。' : ''}</span>
+        <span>{binary.length}ビットの枠に入れ、右から4ビットずつ区切る。{padding > 0 && filled ? '色のついた0は左端に補ったビットです。' : ''}</span>
       </div>
-      <div className="conversion-group-strip" data-split={stage > 0} aria-label="変換する2進数">
+      <div className="conversion-group-strip" ref={rack} data-split={split} aria-label={filled ? '枠に入れた2進数' : '0が入ったビットの枠'}>
         {groups.map((group, index) => <span key={index} data-current={groups.length - index === place || undefined}>
-          {[...group].map((bit, offset) => <b key={offset} data-padding={index * 4 + offset < binary.length - rawLength || undefined}>{bit}</b>)}
+          {[...group].map((bit, offset) => {
+            const padded = index * 4 + offset < padding;
+            return <b className="conversion-rack-slot" key={offset} data-padding={(padded && filled) || undefined}>
+              <span className="conversion-rack-value">{filled ? bit : '0'}</span>
+              {stage === 2 && !padded && sourceBits && <><span className="conversion-rack-zero" aria-hidden="true">0</span><span className="conversion-moving-copy" aria-hidden="true">{bit}</span></>}
+            </b>;
+          })}
         </span>)}
       </div>
-      <ol className="conversion-nibbles" data-pair={groups.length === 2} ref={scroller} tabIndex={groups.length > 2 ? 0 : undefined}>
+      <ol className="conversion-nibbles" data-pair={groups.length === 2} data-waiting={!split || undefined} aria-hidden={!split || undefined} ref={scroller} tabIndex={split && groups.length > 2 ? 0 : undefined}>
         {groups.map((group, index) => {
           const position = groups.length - index;
           const current = position === place;
@@ -136,38 +167,39 @@ function ForwardNibbles({ binary, stage, rawLength = binary.length }: { binary: 
             <li key={position} ref={current ? active : undefined} data-current={current || undefined}>
               <span className="conversion-nibble-place">右から{position}組目</span>
               <div className="conversion-nibble-bits">{[...group].map((bit, bitIndex) => (
-                <span key={bitIndex} data-one={stage > 0 && bit === '1'}><small>{fourBitWeights[bitIndex]}の位</small><b>{stage ? bit : '·'}</b></span>
+                <span key={bitIndex} data-one={split && bit === '1'}><small>{fourBitWeights[bitIndex]}の位</small><b>{split ? bit : '0'}</b></span>
               ))}</div>
-              <div className="conversion-nibble-addends" role="group" aria-label={shown >= 1 ? addends.join('たす') : '足し算の式'}>
+              <div className="conversion-nibble-addends" data-waiting={shown === 0 || undefined} role="group" aria-label={shown >= 1 ? addends.join('たす') : undefined}>
                 {addends.map((addend, offset) => <span key={offset} data-used={(addend > 0 && shown >= 1) || undefined}>
-                  {offset > 0 && <i aria-hidden="true">＋</i>}<b key={shown >= 1 ? 'number' : 'blank'} className={shown >= 1 ? 'conversion-reveal' : undefined}>{shown >= 1 ? addend : '—'}</b>
+                  {offset > 0 && shown >= 1 && <i aria-hidden="true">＋</i>}<b key={shown >= 1 ? 'number' : 'blank'} className={shown >= 1 ? 'conversion-reveal' : undefined}>{shown >= 1 ? addend : '0'}</b>
                 </span>)}
               </div>
-              <div className="conversion-nibble-totals">
+              <div className="conversion-nibble-totals" data-waiting={shown < 2 || undefined}>
                 <span>{shown >= 2 ? <b key="sum" className="conversion-reveal">＝{Number.parseInt(group, 2)}（10進数）</b> : '10進数の合計'}</span>
-                <span aria-hidden="true">→</span>
-                <div className="conversion-nibble-digit"><span>16進数</span><strong key={digits[index]} className={shown === 3 ? 'conversion-reveal' : undefined}>{digits[index]}</strong></div>
+                <span aria-hidden="true" data-waiting={shown < 3 || undefined}>→</span>
+                <div className="conversion-nibble-digit" data-waiting={shown < 3 || undefined}><span>16進数</span><strong key={digits[index]} className={shown === 3 ? 'conversion-reveal' : undefined}>{digits[index]}</strong></div>
               </div>
             </li>
           );
         })}
       </ol>
-      <p className="conversion-nibble-result">左から順に並べると <strong>{digits.join('')}</strong>（16進数）</p>
+      <p className="conversion-nibble-result" data-waiting={stage < 6 || undefined}>左から順に並べると <strong>{digits.join('')}</strong>（16進数）</p>
     </section>
   );
 }
 
 function forwardMessage(stage: number, groupCount: number) {
-  if (stage === 0) return '左端は必要なら0で補って、右から4ビットずつに区切るよ。';
-  if (stage === 1) return '4ビットずつに分かれたね。右端の組から計算しよう。';
-  const place = Math.ceil((stage - 1) / 3);
-  const phase = (stage - 2) % 3;
-  if (phase === 0) return '右から' + place + '組目。8・4・2・1の位を見て足し算の式を作ろう。';
+  if (stage < 2) return 'まず0が並んだ枠を用意しよう。2進数を右端にそろえて入れるよ。';
+  if (stage === 2) return '2進数が枠に入ったね。数字が届かなかった左側は0のままだよ。';
+  if (stage === 3) return '右から4ビットずつに区切ったよ。どの組も8・4・2・1の位で考えよう。';
+  const place = Math.ceil((stage - 3) / 3);
+  const phase = (stage - 4) % 3;
+  if (phase === 0) return '右から' + place + '組目も、8・4・2・1の位のうち、1が入った位の重みを足そう。';
   if (phase === 1) return '足し算をして、10進数でいくつになるか確かめよう。';
   return place === groupCount ? '答えを16進数1桁ずつにして、左からつなげば完成だよ。' : '合計を16進数1桁に置き換えたよ。次は左隣の組を計算しよう。';
 }
 
-function animateCopy(token: HTMLElement | null, from: HTMLElement | null, to: HTMLElement | null) {
+function animateCopy(token: HTMLElement | null, from: HTMLElement | null, to: HTMLElement | null, delay = 0) {
   if (!token || !from || !to || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const start = from.getBoundingClientRect();
   const end = to.getBoundingClientRect();
@@ -177,7 +209,26 @@ function animateCopy(token: HTMLElement | null, from: HTMLElement | null, to: HT
     { transform: 'translate(-50%, -50%) translate(' + x + 'px, ' + y + 'px)', opacity: 1 },
     { transform: 'translate(-50%, -50%)', opacity: 1, offset: 0.88 },
     { transform: 'translate(-50%, -50%)', opacity: 0 },
-  ], { duration: 720, easing: 'ease-in-out' });
+  ], { duration: 720, delay, easing: 'ease-in-out' });
+}
+
+function HexLookup() {
+  return (
+    <details className="conversion-lookup">
+      <summary><span>対応表を開く</span><span>対応表を閉じる</span></summary>
+      <p>4ビットと16進数1桁の対応が分かれば、位の重みを足さずに変換できます。たとえば <b>1000</b> は <b>8</b>、<b>1111</b> は <b>F</b> です。</p>
+      <table>
+        <caption>2進数・10進数・16進数の対応</caption>
+        <thead><tr><th scope="col">2進数</th><th scope="col">10進数</th><th scope="col">16進数</th></tr></thead>
+        <tbody>{Array.from({ length: 17 }, (_, value) => (
+          <tr key={value} data-boundary={value === 16 || undefined}>
+            <td>{value.toString(2).padStart(4, '0')}</td><td>{value}</td><td>{value.toString(16).toUpperCase()}</td>
+          </tr>
+        ))}</tbody>
+      </table>
+      <p>4ビットで表せるのは0〜15です。10進数の16は、16進数で <b>10</b> と桁上がりします。</p>
+    </details>
+  );
 }
 
 function DecimalWalkthrough({ value, target, binary, hex }: { value: number; target: 2 | 16; binary: string; hex: string }) {
@@ -193,10 +244,9 @@ function DecimalWalkthrough({ value, target, binary, hex }: { value: number; tar
   const groupStage = Math.max(0, index - divisionEnd - length);
   const grouping = groupStage > 0;
   const raw = steps.slice(length - read).reverse().map(item => hexDigits[item.remainder]).join('');
-  const result = target === 2 ? binary : hex;
-  const activeRow = read ? length - read : collected - 1;
+  const activeRow = read ? length - read : division;
   const reverse = target === 16;
-  const groupTotal = reverse ? hex.length : 1 + 3 * hex.length;
+  const groupTotal = reverse ? hex.length : 3 + 3 * hex.length;
   const copying = forward && division > 0 && !solved;
   const reading = forward && index > divisionEnd && !groupStage;
 
@@ -204,16 +254,12 @@ function DecimalWalkthrough({ value, target, binary, hex }: { value: number; tar
   const dividend = useRef<HTMLElement>(null);
   const equations = useRef<HTMLOListElement>(null);
   const currentEquation = useRef<HTMLLIElement>(null);
-  const rail = useRef<HTMLOListElement>(null);
   const selectedRemainder = useRef<HTMLElement>(null);
+  const answerBits = useRef<HTMLSpanElement>(null);
   const readDigit = useRef<HTMLElement>(null);
   const movingDigit = useRef<HTMLSpanElement>(null);
 
-  useLayoutEffect(() => {
-    if (grouping) equations.current?.scrollTo({ top: 0, behavior: 'instant' });
-    else showWithin(equations.current, currentEquation.current);
-  }, [division, solved, grouping]);
-  useLayoutEffect(() => showWithin(rail.current, selectedRemainder.current), [activeRow]);
+  useLayoutEffect(() => showWithin(equations.current, currentEquation.current), [activeRow, solved]);
   useLayoutEffect(() => {
     const animation = copying
       ? animateCopy(movingDigit.current, priorQuotient.current, dividend.current)
@@ -225,15 +271,15 @@ function DecimalWalkthrough({ value, target, binary, hex }: { value: number; tar
   const remainder = step.remainder < 10 ? digit : step.remainder + '（' + digit + '）';
   let message = 'まず ' + value + ' ÷ ' + target + ' の式を作るよ。';
   if (division > 0 && !solved) message = '前の商 ' + step.dividend + ' をコピーするよ。次の式は ' + step.dividend + ' ÷ ' + target + ' だね。';
-  if (solved) message = '商は ' + step.quotient + '、余りは ' + remainder + '。余りを列に残そう。' +
-    (step.quotient > 0 ? '次はこの商を使って割るよ。' : '商が0になったね。余りを下から読もう。');
-  if (read > 0 && read < length) message = '下から' + read + '番目の余り ' + raw.slice(-1) + ' を答えの右に置こう。次は1つ上だよ。';
+  if (solved) message = '商は ' + step.quotient + '、余りは ' + remainder + '。' +
+    (step.quotient > 0 ? '次はこの商を使って割るよ。' : '商が0になったね。左の式の一番下から、余りを読もう。');
+  if (read > 0 && read < length) message = '左の式から余り ' + raw.slice(-1) + ' を取って、答えの右に置こう。次は1行上だよ。';
   if (read === length) message = '余りを下から並べると ' + raw + '。これが' + target + '進数だよ。この答えを使ってもう一方の進法に変えよう。';
   if (groupStage > 0) message = reverse
     ? (groupStage === groupTotal ? '各桁の4ビットを左からつなぐと、2進数になるよ。' : '16進数の1桁を対応する4ビットに置き換えよう。')
     : forwardMessage(groupStage, hex.length);
 
-  return (
+  return (<>
     <div className="decimal-walkthrough" data-grouping={grouping} data-activity-workspace data-activity-align="start">
       <StepControls index={index} max={divisionEnd + length + groupTotal} onChange={next => setProgress({ index: next, forward: next > index })} />
       <Coach message={message} />
@@ -247,7 +293,7 @@ function DecimalWalkthrough({ value, target, binary, hex }: { value: number; tar
                 const copyHere = current && copying;
                 const remainderDigit = hexDigits[item.remainder];
                 return (
-                  <li className="conversion-division-flow" key={row} ref={current ? currentEquation : undefined} aria-current={current ? 'step' : undefined}>
+                  <li className="conversion-division-flow" key={row} ref={row === activeRow ? currentEquation : undefined} aria-current={row === activeRow ? 'step' : undefined}>
                     <div className="conversion-dividend"><span>割られる数</span>
                       <strong ref={current ? dividend : undefined} className={copyHere ? 'conversion-copy-destination' : undefined}><span>{item.dividend}</span>
                         {copyHere && <span ref={movingDigit} className="conversion-moving-copy" aria-hidden="true">{item.dividend}</span>}
@@ -255,42 +301,35 @@ function DecimalWalkthrough({ value, target, binary, hex }: { value: number; tar
                     </div>
                     <span className="conversion-division-symbol">÷ {target} ＝</span>
                     <div className="conversion-quotient"><span>商</span><strong ref={row === division - 1 ? priorQuotient : undefined} data-copy-source={(row === division - 1 && copying) || undefined} className={current && complete ? 'conversion-reveal' : undefined}>{complete ? item.quotient : '—'}</strong></div>
-                    <div className="conversion-remainder"><span>余り</span><strong className={current && complete ? 'conversion-reveal' : undefined}>{complete ? (item.remainder < 10 ? remainderDigit : item.remainder + '（' + remainderDigit + '）') : '—'}</strong></div>
+                    <div className="conversion-remainder" data-reading={(read > 0 && row === activeRow && !grouping) || undefined}><span>余り</span><strong ref={row === activeRow ? selectedRemainder : undefined} className={current && complete ? 'conversion-reveal' : undefined}>{complete ? (item.remainder < 10 ? remainderDigit : item.remainder + '（' + remainderDigit + '）') : '—'}</strong></div>
                   </li>
                 );
               })}
             </ol>
           </section>
-          <section className="conversion-nibble-panel">
-            <h4>余りだけを残す</h4>
-            <div className="conversion-remainder-work">
-              <ol ref={rail} className="conversion-remainder-rail" aria-label="割った順に上から並べた余り" tabIndex={0}>
-                {steps.slice(0, collected).map((item, row) => (
-                  <li key={row} aria-current={row === activeRow ? 'step' : undefined} data-reading={(read > 0 && row >= activeRow) || undefined}>
-                    <small>{row + 1}回目</small><b ref={row === activeRow ? selectedRemainder : undefined}>{hexDigits[item.remainder]}</b>
-                  </li>
-                ))}
-              </ol>
-              <div>
-                {!grouping && <p> {solved && step.quotient === 0 ? '↑ 下の余りから順に読みます。' : '割るたびに、余りを左の列の下に置きます。'}</p>}
-                <div className="conversion-built-bits">
-                  <span>{read === length ? target + '進数の答え' : '読み取った数字'}</span>
-                  <strong>{raw ? <>{raw.slice(0, -1)}
-                    <em key={read} ref={readDigit} className={reading ? 'conversion-copy-destination' : undefined}><span>{raw.slice(-1)}</span>
-                      {reading && <span ref={movingDigit} className="conversion-moving-copy" aria-hidden="true">{raw.slice(-1)}</span>}
-                    </em>
-                  </> : '—'}</strong>
-                </div>
-                {read === length && result !== raw && <p>{binary.length}ビットにそろえると <strong className="conversion-number">{result}</strong></p>}
-              </div>
+          <section className="conversion-nibble-panel conversion-answer-panel">
+            <h4>式の余りを下から読む</h4>
+            {!grouping && <p>商が0になったら、左の式から余りを一つずつ取り、読んだ順に右へ並べます。</p>}
+            <div className="conversion-built-bits">
+              <span>{read === length ? target + '進数の答え' : '読み取った数字'}</span>
+              <strong>
+                <span ref={answerBits}>{raw ? <>
+                  {[...raw.slice(0, -1)].map((bit, position) => <span key={position} data-answer-bit>{bit}</span>)}
+                  <em key={read} ref={readDigit} className={reading ? 'conversion-copy-destination' : undefined}>
+                    <span data-answer-bit>{raw.slice(-1)}</span>
+                    {reading && <span ref={movingDigit} className="conversion-moving-copy" aria-hidden="true">{raw.slice(-1)}</span>}
+                  </em>
+                </> : '—'}</span>
+              </strong>
             </div>
           </section>
       </div>
       {grouping && (reverse
         ? <HexToBinaryGroups binary={binary} hex={raw.padStart(hex.length, '0')} mapped={groupStage} />
-        : <ForwardNibbles binary={raw.padStart(binary.length, '0')} rawLength={raw.length} stage={groupStage} />)}
+        : <ForwardNibbles binary={raw.padStart(binary.length, '0')} rawLength={raw.length} stage={groupStage} sourceBits={answerBits} />)}
     </div>
-  );
+    {grouping && <HexLookup />}
+  </>);
 }
 
 function WeightCards({ digits, base, value, stage, onDigitChange }: {
@@ -343,14 +382,14 @@ function RadixWalkthrough({ value, base, target, binary, hex, onDigitChange }: {
 }) {
   const [index, setIndex] = useState(0);
   const weights = target === 10;
-  const max = weights ? 2 : base === 2 ? 1 + 3 * hex.length : hex.length;
+  const max = weights ? 2 : base === 2 ? 3 + 3 * hex.length : hex.length;
   const weightMessages = ['まず、それぞれの数字と位の重みを見よう。', '各桁の数字に位の重みを掛けると、足す値が出るよ。', '各桁が表す値を全部足そう。合計が10進数だよ。'];
   let message = base === 2 ? '右から4ビットずつ区切って、1組を16進数1桁にしよう。' : '16進数の1桁ずつを、対応する4ビットに置き換えよう。';
   if (index > 0) message = index === max ? '変換した桁を左からつなげば完成だよ。' : '右から順に、次の組も変換してみよう。';
   if (weights) message = weightMessages[index];
   else if (base === 2) message = forwardMessage(index, hex.length);
 
-  return (
+  return (<>
     <div className="radix-walkthrough" data-activity-workspace data-activity-align="start">
       <StepControls index={index} max={max} onChange={setIndex} />
       <Coach message={message} />
@@ -358,7 +397,8 @@ function RadixWalkthrough({ value, base, target, binary, hex, onDigitChange }: {
         ? <WeightCards digits={base === 2 ? binary : hex} base={base} value={value} stage={index} onDigitChange={onDigitChange} />
         : base === 2 ? <ForwardNibbles binary={binary} stage={index} /> : <HexToBinaryGroups binary={binary} hex={hex} mapped={index} />}
     </div>
-  );
+    {!weights && <HexLookup />}
+  </>);
 }
 
 export function ConversionWalkthrough({ value, base, target, width, onDigitChange }: {
