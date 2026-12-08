@@ -2,7 +2,7 @@
 
 import { useRef, useState, type FormEvent } from 'react';
 import { BaseCounter } from './BaseCounter';
-import { ConversionWalkthrough, type Base } from './ConversionWalkthrough';
+import { ConversionIntro, ConversionWalkthrough, type Base } from './ConversionWalkthrough';
 import { SectionTerms } from './ImportantTerms';
 import '../conversion.css';
 
@@ -126,22 +126,23 @@ export function BaseLab() {
       <BaseCounter />
       <div className="converter-panel" id="base-converter" ref={simulator}>
         <h3 ref={heading} tabIndex={-1}>演算装置くんと進法変換</h3>
-        <form className="converter-source" onSubmit={start}>
+        {!run && <ConversionIntro />}
+        <form className="converter-source" onSubmit={start} data-ready={!run}>
           <label><span>変換前の進法</span><select value={draft.from} onChange={event => {
             const from = Number(event.target.value) as Base;
             editDraft({ from, input: '', target: from === 10 ? 2 : 10 });
           }}>{bases.map(base => <option key={base} value={base}>{base}進数</option>)}</select></label>
-          <label><span>{draft.from}進数の値</span><input value={draft.input} onChange={event => editDraft({ ...draft, input: event.target.value })} inputMode={draft.from === 16 ? 'text' : 'numeric'} placeholder={`例：${examples[draft.from]}`} aria-invalid={invalid} autoComplete="off" /></label>
+          <label className="converter-value"><span>{draft.from}進数の値</span><input value={draft.input} onChange={event => editDraft({ ...draft, input: event.target.value })} inputMode={draft.from === 16 ? 'text' : 'numeric'} placeholder={`例：${examples[draft.from]}`} aria-invalid={invalid} aria-describedby={!run ? 'conversion-start-guide' : undefined} autoComplete="off" /></label>
           <label><span>変換先の進法</span><select value={draft.target} onChange={event => editDraft({ ...draft, target: Number(event.target.value) as Base })}>{bases.filter(base => base !== draft.from).map(base => <option key={base} value={base}>{base}進数にする</option>)}</select></label>
           <button className="check-button" type="submit">開始</button>
           {invalid && <p className="input-error" role="alert">使える数字で入力してください。2進数は32桁、10進数は4294967295、16進数はFFFFFFFFまでです。</p>}
         </form>
-        {run && value !== null ? (
+        {run && value !== null && (
           <>
             <ConversionWalkthrough key={run.key} value={value} base={run.from} target={run.target} width={width} onDigitChange={changeDigit} />
             {run.problemId && <p className="conversion-practice-return"><a href={`#conversion-practice-${run.problemId}`}>プリント練習{run.problemId}に戻る ↓</a></p>}
           </>
-        ) : <p className="converter-ready">数を入力して変換先を選んだら、「開始」で一緒に計算しよう。</p>}
+        )}
       </div>
 
       <div className="worksheet-quiz conversion-practice" id="conversion-practice">

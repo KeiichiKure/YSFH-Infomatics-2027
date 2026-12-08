@@ -10,7 +10,8 @@
 .analog-unit .converter-source :is(input,select) { width: 100%; min-width: 0; min-height: 48px; padding: 6px 10px; border: 2px solid var(--line); border-radius: 10px; color: var(--ink); background: var(--white); font-size: 18px; }
 .analog-unit .converter-source button { min-height: 48px; }
 .analog-unit .converter-source .input-error { grid-column: 1 / -1; margin: 0; font-size: 16px; }
-.analog-unit .converter-ready { margin: 14px 0 0; color: var(--muted); }
+.analog-unit .conversion-intro { margin-bottom: 14px; }
+.analog-unit .converter-source[data-ready='true'] .converter-value input { border-color: #4f817b; background: #f4faf6; }
 
 .analog-unit :is(.decimal-walkthrough,.radix-walkthrough) { display: grid; gap: 12px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); scroll-margin-top: 80px; }
 .analog-unit .conversion-step-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
@@ -37,19 +38,26 @@
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) minmax(50px, .55fr);
   align-items: center;
   gap: 6px;
+  padding: 4px;
+  border: 1px solid transparent;
+  border-radius: 9px;
   text-align: center;
 }
+.analog-unit .conversion-equations { display: grid; align-content: start; gap: 3px; block-size: 225px; margin: 0; padding: 3px; border: 1px solid var(--line); border-radius: 8px; list-style: none; background: var(--white); overflow: auto; overflow-anchor: none; scrollbar-gutter: stable; }
+.analog-unit .conversion-equations > [aria-current] { border-color: #83aba1; background: #eff7f1; }
 .analog-unit .conversion-division-flow > div {
   display: grid;
   align-content: center;
-  min-height: 60px;
-  padding: 5px;
+  min-height: 44px;
+  min-width: 0;
+  padding: 3px;
   border: 1px solid #a1c4ba;
   border-radius: 9px;
   background: #e1f1e9;
 }
-.analog-unit .conversion-division-flow > div > span { font-size: 14px; font-weight: 700; }
-.analog-unit .conversion-division-flow strong { font: 800 22px/1.3 Consolas, monospace; overflow-wrap: anywhere; }
+.analog-unit .conversion-division-flow > div > span { font-size: 12px; font-weight: 700; }
+.analog-unit .conversion-division-flow strong { font: 800 19px/1.2 Consolas, monospace; overflow-wrap: anywhere; }
+.analog-unit .conversion-division-flow strong[data-copy-source] { color: var(--white); background: var(--teal-dark); border-radius: 4px; }
 .analog-unit .conversion-division-flow .conversion-remainder { border-color: #cf9752; color: #693806; background: #fff0cf; }
 .analog-unit .conversion-division-symbol { font-weight: 800; white-space: nowrap; }
 .analog-unit .conversion-built-bits { display: grid; gap: 2px; min-width: 0; margin-top: 8px; padding: 8px 10px; border-radius: 9px; color: var(--white); background: var(--ink); }
@@ -57,8 +65,6 @@
 .analog-unit .conversion-built-bits > strong { font: 800 20px/1.35 Consolas, monospace; letter-spacing: .04em; overflow-wrap: anywhere; }
 .analog-unit .conversion-built-bits em { display: inline-block; margin-right: 1px; padding-inline: 2px; border-radius: 3px; color: #693806; background: #ffdc97; font-style: normal; }
 
-.analog-unit .conversion-prior { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 9px; min-height: 44px; margin-bottom: 8px; font-size: 16px; color: var(--muted); }
-.analog-unit .conversion-prior strong { display: inline-block; padding: 2px 7px; border-radius: 5px; color: var(--white); background: var(--teal-dark); font: 800 18px/1.2 Consolas, monospace; }
 .analog-unit .conversion-remainder-work { display: grid; grid-template-columns: minmax(86px, .36fr) minmax(0, 1fr); align-items: start; gap: 12px; }
 .analog-unit .conversion-remainder-rail {
   block-size: 225px;
@@ -84,6 +90,9 @@
 .analog-unit .conversion-group-strip[data-split='true'] { gap: 5px 10px; }
 .analog-unit .conversion-group-strip[data-split='true'] span { padding: 2px 5px; border-radius: 4px; background: #38536d; }
 .analog-unit .conversion-group-strip[data-split='true'] span[data-current] { color: var(--ink); background: #ffdc97; }
+.analog-unit .conversion-group-strip b[data-padding] { color: #181b36; background: #e3cff5; border-radius: 3px; }
+.analog-unit .conversion-forward-heading { display: flex; align-items: baseline; flex-wrap: wrap; gap: 1px 12px; }
+.analog-unit .conversion-forward-heading > span { color: var(--muted); font-size: 15px; }
 
 .analog-unit .conversion-nibbles {
   display: grid;
@@ -103,6 +112,11 @@
 .analog-unit .conversion-nibble-bits > span[data-one='true'] { border-color: var(--teal-dark); color: var(--white); background: var(--teal-dark); }
 .analog-unit .conversion-nibble-bits small { font-size: 12px; }
 .analog-unit .conversion-nibble-bits b { font: 800 18px/1.25 Consolas, monospace; }
+.analog-unit .conversion-nibble-addends { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 3px; }
+.analog-unit .conversion-nibble-addends > span { position: relative; padding: 2px 0; border-bottom: 1px solid var(--line); color: var(--muted); background: #f3f6f3; font: 700 16px/1.3 Consolas, monospace; }
+.analog-unit .conversion-nibble-addends > span[data-used] { color: var(--teal-dark); background: #e1f1e9; }
+.analog-unit .conversion-nibble-addends i { position: absolute; inset-inline-start: -8px; z-index: 1; color: var(--ink); font-style: normal; }
+.analog-unit .conversion-nibble-totals { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 3px 8px; min-height: 31px; font-size: 14px; }
 .analog-unit .conversion-nibble-sum { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 3px; min-height: 22px; font: 600 16px/1.4 Consolas, monospace; }
 .analog-unit .conversion-nibble-arrow { color: var(--teal-dark); font: 800 16px/1 sans-serif; }
 .analog-unit .conversion-nibble-digit { display: flex; align-items: center; justify-content: center; gap: 6px; color: var(--teal-dark); font-size: 14px; }
@@ -158,7 +172,7 @@
 .analog-unit .conversion-practice-card p { margin: 0; min-height: 1.6em; font-size: 16px; }
 .analog-unit .conversion-practice-return { margin-bottom: 0; font-size: 16px; }
 .analog-unit .conversion-practice-return a { color: var(--teal-dark); font-weight: 800; }
-.analog-unit :is(.conversion-step-controls button,.conversion-remainder-rail,.conversion-digit-face,.conversion-digit-face select,.conversion-nibbles,#base-converter select,.conversion-practice-card button):focus-visible { outline: 2px solid var(--teal-dark); outline-offset: 2px; }
+.analog-unit :is(.conversion-step-controls button,.conversion-equations,.conversion-remainder-rail,.conversion-digit-face,.conversion-digit-face select,.conversion-nibbles,#base-converter select,.conversion-practice-card button):focus-visible { outline: 2px solid var(--teal-dark); outline-offset: 2px; }
 
 @media (prefers-reduced-motion: no-preference) {
   .analog-unit .conversion-reveal { animation: conversion-remainder-in .32s ease-out both; }
@@ -174,6 +188,17 @@
 
 @media (min-width: 960px) {
   .analog-unit .decimal-walkthrough { min-height: 530px; grid-template-rows: auto auto 1fr auto; }
+  .analog-unit .decimal-walkthrough[data-grouping='true'] { gap: 8px; }
+  .analog-unit .decimal-walkthrough[data-grouping='true'] .conversion-coach { grid-template-columns: 48px minmax(0, 1fr); padding-block: 3px; }
+  .analog-unit .decimal-walkthrough[data-grouping='true'] .conversion-coach img { width: 48px; height: 51px; }
+  .analog-unit .decimal-walkthrough[data-grouping='true'] :is(.conversion-division-panel,.conversion-nibble-panel) { padding-block: 8px; }
+  .analog-unit .decimal-walkthrough[data-grouping='true'] :is(.conversion-division-panel,.conversion-nibble-panel) h4 { margin-bottom: 4px; line-height: 1.35; }
+  .analog-unit .decimal-walkthrough[data-grouping='true'] :is(.conversion-equations,.conversion-remainder-rail) { block-size: 116px; }
+  .analog-unit .decimal-walkthrough[data-grouping='true'] .conversion-division-flow > div { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 1px 4px; min-height: 32px; }
+  .analog-unit .decimal-walkthrough[data-grouping='true'] .conversion-built-bits { margin-top: 0; }
+  .analog-unit .decimal-walkthrough[data-grouping='true'] .conversion-nibbles { grid-template-columns: repeat(4, minmax(0, 1fr)); max-height: 148px; margin-block: 5px; }
+  .analog-unit .decimal-walkthrough[data-grouping='true'] .conversion-nibbles[data-pair='true'] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .analog-unit .decimal-walkthrough[data-grouping='true'] .conversion-group-strip { padding-block: 4px; }
 }
 
 @media (max-width: 880px) {
