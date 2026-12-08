@@ -8,6 +8,11 @@ export type Base = 2 | 10 | 16;
 
 const hexDigits = '0123456789ABCDEF';
 const fourBitWeights = [8, 4, 2, 1];
+const groupCopyDuration = 1100;
+
+function binaryToHexStepCount(digits: number) {
+  return 5 + 3 * digits;
+}
 
 function divisionSteps(value: number, divisor: 2 | 16) {
   const steps: { dividend: number; quotient: number; remainder: number }[] = [];
@@ -30,10 +35,11 @@ function showWithin(scroller: HTMLElement | null, item: HTMLElement | null) {
   if (offset) scroller.scrollTo({ top: scroller.scrollTop + offset, behavior: 'instant' });
 }
 
-function HexToBinaryGroups({ binary, hex, stage }: {
+function HexToBinaryGroups({ binary, hex, stage, sourceDigits }: {
   binary: string;
   hex: string;
   stage: number;
+  sourceDigits?: RefObject<HTMLSpanElement | null>;
 }) {
   const groups = binary.match(/.{4}/g) ?? [];
   const current = groups.length - Math.ceil(stage / 2);
@@ -41,20 +47,23 @@ function HexToBinaryGroups({ binary, hex, stage }: {
   const placed = Math.floor(stage / 2);
   const source = useRef<HTMLLIElement>(null);
   const destination = useRef<HTMLSpanElement>(null);
+  const cards = useRef<HTMLOListElement>(null);
 
   useLayoutEffect(() => {
-    if (!puttingInPlace || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (stage !== 0 || !sourceDigits?.current) return;
+    const digits = [...sourceDigits.current.querySelectorAll<HTMLElement>('[data-answer-bit]')];
+    const slots = [...(cards.current?.querySelectorAll<HTMLElement>('.conversion-hex-source-slot') ?? [])];
+    const padding = slots.length - digits.length;
+    const animations = digits.flatMap((digit, index) => animateIntoSlot(slots[padding + index], digit, index * 105));
+    return () => animations.forEach(animation => animation.cancel());
+  }, [stage, sourceDigits]);
+
+  useLayoutEffect(() => {
+    if (!puttingInPlace) return;
     const bits = [...(source.current?.querySelectorAll<HTMLElement>('.conversion-nibble-bits b') ?? [])];
     const slots = [...(destination.current?.querySelectorAll<HTMLElement>('.conversion-rack-slot') ?? [])];
-    const animations = slots.flatMap((slot, index) => {
-      const value = slot.querySelector<HTMLElement>('.conversion-rack-value');
-      const copy = slot.querySelector<HTMLElement>('.conversion-moving-copy');
-      if (!value || !copy || !bits[index]) return [];
-      const delay = index * 65;
-      const arrival = value.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 110, delay: 630 + delay, fill: 'both' });
-      return [animateCopy(copy, bits[index], slot, delay), arrival];
-    });
-    return () => animations.forEach(animation => animation?.cancel());
+    const animations = slots.flatMap((slot, index) => animateIntoSlot(slot, bits[index], index * 110));
+    return () => animations.forEach(animation => animation.cancel());
   }, [stage, puttingInPlace]);
 
   return (
@@ -63,7 +72,7 @@ function HexToBinaryGroups({ binary, hex, stage }: {
         <h4 id="conversion-nibble-title">2進数の作り方</h4>
         <span>16進数の1桁を4ビットに分け、同じ位置の枠に入れる。</span>
       </div>
-      <ol className="conversion-nibbles" data-pair={groups.length === 2}>
+      <ol className="conversion-nibbles" data-pair={groups.length === 2} ref={cards}>
         {groups.map((group, index) => {
           const place = groups.length - index;
           const revealed = index >= current;
@@ -73,7 +82,11 @@ function HexToBinaryGroups({ binary, hex, stage }: {
           return (
             <li key={place} data-current={active || undefined} ref={active ? source : undefined}>
               <div className="conversion-nibble-digit">
-                <span>右から{place}桁目</span><strong>{hex[index]}</strong>
+                <span>右から{place}桁目</span>
+                <strong className="conversion-hex-source-slot">
+                  <span className="conversion-rack-value">{hex[index]}</span>
+                  {stage === 0 && sourceDigits && <span className="conversion-moving-copy" aria-hidden="true">{hex[index]}</span>}
+                </strong>
               </div>
               <div className="conversion-nibble-sum">
                 {revealed && <><b>{amount}＝</b><span>{amounts.join('＋')}</span></>}
@@ -82,7 +95,7 @@ function HexToBinaryGroups({ binary, hex, stage }: {
                 <span key={bitIndex} data-one={revealed && bit === '1'}>
                   <small>{fourBitWeights[bitIndex]}の位</small>
                   <b className={active && !puttingInPlace ? 'conversion-reveal' : undefined}
-                    style={{ animationDelay: bitIndex * 65 + 'ms' }}>{revealed ? bit : '·'}</b>
+                    style={{ animationDelay: (120 + bitIndex * 145) + 'ms' }}>{revealed ? bit : '·'}</b>
                 </span>
               ))}</div>
             </li>
@@ -107,7 +120,7 @@ function HexToBinaryGroups({ binary, hex, stage }: {
 }
 
 function hexToBinaryMessage(stage: number, hex: string, binary: string) {
-  if (stage === 0) return '16進数の桁ごとに、4ビットを入れる枠を用意したよ。右端の桁から変換しよう。';
+  if (stage === 0) return '16進数の答えを1桁ずつ並べたよ。右端の桁から順に、4ビットに分けよう。';
   const index = hex.length - Math.ceil(stage / 2);
   const group = binary.slice(index * 4, index * 4 + 4);
   if (stage % 2 === 1) return '16進数の ' + hex[index] + ' を、8・4・2・1の位に分けると ' + group + ' だよ。';
@@ -144,100 +157,126 @@ export function ConversionIntro() {
   );
 }
 
-function ForwardNibbles({ binary, stage, rawLength = binary.length, sourceBits }: {
+function ForwardNibbles({ binary, raw, stage, sourceBits }: {
   binary: string;
+  raw: string;
   stage: number;
-  rawLength?: number;
   sourceBits?: RefObject<HTMLSpanElement | null>;
 }) {
   const groups = binary.match(/.{4}/g) ?? [];
-  const filled = stage >= 2;
+  const received = stage >= 2;
   const split = stage >= 3;
-  const place = Math.max(0, Math.ceil((stage - 3) / 3));
-  const phase = stage < 4 ? 0 : ((stage - 4) % 3) + 1;
-  const padding = binary.length - rawLength;
-  const digits = groups.map((group, index) => {
-    const position = groups.length - index;
-    return position < place || (position === place && phase === 3) ? hexDigits[Number.parseInt(group, 2)] : '·';
-  });
+  const padded = stage >= 4;
+  const finished = stage === binaryToHexStepCount(groups.length);
+  const place = Math.max(0, Math.min(groups.length, Math.ceil((stage - 4) / 3)));
+  const phase = stage >= 5 ? ((stage - 5) % 3) + 1 : 0;
+  const padding = binary.length - raw.length;
+  const digits = groups.map(group => hexDigits[Number.parseInt(group, 2)]);
+  const focusBits = groups[groups.length - place];
+  const addends = focusBits ? [...focusBits].map((bit, index) => Number(bit) * fourBitWeights[index]) : [];
+  const localSource = useRef<HTMLSpanElement>(null);
   const rack = useRef<HTMLDivElement>(null);
+  const answer = useRef<HTMLOutputElement>(null);
+
   useLayoutEffect(() => {
-    if (stage !== 2 || !sourceBits?.current || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const source = [...sourceBits.current.querySelectorAll<HTMLElement>('[data-answer-bit]')];
+    if (stage !== 2) return;
+    const source = sourceBits?.current ?? localSource.current;
+    const bits = [...(source?.querySelectorAll<HTMLElement>('[data-answer-bit]') ?? [])];
     const slots = [...(rack.current?.querySelectorAll<HTMLElement>('.conversion-rack-slot') ?? [])];
-    const animations = source.flatMap((bit, index) => {
-      const slot = slots[padding + index];
-      const next = slot?.querySelector<HTMLElement>('.conversion-rack-value');
-      const zero = slot?.querySelector<HTMLElement>('.conversion-rack-zero');
-      const copy = slot?.querySelector<HTMLElement>('.conversion-moving-copy');
-      if (!next || !zero || !copy) return [];
-      const delay = index * 24;
-      const timing = { duration: 110, delay: 630 + delay, fill: 'both' } as const;
-      return [animateCopy(copy, bit, slot, delay), next.animate([{ opacity: 0 }, { opacity: 1 }], timing), zero.animate([{ opacity: 1 }, { opacity: 0 }], timing)];
-    });
-    return () => animations.forEach(animation => animation?.cancel());
-  }, [stage, padding, sourceBits]);
+    const animations = slots.flatMap((slot, index) => animateIntoSlot(slot, bits[index], index * 24));
+    return () => animations.forEach(animation => animation.cancel());
+  }, [stage, sourceBits]);
+
+  useLayoutEffect(() => {
+    if (!finished) return;
+    const digits = [...(rack.current?.querySelectorAll<HTMLElement>('.conversion-rack-hex') ?? [])];
+    const slots = [...(answer.current?.querySelectorAll<HTMLElement>('.conversion-rack-slot') ?? [])];
+    const animations = slots.flatMap((slot, index) => animateIntoSlot(slot, digits[index], index * 140));
+    return () => animations.forEach(animation => animation.cancel());
+  }, [finished]);
 
   return (
     <section className="conversion-nibble-panel conversion-forward-panel" aria-labelledby="conversion-forward-title">
       <div className="conversion-group-heading">
         <h4 id="conversion-forward-title">16進数の作り方</h4>
-        <span>{binary.length}ビットの枠に入れ、右から4ビットずつ区切る。{padding > 0 && filled ? '色のついた0は左端に補ったビットです。' : ''}</span>
+        <span>右から4ビットずつ区切り、1組を16進数の1桁にする。</span>
       </div>
-      <div className="conversion-group-strip" ref={rack} data-split={split} aria-label={filled ? '枠に入れた2進数' : '0が入ったビットの枠'}>
-        {groups.map((group, index) => <span key={index} data-current={groups.length - index === place || undefined}>
-          {[...group].map((bit, offset) => {
-            const padded = index * 4 + offset < padding;
-            return <b className="conversion-rack-slot" key={offset} data-padding={(padded && filled) || undefined}>
-              <span className="conversion-rack-value">{filled ? bit : '0'}</span>
-              {stage === 2 && !padded && sourceBits && <><span className="conversion-rack-zero" aria-hidden="true">0</span><span className="conversion-moving-copy" aria-hidden="true">{bit}</span></>}
-            </b>;
-          })}
-        </span>)}
-      </div>
-      <ol className="conversion-nibbles" data-pair={groups.length === 2} data-waiting={!split || undefined} aria-hidden={!split || undefined}>
+      {!sourceBits && <p className="conversion-inline-answer">元の2進数 <strong><span ref={localSource}>
+        {[...raw].map((bit, index) => <span data-answer-bit key={index}>{bit}</span>)}
+      </span></strong></p>}
+      <div className="conversion-group-strip conversion-forward-strip" ref={rack} data-split={split} aria-label="16進数に変換する2進数">
         {groups.map((group, index) => {
+          if (!padded && (index + 1) * 4 <= padding) return null;
           const position = groups.length - index;
-          const current = position === place;
-          const shown = position < place ? 3 : current ? phase : 0;
-          const addends = [...group].map((bit, bitIndex) => Number(bit) * fourBitWeights[bitIndex]);
-          return (
-            <li key={position} data-current={current || undefined}>
-              <span className="conversion-nibble-place">右から{position}組目</span>
-              <div className="conversion-nibble-bits">{[...group].map((bit, bitIndex) => (
-                <span key={bitIndex} data-one={split && bit === '1'}><small>{fourBitWeights[bitIndex]}の位</small><b>{split ? bit : '0'}</b></span>
-              ))}</div>
-              <div className="conversion-nibble-addends" data-waiting={shown === 0 || undefined} role="group" aria-label={shown >= 1 ? addends.join('たす') : undefined}>
-                {addends.map((addend, offset) => <span key={offset} data-used={(addend > 0 && shown >= 1) || undefined}>
-                  {offset > 0 && shown >= 1 && <i aria-hidden="true">＋</i>}<b key={shown >= 1 ? 'number' : 'blank'} className={shown >= 1 ? 'conversion-reveal' : undefined}>{shown >= 1 ? addend : '0'}</b>
-                </span>)}
-              </div>
-              <div className="conversion-nibble-totals" data-waiting={shown < 2 || undefined}>
-                <span>{shown >= 2 ? <b key="sum" className="conversion-reveal">＝{Number.parseInt(group, 2)}（10進数）</b> : '10進数の合計'}</span>
-                <span aria-hidden="true" data-waiting={shown < 3 || undefined}>→</span>
-                <div className="conversion-nibble-digit" data-waiting={shown < 3 || undefined}><span>16進数</span><strong key={digits[index]} className={shown === 3 ? 'conversion-reveal' : undefined}>{digits[index]}</strong></div>
-              </div>
-            </li>
-          );
+          const converted = finished || position < place || (position === place && phase === 3);
+          return <span key={index} data-current={position === place && !finished || undefined}>
+            <span className="conversion-rack-bits">
+              {[...group].map((bit, offset) => {
+                const addedZero = index * 4 + offset < padding;
+                if (addedZero && !padded) return null;
+                return <b className="conversion-rack-slot" key={offset} data-padding={addedZero || undefined}>
+                  <span className="conversion-rack-value">{received ? bit : '·'}</span>
+                  {stage === 2 && <span className="conversion-moving-copy" aria-hidden="true">{bit}</span>}
+                </b>;
+              })}
+            </span>
+            {split && <b className="conversion-rack-hex" data-waiting={!converted || undefined}>
+              {converted ? digits[index] : '·'}
+            </b>}
+          </span>;
         })}
-      </ol>
-      <p className="conversion-nibble-result" data-waiting={stage < 6 || undefined}>左から順に並べると <strong>{digits.join('')}</strong>（16進数）</p>
+      </div>
+      {place > 0 && focusBits && !finished && <div className="conversion-nibble-detail" key={place}>
+        <span className="conversion-nibble-place">右から{place}組目</span>
+        <div className="conversion-nibble-bits">{[...focusBits].map((bit, index) => (
+          <span key={index} data-one={bit === '1'}><small>{fourBitWeights[index]}の位</small><b>{bit}</b></span>
+        ))}</div>
+        <div className="conversion-nibble-addends" role="group" aria-label={addends.join('たす')}>
+          {addends.map((addend, index) => <span key={index} data-used={addend > 0 || undefined}>
+            {index > 0 && <i aria-hidden="true">＋</i>}
+            <b className="conversion-reveal" style={{ animationDelay: index * 95 + 'ms' }}>{addend}</b>
+          </span>)}
+        </div>
+        <div className="conversion-nibble-totals" data-waiting={phase < 2 || undefined}>
+          {phase >= 2 && <b className="conversion-reveal">＝{Number.parseInt(focusBits, 2)}（10進数）</b>}
+        </div>
+      </div>}
+      {finished && <div className="conversion-final-answer">
+        <span>16進数の答え</span>
+        <output ref={answer} aria-label="16進数の答え">
+          {digits.map((digit, index) => <b className="conversion-rack-slot" key={index}>
+            <span className="conversion-rack-value">{digit}</span>
+            <span className="conversion-moving-copy" aria-hidden="true">{digit}</span>
+          </b>)}
+        </output>
+      </div>}
     </section>
   );
 }
 
-function forwardMessage(stage: number, groupCount: number) {
-  if (stage < 2) return 'まず0が並んだ枠を用意しよう。2進数を右端にそろえて入れるよ。';
-  if (stage === 2) return '2進数が枠に入ったね。数字が届かなかった左側は0のままだよ。';
-  if (stage === 3) return '右から4ビットずつに区切ったよ。どの組も8・4・2・1の位で考えよう。';
-  const place = Math.ceil((stage - 3) / 3);
-  const phase = (stage - 4) % 3;
-  if (phase === 0) return '右から' + place + '組目も、8・4・2・1の位のうち、1が入った位の重みを足そう。';
-  if (phase === 1) return '足し算をして、10進数でいくつになるか確かめよう。';
-  return place === groupCount ? '答えを16進数1桁ずつにして、左からつなげば完成だよ。' : '合計を16進数1桁に置き換えたよ。次は左隣の組を計算しよう。';
+function forwardMessage(stage: number, binary: string, raw: string) {
+  if (stage < 2) return 'まず、2進数の答えを下の枠に移そう。';
+  if (stage === 2) return '2進数が枠に入ったね。この数字を、右から4ビットずつ区切ろう。';
+  if (stage === 3) return raw.length < binary.length
+    ? '右から区切ったよ。左端で足りない桁には0を入れよう。'
+    : '右から区切ったよ。どの組にも4ビットそろっているね。';
+  if (stage === 4) return raw.length < binary.length
+    ? '左端に0を足して' + binary.length + 'ビットにそろえたよ。次は右端の組を見よう。'
+    : 'すべての組がそろったね。次は右端の組を見よう。';
+  const groupCount = binary.length / 4;
+  if (stage === binaryToHexStepCount(groupCount)) return '黄色い数字を左からつなぐと、16進数の答えになるよ。';
+  const place = Math.ceil((stage - 4) / 3);
+  const start = binary.length - place * 4;
+  const group = binary.slice(start, start + 4);
+  const value = Number.parseInt(group, 2);
+  const phase = (stage - 5) % 3;
+  if (phase === 0) return '右から' + place + '組目の ' + group + ' だよ。位の重みを足すか、対応表で同じ4ビットを探そう。';
+  if (phase === 1) return '位の重みを足すと ' + value + '。対応表でも、この4ビットと同じ行を見れば確かめられるよ。';
+  return group + ' は16進数の ' + hexDigits[value] + ' だよ。' +
+    (place === groupCount ? 'すべての組の数字がそろったね。' : '次は左隣の組を見よう。');
 }
 
-function animateCopy(token: HTMLElement | null, from: HTMLElement | null, to: HTMLElement | null, delay = 0) {
+function animateCopy(token: HTMLElement | null, from: HTMLElement | null, to: HTMLElement | null, delay = 0, duration = 720) {
   if (!token || !from || !to || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const start = from.getBoundingClientRect();
   const end = to.getBoundingClientRect();
@@ -247,7 +286,19 @@ function animateCopy(token: HTMLElement | null, from: HTMLElement | null, to: HT
     { transform: 'translate(-50%, -50%) translate(' + x + 'px, ' + y + 'px)', opacity: 1 },
     { transform: 'translate(-50%, -50%)', opacity: 1, offset: 0.88 },
     { transform: 'translate(-50%, -50%)', opacity: 0 },
-  ], { duration: 720, delay, easing: 'ease-in-out' });
+  ], { duration, delay, easing: 'ease-in-out' });
+}
+
+function animateIntoSlot(slot: HTMLElement, from: HTMLElement | undefined, delay: number) {
+  const value = slot.querySelector<HTMLElement>('.conversion-rack-value');
+  const copy = slot.querySelector<HTMLElement>('.conversion-moving-copy');
+  if (!from || !value || !copy) return [];
+  const flight = animateCopy(copy, from, slot, delay, groupCopyDuration);
+  if (!flight) return [];
+  const arrival = value.animate([{ opacity: 0 }, { opacity: 1 }], {
+    duration: 160, delay: groupCopyDuration - 140 + delay, fill: 'both',
+  });
+  return [flight, arrival];
 }
 
 function HexLookup() {
@@ -283,7 +334,7 @@ function DecimalWalkthrough({ value, target, binary, hex }: { value: number; tar
   const raw = steps.slice(length - read).reverse().map(item => hexDigits[item.remainder]).join('');
   const activeRow = read ? length - read : division;
   const reverse = target === 16;
-  const groupTotal = reverse ? 1 + 2 * hex.length : 3 + 3 * hex.length;
+  const groupTotal = reverse ? 1 + 2 * hex.length : binaryToHexStepCount(hex.length);
   const copying = forward && division > 0 && !solved;
   const reading = forward && index > divisionEnd && !groupStage;
 
@@ -314,7 +365,7 @@ function DecimalWalkthrough({ value, target, binary, hex }: { value: number; tar
   if (read === length) message = '余りを下から並べると ' + raw + '。これが' + target + '進数だよ。この答えを使ってもう一方の進法に変えよう。';
   if (groupStage > 0) message = reverse
     ? hexToBinaryMessage(groupStage - 1, hex, binary)
-    : forwardMessage(groupStage, hex.length);
+    : forwardMessage(groupStage, binary, raw);
 
   return (
     <div className="decimal-walkthrough" data-grouping={grouping} data-activity-workspace data-activity-align="start">
@@ -365,8 +416,8 @@ function DecimalWalkthrough({ value, target, binary, hex }: { value: number; tar
           </section>
       </div>
       {grouping && (reverse
-        ? <HexToBinaryGroups binary={binary} hex={hex} stage={groupStage - 1} />
-        : <ForwardNibbles binary={raw.padStart(binary.length, '0')} rawLength={raw.length} stage={groupStage} sourceBits={answerBits} />)}
+        ? <HexToBinaryGroups binary={binary} hex={hex} stage={groupStage - 1} sourceDigits={answerBits} />
+        : <ForwardNibbles binary={binary} raw={raw} stage={groupStage} sourceBits={answerBits} />)}
     </div>
   );
 }
@@ -421,10 +472,11 @@ function RadixWalkthrough({ value, base, target, binary, hex, onDigitChange }: {
 }) {
   const [index, setIndex] = useState(0);
   const weights = target === 10;
-  const max = weights ? 2 : base === 2 ? 3 + 3 * hex.length : 2 * hex.length;
+  const max = weights ? 2 : base === 2 ? binaryToHexStepCount(hex.length) : 2 * hex.length;
+  const raw = base === 2 ? value.toString(2) : '';
   const weightMessages = ['まず、それぞれの数字と位の重みを見よう。', '各桁の数字に位の重みを掛けると、足す値が出るよ。', '各桁が表す値を全部足そう。合計が10進数だよ。'];
   const message = weights ? weightMessages[index] : base === 2
-    ? forwardMessage(index, hex.length)
+    ? forwardMessage(index, binary, raw)
     : hexToBinaryMessage(index, hex, binary);
 
   return (
@@ -433,7 +485,7 @@ function RadixWalkthrough({ value, base, target, binary, hex, onDigitChange }: {
       <Coach message={message} />
       {weights
         ? <WeightCards digits={base === 2 ? binary : hex} base={base} value={value} stage={index} onDigitChange={onDigitChange} />
-        : base === 2 ? <ForwardNibbles binary={binary} stage={index} /> : <HexToBinaryGroups binary={binary} hex={hex} stage={index} />}
+        : base === 2 ? <ForwardNibbles binary={binary} raw={raw} stage={index} /> : <HexToBinaryGroups binary={binary} hex={hex} stage={index} />}
       {!weights && <HexLookup />}
     </div>
   );
