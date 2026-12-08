@@ -194,7 +194,7 @@
   .analog-unit .decimal-walkthrough .conversion-equations { block-size: 140px; }
   .analog-unit .decimal-walkthrough .conversion-division-flow > div { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 1px 4px; min-height: 32px; }
   .analog-unit .decimal-walkthrough .conversion-built-bits { margin-top: 0; }
-  .analog-unit .decimal-walkthrough[data-grouping='true'] .conversion-nibbles { grid-template-columns: repeat(4, minmax(0, 1fr)); max-height: 148px; margin-block: 5px; }
+  .analog-unit .decimal-walkthrough[data-grouping='true'] .conversion-nibbles { grid-template-columns: repeat(4, minmax(0, 1fr)); max-height: 150px; margin-block: 5px; }
   .analog-unit .decimal-walkthrough[data-grouping='true'] .conversion-nibbles[data-pair='true'] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .analog-unit .decimal-walkthrough .conversion-forward-panel .conversion-nibbles > li { gap: 3px; padding-block: 4px; }
   .analog-unit .decimal-walkthrough[data-grouping='true'] .conversion-group-strip { padding-block: 4px; }

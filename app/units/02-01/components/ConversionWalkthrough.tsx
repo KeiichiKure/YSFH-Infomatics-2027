@@ -279,7 +279,7 @@ function DecimalWalkthrough({ value, target, binary, hex }: { value: number; tar
     ? (groupStage === groupTotal ? '各桁の4ビットを左からつなぐと、2進数になるよ。' : '16進数の1桁を対応する4ビットに置き換えよう。')
     : forwardMessage(groupStage, hex.length);
 
-  return (<>
+  return (
     <div className="decimal-walkthrough" data-grouping={grouping} data-activity-workspace data-activity-align="start">
       <StepControls index={index} max={divisionEnd + length + groupTotal} onChange={next => setProgress({ index: next, forward: next > index })} />
       <Coach message={message} />
@@ -322,14 +322,14 @@ function DecimalWalkthrough({ value, target, binary, hex }: { value: number; tar
                 </> : '—'}</span>
               </strong>
             </div>
+            {grouping && <HexLookup />}
           </section>
       </div>
       {grouping && (reverse
         ? <HexToBinaryGroups binary={binary} hex={raw.padStart(hex.length, '0')} mapped={groupStage} />
         : <ForwardNibbles binary={raw.padStart(binary.length, '0')} rawLength={raw.length} stage={groupStage} sourceBits={answerBits} />)}
     </div>
-    {grouping && <HexLookup />}
-  </>);
+  );
 }
 
 function WeightCards({ digits, base, value, stage, onDigitChange }: {

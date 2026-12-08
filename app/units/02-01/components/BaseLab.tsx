@@ -89,7 +89,7 @@ export function BaseLab() {
     window.requestAnimationFrame(() => {
       const walkthrough = simulator.current?.querySelector<HTMLElement>('[data-activity-workspace]');
       if (!walkthrough || window.innerWidth < 960) return;
-      if (walkthrough.getBoundingClientRect().bottom > window.innerHeight - 8) {
+      if (conversion.from === 10 || walkthrough.getBoundingClientRect().bottom > window.innerHeight - 8) {
         walkthrough.scrollIntoView({ behavior: 'instant', block: 'start' });
       }
     });
