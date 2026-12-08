@@ -1,116 +1,157 @@
 'use client';
 
-import Image from 'next/image';
-import { useMemo, useState } from 'react';
+import { useRef, useState, type FormEvent } from 'react';
 import { BaseCounter } from './BaseCounter';
 import { ConversionWalkthrough, type Base } from './ConversionWalkthrough';
 import { SectionTerms } from './ImportantTerms';
-import understoodMascot from '@/public/mascots/student-understood.png';
 import '../conversion.css';
 
+const bases = [10, 2, 16] as const;
 const MAX_VALUE = 0xFFFFFFFF;
+const patterns = { 2: /^[01]+$/, 10: /^\d+$/, 16: /^[0-9a-fA-F]+$/ };
+const maxDigits = { 2: 32, 10: 10, 16: 8 };
+const examples = { 2: '11100011', 10: '120', 16: 'FD' };
 
-function bitWidthFor(value: number) {
-  if (value <= 0xFF) return 8;
-  if (value <= 0xFFFF) return 16;
-  if (value <= 0xFFFFFF) return 24;
-  return 32;
+function parseValue(input: string, base: Base) {
+  const text = input.trim();
+  if (text.length > maxDigits[base] || !patterns[base].test(text)) return null;
+  const value = Number.parseInt(text, base);
+  return value <= MAX_VALUE ? value : null;
 }
 
-function parseValue(text: string, base: Base) {
-  const normalized = text.trim();
-  const patterns = { 2: /^[01]{1,32}$/, 10: /^\d{1,10}$/, 16: /^[0-9a-fA-F]{1,8}$/ };
-  if (!patterns[base].test(normalized)) return null;
-  const value = parseInt(normalized, base);
-  return value >= 0 && value <= MAX_VALUE ? value : null;
-}
-
-const practiceSets = [
-  { given: '10進数 120', answers: [{ label: '13　2進数', value: '01111000' }, { label: '14　16進数', value: '78' }] },
-  { given: '10進数 255', answers: [{ label: '15　2進数', value: '11111111' }, { label: '16　16進数', value: 'FF' }] },
-  { given: '2進数 11100011', answers: [{ label: '17　10進数', value: '227' }, { label: '18　16進数', value: 'E3' }] },
-  { given: '2進数 01101011', answers: [{ label: '19　10進数', value: '107' }, { label: '20　16進数', value: '6B' }] },
-  { given: '16進数 FD', answers: [{ label: '21　10進数', value: '253' }, { label: '22　2進数', value: '11111101' }] },
-  { given: '16進数 AC', answers: [{ label: '23　10進数', value: '172' }, { label: '24　2進数', value: '10101100' }] },
+const practiceSets: readonly { from: Base; input: string; targets: readonly Base[] }[] = [
+  { from: 10, input: '120', targets: [2, 16] },
+  { from: 10, input: '255', targets: [2, 16] },
+  { from: 2, input: '11100011', targets: [10, 16] },
+  { from: 2, input: '01101011', targets: [10, 16] },
+  { from: 16, input: 'FD', targets: [10, 2] },
+  { from: 16, input: 'AC', targets: [10, 2] },
 ];
 
-function practiceAnswerIsCorrect(label: string, response: string, expected: string) {
-  const text = response.trim();
-  if (!text) return false;
-  if (label.includes('2進数')) return /^[01]+$/.test(text) && parseInt(text, 2) === parseInt(expected, 2);
-  if (label.includes('16進数')) return /^[0-9a-fA-F]+$/.test(text) && parseInt(text, 16) === parseInt(expected, 16);
-  return /^\d+$/.test(text) && parseInt(text, 10) === parseInt(expected, 10);
+const practice = practiceSets.flatMap(({ from, input, targets }, index) =>
+  targets.map((target, offset) => ({ id: 13 + index * 2 + offset, from, input, target })));
+
+type Problem = typeof practice[number];
+type Conversion = Omit<Problem, 'id'>;
+type Run = Conversion & { key: number; problemId?: number };
+
+function PracticeCard({ problem, onExplain }: { problem: Problem; onExplain: (problem: Problem) => void }) {
+  const [answer, setAnswer] = useState('');
+  const [check, setCheck] = useState<'empty' | 'correct' | 'wrong'>();
+  const { id, from, input, target } = problem;
+
+  function checkAnswer(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const text = answer.trim();
+    if (!text) {
+      setCheck('empty');
+      return;
+    }
+    setCheck(patterns[target].test(text) && Number.parseInt(text, target) === Number.parseInt(input, from) ? 'correct' : 'wrong');
+  }
+
+  return (
+    <article className="conversion-practice-card" data-check={check} id={`conversion-practice-${id}`}>
+      <form onSubmit={checkAnswer}>
+        <small>プリント練習{id}</small>
+        <h4>{from}進数 <b>{input}</b> → {target}進数</h4>
+        <label>
+          <span>{target}進数の答え</span>
+          <input value={answer} onChange={event => { setAnswer(event.target.value); setCheck(undefined); }} aria-label={`プリント練習${id}の答え`} inputMode={target === 16 ? 'text' : 'numeric'} autoComplete="off" />
+        </label>
+        <button type="submit" className="check-button">答え合わせ</button>
+        {check === 'wrong' && <button type="button" className="text-button" data-activity-jump onClick={() => onExplain(problem)}>上のシミュレーターで答えを確認</button>}
+        <p role="status">{check === 'correct' ? '✓ 正解！' : check === 'wrong' ? '× 途中の計算を確かめてみよう。' : check === 'empty' ? '答えを入力してください。' : target === 2 ? '先頭の0は省略できます。' : ''}</p>
+      </form>
+    </article>
+  );
 }
 
 export function BaseLab() {
-  const [base, setBase] = useState<Base>(10);
-  const [input, setInput] = useState('120');
-  const value = useMemo(() => parseValue(input, base), [input, base]);
-  const [quizIndex, setQuizIndex] = useState(0);
-  const [responses, setResponses] = useState(['', '']);
-  const [checked, setChecked] = useState(false);
-  const current = practiceSets[quizIndex];
-  const typedBitWidth = base === 10 ? 0 : input.trim().length * (base === 16 ? 4 : 1);
-  const outputBitWidth = value === null ? 8 : Math.max(bitWidthFor(value), Math.ceil(typedBitWidth / 8) * 8);
-  const outputHexWidth = outputBitWidth / 4;
-  const outputBinary = value === null ? null : value.toString(2).padStart(outputBitWidth, '0');
-  const outputHex = value === null ? null : value.toString(16).toUpperCase().padStart(outputHexWidth, '0');
-  const answerResults = current.answers.map((answer, index) => practiceAnswerIsCorrect(answer.label, responses[index], answer.value));
-  const allCorrect = checked && answerResults.every(Boolean);
-  const changeBase = (next: Base) => {
-    const currentValue = parseValue(input, base) ?? 120;
-    setBase(next);
-    setInput(currentValue.toString(next).toUpperCase());
-  };
-  const changeDigit = (index: number, digit: string) => {
-    const digits = base === 2 ? outputBinary : outputHex;
-    if (digits === null) return;
-    setInput(`${digits.slice(0, index)}${digit}${digits.slice(index + 1)}`);
-  };
-  const moveQuestion = (offset: number) => {
-    setQuizIndex((index) => (index + offset + practiceSets.length) % practiceSets.length);
-    setResponses(['', '']);
-    setChecked(false);
-  };
+  const [draft, setDraft] = useState<Conversion>({ from: 10, input: '', target: 2 });
+  const [run, setRun] = useState<Run>();
+  const [invalid, setInvalid] = useState(false);
+  const runKey = useRef(0);
+  const simulator = useRef<HTMLDivElement>(null);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const value = run ? parseValue(run.input, run.from) : null;
+  const typedBits = run?.from === 16 ? run.input.trim().length * 4 : run?.from === 2 ? run.input.trim().length : 0;
+  const width = value === null ? 8 : Math.max(8, Math.ceil(Math.max(value.toString(2).length, typedBits) / 8) * 8);
+
+  function editDraft(next: Conversion) {
+    setDraft(next);
+    setRun(undefined);
+    setInvalid(false);
+  }
+
+  function begin(conversion: Conversion, problemId?: number) {
+    setRun({ ...conversion, problemId, key: ++runKey.current });
+    window.requestAnimationFrame(() => {
+      const walkthrough = simulator.current?.querySelector<HTMLElement>('[data-activity-workspace]');
+      if (!walkthrough || window.innerWidth < 960) return;
+      if (walkthrough.getBoundingClientRect().bottom > window.innerHeight - 8) {
+        walkthrough.scrollIntoView({ behavior: 'instant', block: 'start' });
+      }
+    });
+  }
+
+  function start(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (parseValue(draft.input, draft.from) === null) {
+      setInvalid(true);
+      return;
+    }
+    begin(draft);
+  }
+
+  function explain({ id, ...problem }: Problem) {
+    editDraft(problem);
+    begin(problem, id);
+    simulator.current?.scrollIntoView({ behavior: 'instant', block: 'start' });
+    heading.current?.focus({ preventScroll: true });
+  }
+
+  function changeDigit(index: number, digit: string) {
+    if (value === null || !run) return;
+    const digits = value.toString(run.from).toUpperCase().padStart(run.from === 16 ? width / 4 : width, '0');
+    const input = `${digits.slice(0, index)}${digit}${digits.slice(index + 1)}`;
+    setDraft({ ...draft, input });
+    setRun({ ...run, input });
+  }
 
   return (
     <section className="learning-section" id="bases">
       <div className="section-kicker"><span>4</span><p>進法の関係 · 教科書 p.55</p></div>
       <div className="section-title-row"><div><p className="step-label">変換する</p><h2>同じ数を、3つの顔で見る</h2></div><p className="section-question">答えだけでなく、変換の道筋を説明できるようになろう。</p></div>
       <BaseCounter />
-      <div className="converter-panel" id="base-converter">
-        <div className="converter-source">
-          <div className="converter-input">
-            <div className="segmented-control" aria-label="入力する進法">
-              {([10, 2, 16] as const).map(item => <button type="button" key={item} className={base === item ? 'selected' : ''} aria-pressed={base === item} onClick={() => changeBase(item)}>{item}進数から</button>)}
-            </div>
-            <label><span>{base}進数の値</span><input value={input} onChange={event => setInput(event.target.value)} inputMode={base === 16 ? 'text' : 'numeric'} aria-invalid={value === null} /></label>
-            {value === null && <p className="input-error" role="alert">2進数32桁・10進数4294967295・16進数FFFFFFFFまでの範囲で入力してください。</p>}
-          </div>
-          <div className="conversion-output" aria-live="polite">
-            <div><span>10進数</span><strong>{value ?? '—'}</strong></div>
-            <div><span>2進数（{outputBitWidth}ビット表示）</span><strong>{outputBinary ?? '—'}</strong></div>
-            <div><span>16進数</span><strong>{outputHex ?? '—'}</strong></div>
-          </div>
-        </div>
-        {value !== null && outputBinary !== null && outputHex !== null && (
-          <ConversionWalkthrough value={value} base={base} binary={outputBinary} hex={outputHex} onDigitChange={changeDigit} />
-        )}
-        <p className="converter-capacity">通常のプリント問題は8ビットで扱います。発展として、ここでは<strong>32ビット符号なし整数（0～4294967295、16進数でFFFFFFFF）</strong>まで試せます。</p>
+      <div className="converter-panel" id="base-converter" ref={simulator}>
+        <h3 ref={heading} tabIndex={-1}>演算装置くんと進法変換</h3>
+        <form className="converter-source" onSubmit={start}>
+          <label><span>変換前の進法</span><select value={draft.from} onChange={event => {
+            const from = Number(event.target.value) as Base;
+            editDraft({ from, input: '', target: from === 10 ? 2 : 10 });
+          }}>{bases.map(base => <option key={base} value={base}>{base}進数</option>)}</select></label>
+          <label><span>{draft.from}進数の値</span><input value={draft.input} onChange={event => editDraft({ ...draft, input: event.target.value })} inputMode={draft.from === 16 ? 'text' : 'numeric'} placeholder={`例：${examples[draft.from]}`} aria-invalid={invalid} autoComplete="off" /></label>
+          <label><span>変換先の進法</span><select value={draft.target} onChange={event => editDraft({ ...draft, target: Number(event.target.value) as Base })}>{bases.filter(base => base !== draft.from).map(base => <option key={base} value={base}>{base}進数にする</option>)}</select></label>
+          <button className="check-button" type="submit">開始</button>
+          {invalid && <p className="input-error" role="alert">使える数字で入力してください。2進数は32桁、10進数は4294967295、16進数はFFFFFFFFまでです。</p>}
+        </form>
+        {run && value !== null ? (
+          <>
+            <ConversionWalkthrough key={run.key} value={value} base={run.from} target={run.target} width={width} onDigitChange={changeDigit} />
+            {run.problemId && <p className="conversion-practice-return"><a href={`#conversion-practice-${run.problemId}`}>プリント練習{run.problemId}に戻る ↓</a></p>}
+          </>
+        ) : <p className="converter-ready">数を入力して変換先を選んだら、「開始」で一緒に計算しよう。</p>}
       </div>
 
-      <div className="worksheet-quiz">
-        <div className="quiz-heading"><div><p className="step-label">プリント連動</p><h3>13～24を自力で変換</h3></div><span>{quizIndex + 1} / {practiceSets.length}</span></div>
-        <div className="quiz-given"><span>問題</span><strong>{current.given}</strong></div>
-        <div className="quiz-answer-grid">
-          {current.answers.map((answer, index) => <label key={answer.label} className={checked ? (answerResults[index] ? 'answer-correct' : 'answer-wrong') : ''}><span>{answer.label}</span><input value={responses[index]} onChange={(event) => { const next = [...responses]; next[index] = event.target.value; setResponses(next); setChecked(false); }} /><small>{checked ? (answerResults[index] ? (answer.label.includes('2進数') && responses[index].trim().length < 8 ? '正解！ 8ビット表記なら左を0で補おう' : '正解！') : 'もう一度、途中式を確認') : (answer.label.includes('2進数') ? '先頭の0は省略しても正解です' : '入力してください')}</small></label>)}
+      <div className="worksheet-quiz conversion-practice" id="conversion-practice">
+        <div className="quiz-heading"><div><p className="step-label">プリント連動</p><h3>13〜24を自力で変換</h3></div></div>
+        <p>まず自分で解きます。間違えた問題は、上のシミュレーターに読み込んで途中の計算を確認できます。</p>
+        <div className="conversion-practice-grid">
+          {practice.map(problem => <PracticeCard key={problem.id} problem={problem} onExplain={explain} />)}
         </div>
-        <div className="quiz-actions quiz-actions-three"><button type="button" className="text-button" onClick={() => moveQuestion(-1)}>← 前の問題へ</button><button type="button" className="check-button" onClick={() => setChecked(true)}>答えを確認</button><button type="button" className="text-button" onClick={() => moveQuestion(1)}>{allCorrect ? '次の問題へ →' : '別の問題へ →'}</button></div>
-        {!allCorrect && <p className="quiz-feedback" aria-live="polite">{checked ? '上の変換ラボに同じ値を入れて、途中式を確かめよう。' : '必要なら上の変換ラボをヒントとして使ってかまいません。'}</p>}
-        {allCorrect && <div className="success-celebration" role="status"><span aria-hidden="true">◎</span><div><strong>すばらしい！</strong><p>2つの進数変換、どちらも正解です。</p></div><Image className="celebration-mascot" src={understoodMascot} alt="正解を喜ぶ生徒のマスコット" /></div>}
       </div>
       <SectionTerms sectionNumber={4} />
     </section>
   );
 }
-

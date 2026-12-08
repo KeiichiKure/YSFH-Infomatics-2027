@@ -1,26 +1,26 @@
 .analog-unit .converter-source {
   display: grid;
-  grid-template-columns: minmax(0, .9fr) minmax(0, 1.15fr);
-  align-items: center;
-  gap: 10px 20px;
+  grid-template-columns: minmax(0, .7fr) minmax(0, 1.1fr) minmax(0, .9fr) auto;
+  align-items: end;
+  gap: 10px 12px;
 }
+.analog-unit #base-converter > h3 { margin: 0 0 12px; font-size: 22px; }
+.analog-unit .converter-source label { display: grid; gap: 4px; min-width: 0; }
+.analog-unit .converter-source label span { font-size: 16px; font-weight: 800; }
+.analog-unit .converter-source :is(input,select) { width: 100%; min-width: 0; min-height: 48px; padding: 6px 10px; border: 2px solid var(--line); border-radius: 10px; color: var(--ink); background: var(--white); font-size: 18px; }
+.analog-unit .converter-source button { min-height: 48px; }
+.analog-unit .converter-source .input-error { grid-column: 1 / -1; margin: 0; font-size: 16px; }
+.analog-unit .converter-ready { margin: 14px 0 0; color: var(--muted); }
 
-.analog-unit .converter-input { display: grid; gap: 8px; }
-.analog-unit .converter-input label span { font-size: 16px; }
-.analog-unit .converter-input input { min-height: 48px; font-size: 24px; }
-.analog-unit .converter-input .input-error { margin: 0; font-size: 16px; }
-.analog-unit .conversion-output { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px; margin: 0; }
-.analog-unit .conversion-output > div { min-width: 0; padding: 5px 10px; }
-.analog-unit .conversion-output > div:nth-child(2) { grid-area: 2 / 1 / auto / -1; }
-.analog-unit .conversion-output span { font-size: 16px; }
-.analog-unit .conversion-output strong { font-size: 22px; }
-.analog-unit .converter-panel .converter-capacity { margin-bottom: 0; font-size: 14px; }
-
-.analog-unit :is(.decimal-walkthrough,.radix-walkthrough) { display: grid; gap: 12px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); }
+.analog-unit :is(.decimal-walkthrough,.radix-walkthrough) { display: grid; gap: 12px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); scroll-margin-top: 80px; }
 .analog-unit .conversion-step-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
 .analog-unit .conversion-step-controls button { min-height: 44px; padding-inline: 10px; }
 .analog-unit .conversion-step-controls button:disabled { color: var(--muted); background: #f3f6f4; cursor: default; }
 .analog-unit .conversion-step-controls output { min-width: 7ch; text-align: center; font: 700 16px/1.3 Consolas, monospace; }
+.analog-unit .conversion-coach { display: grid; grid-template-columns: 66px minmax(0, 1fr); align-items: center; gap: 10px; padding: 6px 12px; border: 1px solid #a9c9be; border-radius: 12px; background: #eaf6ee; }
+.analog-unit .conversion-coach img { width: 66px; height: 69px; object-fit: contain; }
+.analog-unit .conversion-coach b { color: var(--teal-dark); font-size: 16px; }
+.analog-unit .conversion-coach p { margin: 2px 0 0; line-height: 1.5; overflow-wrap: anywhere; }
 .analog-unit .decimal-conversion-methods { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 12px; align-items: start; }
 .analog-unit :is(.conversion-division-panel,.conversion-nibble-panel,.conversion-weights) {
   min-width: 0;
@@ -52,9 +52,7 @@
 .analog-unit .conversion-division-flow strong { font: 800 22px/1.3 Consolas, monospace; overflow-wrap: anywhere; }
 .analog-unit .conversion-division-flow .conversion-remainder { border-color: #cf9752; color: #693806; background: #fff0cf; }
 .analog-unit .conversion-division-symbol { font-weight: 800; white-space: nowrap; }
-.analog-unit .conversion-division-next { min-height: 27px; }
-.analog-unit .conversion-division-next b { color: var(--teal-dark); }
-.analog-unit .conversion-built-bits { display: grid; gap: 2px; min-width: 0; padding: 6px 10px; border-radius: 9px; color: var(--white); background: var(--ink); }
+.analog-unit .conversion-built-bits { display: grid; gap: 2px; min-width: 0; margin-top: 8px; padding: 8px 10px; border-radius: 9px; color: var(--white); background: var(--ink); }
 .analog-unit .conversion-built-bits > span { font-size: 14px; }
 .analog-unit .conversion-built-bits > strong { font: 800 20px/1.35 Consolas, monospace; letter-spacing: .04em; overflow-wrap: anywhere; }
 .analog-unit .conversion-built-bits em { display: inline-block; margin-right: 1px; padding-inline: 2px; border-radius: 3px; color: #693806; background: #ffdc97; font-style: normal; }
@@ -74,6 +72,10 @@
 .analog-unit .conversion-division-history :is(th,td) { padding: 5px 3px; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
 .analog-unit .conversion-division-history td:last-child { color: #693806; background: #fff7e6; }
 .analog-unit .conversion-division-history tr[aria-current] { background: #e4f4ed; font-weight: 800; }
+.analog-unit .conversion-division-history tr[data-reading] td:last-child { background: #fff0cc; }
+.analog-unit .conversion-division-history tr[aria-current][data-reading] td:last-child { background: #ffdc97; }
+.analog-unit :is(.conversion-number,.conversion-primary-result strong) { font: 800 20px/1.3 Consolas, monospace; overflow-wrap: anywhere; }
+.analog-unit .conversion-primary-result { margin: 0; }
 
 .analog-unit .conversion-nibbles {
   display: grid;
@@ -101,7 +103,6 @@
 .analog-unit .conversion-nibble-result > strong { min-width: 0; color: var(--teal-dark); font: 800 23px/1.3 Consolas, monospace; overflow-wrap: anywhere; }
 
 .analog-unit .conversion-place-cards { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 6px; margin: 10px 0; padding: 0; list-style: none; }
-.analog-unit .radix-walkthrough[data-compact='true'] .conversion-place-cards { grid-template-columns: repeat(2, minmax(0, 140px)); }
 .analog-unit .conversion-place-cards > li { display: grid; grid-template-rows: auto auto 1fr; align-items: stretch; gap: 4px; min-width: 0; padding: 5px; border: 1px solid var(--line); border-radius: 10px; text-align: center; background: var(--white); }
 .analog-unit .conversion-place-weight { font: 800 16px/1.25 Consolas, monospace; overflow-wrap: anywhere; }
 .analog-unit .conversion-place-weight small { font-size: 13px; white-space: nowrap; }
@@ -136,7 +137,20 @@
 .analog-unit li[data-active='true'] .conversion-place-addend b { color: var(--teal-dark); }
 .analog-unit .conversion-weights-total strong { margin-inline: 4px; color: var(--teal-dark); font: 800 24px/1.3 Consolas, monospace; }
 
-.analog-unit :is(.conversion-step-controls button,.conversion-division-history,.conversion-digit-face,.conversion-digit-face select,.conversion-nibbles):focus-visible { outline: 2px solid var(--teal-dark); outline-offset: 2px; }
+.analog-unit .conversion-practice-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.analog-unit .conversion-practice-card { scroll-margin-top: 80px; min-width: 0; padding: 14px; border: 2px solid var(--line); border-radius: 14px; background: #fbfdfb; }
+.analog-unit .conversion-practice-card[data-check='correct'] { border-color: #2f825f; background: #eaf7ee; }
+.analog-unit .conversion-practice-card[data-check='wrong'] { border-color: #b75536; background: #fff5ef; }
+.analog-unit .conversion-practice-card form { display: grid; gap: 7px; }
+.analog-unit .conversion-practice-card form > small { color: var(--teal-dark); font-size: 14px; font-weight: 800; }
+.analog-unit .conversion-practice-card h4 { margin: 0 0 3px; font-size: 18px; }
+.analog-unit .conversion-practice-card label { display: grid; gap: 4px; font-size: 16px; }
+.analog-unit .conversion-practice-card input { width: 100%; min-width: 0; min-height: 44px; padding: 7px 9px; border: 1px solid var(--line); border-radius: 8px; font: 800 20px/1.3 Consolas, monospace; }
+.analog-unit .conversion-practice-card button { min-height: 44px; padding-inline: 7px; }
+.analog-unit .conversion-practice-card p { margin: 0; min-height: 1.6em; font-size: 16px; }
+.analog-unit .conversion-practice-return { margin-bottom: 0; font-size: 16px; }
+.analog-unit .conversion-practice-return a { color: var(--teal-dark); font-weight: 800; }
+.analog-unit :is(.conversion-step-controls button,.conversion-division-history,.conversion-digit-face,.conversion-digit-face select,.conversion-nibbles,#base-converter select,.conversion-practice-card button):focus-visible { outline: 2px solid var(--teal-dark); outline-offset: 2px; }
 
 @media (prefers-reduced-motion: no-preference) {
   .analog-unit .conversion-dividend[data-transferred='true'] > strong { animation: conversion-quotient-in .4s ease-out both; }
@@ -147,15 +161,16 @@
   @keyframes conversion-remainder-in { from { opacity: 0; transform: translateY(-7px); } }
 }
 
-@media (min-width: 881px) {
-  .analog-unit .radix-walkthrough[data-compact='true'] { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); align-items: start; }
+@media (min-width: 960px) {
+  .analog-unit .decimal-walkthrough { min-height: 530px; grid-template-rows: auto auto 1fr auto; }
 }
 
 @media (max-width: 880px) {
-  .analog-unit :is(.converter-source,.decimal-conversion-methods) { grid-template-columns: minmax(0, 1fr); }
+  .analog-unit .decimal-conversion-methods { grid-template-columns: minmax(0, 1fr); }
   .analog-unit .decimal-walkthrough .conversion-nibbles { max-height: none; overflow: visible; }
   .analog-unit .conversion-nibbles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .analog-unit .conversion-place-cards { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .analog-unit .conversion-practice-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 @media (max-width: 500px) {
@@ -163,4 +178,8 @@
   .analog-unit .conversion-division-flow > div { padding-inline: 2px; }
   .analog-unit .conversion-place-cards[data-extended='true'] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .analog-unit .conversion-nibble-bits small { font-size: 10px; }
+  .analog-unit .converter-source { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .analog-unit .conversion-practice-grid { grid-template-columns: minmax(0, 1fr); }
+  .analog-unit .conversion-coach { grid-template-columns: 48px minmax(0, 1fr); padding-inline: 8px; }
+  .analog-unit .conversion-coach img { width: 48px; }
 }
