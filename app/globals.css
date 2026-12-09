@@ -224,8 +224,9 @@ button, input { font: inherit; }
 .bit-switches { display: grid; grid-template-columns: repeat(8, 1fr); gap: 7px; }
 .bit-place-values { display: grid; grid-template-columns: repeat(8, 1fr); gap: 7px; margin-bottom: 7px; }
 .bit-place-values span { color: var(--teal); font: 900 20px/1.15 Consolas, monospace; text-align: center; }
-.bit-switches button { min-width: 0; padding: 8px 3px 12px; border: 2px solid var(--line); border-radius: 13px; background: #f6f9f7; cursor: pointer; }
-.bit-switches button.on { border-color: var(--teal); color: white; background: var(--teal); }
+.bit-switches :is(button,.bit-static-digit) { min-width: 0; padding: 8px 3px 12px; border: 2px solid var(--line); border-radius: 13px; background: #f6f9f7; }
+.bit-switches button { cursor: pointer; }
+.bit-switches :is(button,.bit-static-digit).on { border-color: var(--teal); color: white; background: var(--teal); }
 .bit-switches span, .bit-switches b, .bit-switches small { display: block; }
 .bit-switches span { color: var(--muted); font-size: 9px; }
 .bit-switches button.on span { color: #e8f4f1; }

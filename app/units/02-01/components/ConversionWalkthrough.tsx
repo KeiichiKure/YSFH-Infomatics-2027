@@ -1,7 +1,7 @@
 'use client';
 
 import Image from 'next/image';
-import { useLayoutEffect, useRef, useState, type RefObject } from 'react';
+import { useLayoutEffect, useRef, useState, type CSSProperties, type RefObject } from 'react';
 import arithmeticMascot from '@/public/images/03-01-mascot-arithmetic.png';
 
 export type Base = 2 | 10 | 16;
@@ -33,6 +33,13 @@ function showWithin(scroller: HTMLElement | null, item: HTMLElement | null) {
     ? target.top - bounds.top
     : Math.max(0, target.bottom - bounds.bottom);
   if (offset) scroller.scrollTo({ top: scroller.scrollTop + offset, behavior: 'instant' });
+}
+
+function LookupButton({ digit, onClick }: { digit: string; onClick: () => void }) {
+  return <button type="button" className="conversion-lookup-link" data-activity-jump
+    aria-controls="conversion-hex-lookup" aria-label={digit + '（16進数）を対応表で確認'} onClick={onClick}>
+    <span>対応表で確認</span><span aria-hidden="true">›</span>
+  </button>;
 }
 
 function HexToBinaryGroups({ binary, hex, stage, sourceDigits, onLookup }: {
@@ -71,7 +78,7 @@ function HexToBinaryGroups({ binary, hex, stage, sourceDigits, onLookup }: {
     <section className="conversion-nibble-panel conversion-reverse-panel" aria-labelledby="conversion-nibble-title">
       <div className="conversion-group-heading">
         <h4 id="conversion-nibble-title">2進数の作り方</h4>
-        <span>1桁を4ビットに分けて下の枠へ。16進数の桁を押すと対応表を確認できます。</span>
+        <span>16進数の1桁を4ビットに分けて下の枠へ入れる。</span>
       </div>
       <ol className="conversion-nibbles" data-pair={groups.length === 2} ref={cards}>
         {groups.map((group, index) => {
@@ -84,13 +91,11 @@ function HexToBinaryGroups({ binary, hex, stage, sourceDigits, onLookup }: {
             <li key={place} data-current={active || undefined} ref={active ? source : undefined}>
               <div className="conversion-nibble-digit">
                 <span>右から{place}桁目</span>
-                <button type="button" className="conversion-hex-source-slot conversion-lookup-digit"
-                  data-activity-jump aria-controls="conversion-hex-lookup"
-                  aria-label={hex[index] + '（16進数）、右から' + place + '桁目を対応表で確認'}
-                  onClick={() => onLookup(amount)}>
+                <strong className="conversion-hex-source-slot conversion-lookup-digit">
                   <span className="conversion-rack-value">{hex[index]}</span>
                   {stage === 0 && sourceDigits && <span className="conversion-moving-copy" aria-hidden="true">{hex[index]}</span>}
-                </button>
+                </strong>
+                <LookupButton digit={hex[index]} onClick={() => onLookup(amount)} />
               </div>
               <div className="conversion-nibble-sum">
                 {revealed && <><b>{amount}（10進数）＝</b><span>{amounts.join('＋')}</span></>}
@@ -156,7 +161,7 @@ export function ConversionIntro() {
   return (
     <aside className="conversion-coach conversion-intro" id="conversion-start-guide">
       <Image src={arithmeticMascot} alt="" sizes="72px" />
-      <div><b>演算装置くんと計算してみよう</b><p>たとえば「120」を入力して「2進数にする」を選んでみよう。「開始」を押すと、割り算から答えが出るまで僕が一手ずつ案内するよ。</p></div>
+      <div><b>演算装置くんと計算してみよう</b><p>そのまま「開始」を押すと0を変換できるよ。120など、好きな数に変えて試してみよう。</p></div>
     </aside>
   );
 }
@@ -245,10 +250,8 @@ function ForwardNibbles({ binary, raw, stage, sourceBits, onLookup }: {
         <div className="conversion-nibble-totals" data-waiting={phase < 2 || undefined}>
           {phase >= 2 && <>
             <b className="conversion-reveal">＝{Number.parseInt(focusBits, 2)}（10進数）＝</b>
-            <button type="button" className="conversion-lookup-digit" data-activity-jump aria-controls="conversion-hex-lookup"
-              onClick={() => onLookup(Number.parseInt(focusBits, 2))}>
-              <span>{digits[groups.length - place]}（16進数）</span><small>対応表で確認</small>
-            </button>
+            <strong className="conversion-lookup-digit">{digits[groups.length - place]}（16進数）</strong>
+            <LookupButton digit={digits[groups.length - place]} onClick={() => onLookup(Number.parseInt(focusBits, 2))} />
           </>}
         </div>
       </div>}
@@ -431,13 +434,15 @@ function DecimalWalkthrough({ value, target, binary, hex }: { value: number; tar
             <div className="conversion-built-bits">
               <span>{read === length ? target + '進数の答え' : '読み取った数字'}</span>
               <strong>
-                <span ref={answerBits}>{raw ? <>
-                  {[...raw.slice(0, -1)].map((bit, position) => <span key={position} data-answer-bit>{bit}</span>)}
-                  <em key={read} ref={readDigit} className={reading ? 'conversion-copy-destination' : undefined}>
-                    <span data-answer-bit>{raw.slice(-1)}</span>
-                    {reading && <span ref={movingDigit} className="conversion-moving-copy" aria-hidden="true">{raw.slice(-1)}</span>}
-                  </em>
-                </> : '—'}</span>
+                <span ref={answerBits}>{raw ? [...raw].map((bit, position) => {
+                  const latest = position === read - 1;
+                  const arriving = latest && reading;
+                  return <span key={position} ref={latest ? readDigit : undefined} data-latest={latest || undefined}
+                    className={arriving ? 'conversion-read-digit conversion-copy-destination' : 'conversion-read-digit'}>
+                    <span data-answer-bit>{bit}</span>
+                    {arriving && <span ref={movingDigit} className="conversion-moving-copy" aria-hidden="true">{bit}</span>}
+                  </span>;
+                }) : '—'}</span>
               </strong>
             </div>
             {grouping && (reverse
@@ -457,35 +462,49 @@ function WeightCards({ digits, base, value, stage, onDigitChange }: {
   stage: number;
   onDigitChange: (index: number, digit: string) => void;
 }) {
+  const places = [...digits].map((digit, index) => {
+    const power = digits.length - 1 - index;
+    const weight = base ** power;
+    const number = Number.parseInt(digit, base);
+    return { digit, index, power, weight, number, product: weight * number };
+  });
+  const columnCount = Math.min(places.length, 8);
+  const rows = Array.from({ length: Math.ceil(places.length / columnCount) }, (_, index) =>
+    places.slice(index * columnCount, (index + 1) * columnCount));
+
   return (
-    <section className="conversion-weights" aria-labelledby="conversion-weights-title">
+    <section className="conversion-weights" data-base={base} data-extended={rows.length > 1} aria-labelledby="conversion-weights-title">
       <h4 id="conversion-weights-title">桁の重みを足して10進数にする</h4>
       <p>{base === 2 ? '1の桁は位の重みを、0の桁は0を足します。スイッチを押して確かめよう。' : '数字の値に位の重みを掛けて足します。A〜Fの値は10〜15です。'}</p>
-      <ol className="conversion-place-cards" data-extended={digits.length > 8}>
-        {[...digits].map((digit, index) => {
-          const power = digits.length - 1 - index;
-          const weight = base ** power;
-          const number = Number.parseInt(digit, base);
-          return (
-            <li key={power} data-active={number > 0}>
-              <span className="conversion-place-weight">{weight}<small> の位</small></span>
-              {base === 2 ? (
-                <button type="button" className="conversion-digit-face" aria-label={`${weight}の位、現在${digit}`} aria-pressed={number === 1}
-                  onClick={() => onDigitChange(index, number === 0 ? '1' : '0')}><b>{digit}</b><small>2<sup>{power}</sup></small></button>
-              ) : (
-                <label className="conversion-digit-face"><select aria-label={`${weight}の位の16進数字`} value={digit} onChange={event => onDigitChange(index, event.target.value)}>
-                  {[...hexDigits].map(option => <option key={option}>{option}</option>)}
-                </select><small>16<sup>{power}</sup></small></label>
-              )}
-              <div className="conversion-place-addend">
-                {base === 16 && <small>{number} × {weight}</small>}
-                <b>{index > 0 && <span>＋</span>}{stage > 0 ? number * weight : '—'}</b>
-              </div>
-            </li>
-          );
-        })}
-      </ol>
-      <p className="conversion-weights-total">合計 <strong>{stage === 2 ? value : '—'}</strong>（10進数）</p>
+      <div className="bit-calculation-scroll conversion-weight-scroll" role="region" aria-label="桁ごとの計算" tabIndex={0}>
+        <div className="bit-calculation conversion-weight-calculation"
+          style={{ '--conversion-places': columnCount } as CSSProperties}>
+          {rows.map(row => <div className="conversion-weight-row" key={row[0].power}>
+            <div className="bit-aligned-grid bit-place-values">
+              {row.map(({ weight }) => <span key={weight}>{weight}<small>の位</small></span>)}
+            </div>
+            <div className="bit-aligned-grid bit-switches" aria-label={base === 2 ? '2進数のスイッチ' : '16進数の桁'}>
+              {row.map(({ digit, index, power, weight, number }) => base === 2
+                ? <button key={power} type="button" className={number ? 'on' : ''} aria-pressed={number === 1}
+                    aria-label={weight + 'の位、現在' + digit} onClick={() => onDigitChange(index, number === 0 ? '1' : '0')}>
+                    <b>{digit}</b><small>2<sup>{power}</sup></small>
+                  </button>
+                : <div key={power} className={number ? 'bit-static-digit on' : 'bit-static-digit'}>
+                    <b>{digit}</b><small>16<sup>{power}</sup></small>
+                  </div>)}
+            </div>
+            {base === 16 && <div className="bit-aligned-grid bit-multiplication-row" data-waiting={stage === 0 || undefined}>
+              {row.map(({ weight, number }) => <span key={weight}><small>{number} × {weight}</small></span>)}
+            </div>}
+            <div className="bit-aligned-grid bit-addition-row">
+              {row.map(({ power, product, index }) => <span key={power} className={stage > 0 && product ? 'active' : 'inactive'}>
+                {stage > 0 ? product : '—'}{stage > 0 && index < places.length - 1 && <i>＋</i>}
+              </span>)}
+            </div>
+          </div>)}
+        </div>
+        <output className="bit-total"><i aria-hidden="true">＝</i><strong>{stage === 2 ? value : '—'}</strong><span>10進数</span></output>
+      </div>
     </section>
   );
 }

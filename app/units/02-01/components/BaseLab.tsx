@@ -68,7 +68,7 @@ function PracticeCard({ problem, onExplain }: { problem: Problem; onExplain: (pr
 }
 
 export function BaseLab() {
-  const [draft, setDraft] = useState<Conversion>({ from: 10, input: '', target: 2 });
+  const [draft, setDraft] = useState<Conversion>({ from: 10, input: '0', target: 2 });
   const [run, setRun] = useState<Run>();
   const [invalid, setInvalid] = useState(false);
   const runKey = useRef(0);
@@ -130,7 +130,7 @@ export function BaseLab() {
         <form className="converter-source" onSubmit={start} data-ready={!run}>
           <label><span>変換前の進法</span><select value={draft.from} onChange={event => {
             const from = Number(event.target.value) as Base;
-            editDraft({ from, input: '', target: from === 10 ? 2 : 10 });
+            editDraft({ from, input: '0', target: from === 10 ? 2 : 10 });
           }}>{bases.map(base => <option key={base} value={base}>{base}進数</option>)}</select></label>
           <label className="converter-value"><span>{draft.from}進数の値</span><input value={draft.input} onChange={event => editDraft({ ...draft, input: event.target.value })} inputMode={draft.from === 16 ? 'text' : 'numeric'} placeholder={`例：${examples[draft.from]}`} aria-invalid={invalid} aria-describedby={!run ? 'conversion-start-guide' : undefined} autoComplete="off" /></label>
           <label><span>変換先の進法</span><select value={draft.target} onChange={event => editDraft({ ...draft, target: Number(event.target.value) as Base })}>{bases.filter(base => base !== draft.from).map(base => <option key={base} value={base}>{base}進数にする</option>)}</select></label>

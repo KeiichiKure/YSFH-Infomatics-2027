@@ -75,10 +75,11 @@
 .analog-unit .conversion-division-flow .conversion-remainder { border-color: #cf9752; color: #693806; background: #fff0cf; }
 .analog-unit .conversion-division-flow .conversion-remainder[data-reading] { outline: 2px solid #9e5e18; outline-offset: -2px; background: #ffdc97; }
 .analog-unit .conversion-division-symbol { font-weight: 800; white-space: nowrap; }
-.analog-unit .conversion-built-bits { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; min-width: 0; margin-top: 8px; padding: 8px 10px; border-radius: 9px; color: var(--white); background: var(--ink); }
+.analog-unit .conversion-built-bits { display: grid; grid-template-columns: 7rem minmax(0, 1fr); align-items: baseline; min-width: 0; margin-top: 8px; padding: 8px 10px; border-radius: 9px; color: var(--white); background: var(--ink); }
 .analog-unit .conversion-built-bits > span { font-size: 14px; }
-.analog-unit .conversion-built-bits > strong { max-width: 100%; margin-inline-start: auto; font: 800 20px/1.35 Consolas, monospace; letter-spacing: .04em; overflow-wrap: anywhere; text-align: right; }
-.analog-unit .conversion-built-bits em { display: inline-block; margin-right: 1px; padding-inline: 2px; border-radius: 3px; color: #693806; background: #ffdc97; font-style: normal; }
+.analog-unit .conversion-built-bits > strong { min-width: 0; font: 800 20px/1.35 Consolas, monospace; overflow-wrap: anywhere; }
+.analog-unit .conversion-read-digit { position: relative; display: inline-grid; place-items: center; inline-size: 1.15ch; }
+.analog-unit .conversion-read-digit[data-latest] { border-radius: 3px; color: #693806; background: #ffdc97; }
 
 .analog-unit .conversion-copy-destination { position: relative; }
 .analog-unit .conversion-moving-copy { position: absolute; z-index: 2; top: 50%; left: 50%; padding: 3px 7px; border-radius: 5px; color: var(--ink); background: #ffdc97; box-shadow: 0 1px 5px #23334444; opacity: 0; pointer-events: none; white-space: nowrap; }
@@ -113,7 +114,23 @@
 }
 .analog-unit button.conversion-lookup-digit { cursor: pointer; }
 .analog-unit button.conversion-lookup-digit:hover { background: #ffcc6a; }
-.analog-unit .conversion-lookup-digit small { font-size: 13px; }
+.analog-unit .conversion-lookup-link {
+  display: inline-flex;
+  min-height: 30px;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 6px;
+  border: 1px solid #83a8a0;
+  border-radius: 6px;
+  color: var(--teal-dark);
+  background: var(--white);
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.analog-unit .conversion-lookup-link span:first-child { text-decoration: underline; text-underline-offset: .16em; }
+.analog-unit .conversion-lookup-link span[aria-hidden] { font-size: 18px; line-height: 1; }
+.analog-unit .conversion-lookup-link:hover { background: #e8f3ed; }
 .analog-unit .conversion-rack-hex { min-width: 25px; font-family: Consolas, monospace; }
 .analog-unit .conversion-inline-answer strong { font: 800 19px/1.3 Consolas, monospace; }
 .analog-unit .conversion-nibble-detail {
@@ -168,7 +185,7 @@
 .analog-unit .conversion-nibble-addends i { position: absolute; inset-inline-start: -8px; z-index: 1; color: var(--ink); font-style: normal; }
 .analog-unit .conversion-nibble-totals { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 3px 8px; min-height: 31px; font-size: 14px; }
 .analog-unit .conversion-nibble-sum { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 3px; min-height: 22px; font: 600 16px/1.4 Consolas, monospace; }
-.analog-unit .conversion-nibble-digit { display: flex; align-items: center; justify-content: center; gap: 6px; color: var(--teal-dark); font-size: 14px; }
+.analog-unit .conversion-nibble-digit { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 3px 6px; color: var(--teal-dark); font-size: 14px; }
 .analog-unit .conversion-hex-source-slot { min-width: 30px; font: 800 20px/1.25 Consolas, monospace; }
 .analog-unit .conversion-forward-panel [data-waiting] { visibility: hidden; }
 .analog-unit .conversion-reverse-result-label { color: var(--muted); font-weight: 700; }
@@ -185,41 +202,20 @@
 .analog-unit .conversion-lookup tr[data-boundary] { color: #693806; background: #fff0cf; }
 .analog-unit .conversion-lookup tr[aria-current] { color: #562b00; background: #ffdc97; }
 .analog-unit .conversion-lookup tr[aria-current] td { border-block: 1px solid #9e7135; }
+.analog-unit .conversion-lookup tr[aria-current] td:last-child { color: #fff; background: #824b14; }
 
-.analog-unit .conversion-place-cards { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 6px; margin: 10px 0; padding: 0; list-style: none; }
-.analog-unit .conversion-place-cards > li { display: grid; grid-template-rows: auto auto 1fr; align-items: stretch; gap: 4px; min-width: 0; padding: 5px; border: 1px solid var(--line); border-radius: 10px; text-align: center; background: var(--white); }
-.analog-unit .conversion-place-weight { font: 800 16px/1.25 Consolas, monospace; overflow-wrap: anywhere; }
-.analog-unit .conversion-place-weight small { font-size: 13px; white-space: nowrap; }
-.analog-unit .conversion-digit-face {
-  display: grid;
-  place-items: center;
-  gap: 2px;
-  min-width: 0;
-  min-height: 49px;
-  padding: 4px;
-  border: 1px solid var(--line);
-  border-radius: 7px;
-  color: var(--ink);
-  background: #f0f4f1;
+.analog-unit .conversion-weights .conversion-weight-scroll { overflow-x: auto; }
+.analog-unit .conversion-weight-calculation .bit-aligned-grid { grid-template-columns: repeat(var(--conversion-places), minmax(0, 1fr)); }
+.analog-unit .conversion-weight-calculation .bit-static-digit { text-align: center; }
+.analog-unit .conversion-weight-calculation :is(.bit-place-values,.bit-multiplication-row,.bit-addition-row) { overflow-wrap: anywhere; }
+.analog-unit .conversion-weight-calculation .bit-multiplication-row small { font-size: 14px; }
+.analog-unit .conversion-weight-calculation .bit-multiplication-row[data-waiting] { visibility: hidden; }
+.analog-unit .conversion-weight-row + .conversion-weight-row { margin-top: 14px; }
+.analog-unit .conversion-weights[data-base='16'] .conversion-weight-calculation {
+  flex: 0 1 calc(var(--conversion-places) * 112px);
+  min-width: calc(var(--conversion-places) * 78px);
 }
-.analog-unit li[data-active='true'] .conversion-digit-face { color: var(--white); border-color: var(--teal-dark); background: var(--teal-dark); }
-.analog-unit .conversion-digit-face > b { font: 800 23px/1.1 Consolas, monospace; }
-.analog-unit .conversion-digit-face > small { font-size: 14px; }
-.analog-unit .conversion-digit-face select {
-  max-width: 100%;
-  min-height: 44px;
-  padding: 2px 3px;
-  border: 1px solid #87a5a0;
-  border-radius: 5px;
-  color: var(--ink);
-  background: var(--white);
-  font: 800 18px/1.2 Consolas, monospace;
-  text-align: center;
-}
-.analog-unit .conversion-place-addend { display: grid; align-content: end; color: var(--muted); font: 600 16px/1.3 Consolas, monospace; overflow-wrap: anywhere; }
-.analog-unit .conversion-place-addend small { font-size: 14px; }
-.analog-unit li[data-active='true'] .conversion-place-addend b { color: var(--teal-dark); }
-.analog-unit .conversion-weights-total strong { margin-inline: 4px; color: var(--teal-dark); font: 800 24px/1.3 Consolas, monospace; }
+.analog-unit .conversion-weights[data-extended='true'] .bit-total { align-self: end; }
 
 .analog-unit .conversion-practice-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
 .analog-unit .conversion-practice-card { scroll-margin-top: 80px; min-width: 0; padding: 14px; border: 2px solid var(--line); border-radius: 14px; background: #fbfdfb; }
@@ -234,7 +230,7 @@
 .analog-unit .conversion-practice-card p { margin: 0; min-height: 1.6em; font-size: 16px; }
 .analog-unit .conversion-practice-return { margin-bottom: 0; font-size: 16px; }
 .analog-unit .conversion-practice-return a { color: var(--teal-dark); font-weight: 800; }
-.analog-unit :is(.conversion-step-controls button,.conversion-equations,.conversion-digit-face,.conversion-digit-face select,.conversion-lookup-scroll,.conversion-lookup summary,.conversion-lookup-digit,#base-converter select,.conversion-practice-card button):focus-visible { outline: 2px solid var(--teal-dark); outline-offset: 2px; }
+.analog-unit :is(.conversion-step-controls button,.conversion-equations,.conversion-weight-scroll,.conversion-weights .bit-switches button,.conversion-lookup-scroll,.conversion-lookup summary,.conversion-lookup-link,.conversion-lookup-digit,#base-converter select,.conversion-practice-card button):focus-visible { outline: 2px solid var(--teal-dark); outline-offset: 2px; }
 
 @media (prefers-reduced-motion: no-preference) {
   .analog-unit .conversion-reveal { animation: conversion-remainder-in .32s ease-out both; }
@@ -282,14 +278,12 @@
     grid-template-rows: auto;
   }
   .analog-unit .conversion-nibbles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .analog-unit .conversion-place-cards { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .analog-unit .conversion-practice-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 @media (max-width: 500px) {
   .analog-unit .conversion-division-flow strong { font-size: 18px; }
   .analog-unit .conversion-division-flow > div { padding-inline: 2px; }
-  .analog-unit .conversion-place-cards[data-extended='true'] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .analog-unit .conversion-nibble-bits small { font-size: 10px; }
   .analog-unit .converter-source { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .analog-unit .conversion-practice-grid { grid-template-columns: minmax(0, 1fr); }
