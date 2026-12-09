@@ -1,6 +1,6 @@
 'use client';
 import {useState,type CSSProperties} from 'react';
-import {Frame,Guide,Notice,Section,StepControls,Terms,useSteps} from './LessonParts';
+import {Frame,Guide,Notice,Section,StepControls,useSteps} from './LessonParts';
 
 type NodeId='client'|'dns'|'sender'|'r1'|'r2'|'r3'|'r4'|'r5'|'r6'|'target'|'reader';
 type Packet={destination:string;protocol:string;content:string;part?:string};
@@ -83,15 +83,19 @@ function Journey({kind,receive='IMAP',onReceive}:{kind:Kind;receive?:Receive;onR
  const select=(id:NodeId)=>setManualSelection({step:player.step,id});
  const arrived=kind==='web'?Math.max(0,...stages.slice(0,player.step+1).map(s=>s.arrived??0)):0;
  const prepareIndex=webStages.findIndex(s=>s.title==='3つの返事を用意');
- return <Frame id={kind==='web'?'web-journey':'mail-journey'} title={kind==='web'?'Webページはどう届く？':'メールはどう届き、どう読む？'} controls={<StepControls player={player} max={stages.length-1}/>}>
+ return <><Frame id={kind==='web'?'web-journey':'mail-journey'} title={kind==='web'?'Webページはどう届く？':'メールはどう届き、どう読む？'} controls={<StepControls player={player} max={stages.length-1}/>}>
  {kind==='mail'&&onReceive&&<div className="s03-mode is-inside" role="group" aria-label="メールの受信方法"><b>受信方法を選ぶ</b><button type="button" aria-pressed={receive==='POP'} onClick={()=>onReceive('POP')}>POP：PCへ取り込む</button><button type="button" aria-pressed={receive==='IMAP'} onClick={()=>onReceive('IMAP')}>IMAP：サーバに残す</button></div>}
- <div className="s03-stage"><div><small>いまの場面 · {player.step+1}/{stages.length}</small><h4>{stage.title}</h4></div><span className="s03-stage-type">{kind==='web'?'HTTPS とパケット':'SMTP → POP / IMAP'}</span></div>
+
  <Map kind={kind} receive={receive} stage={stage} step={player.step} selected={selected} onSelect={select} prepareIndex={prepareIndex} arrived={arrived}/>
+ <div className="s03-story">
+ <div className="s03-stage"><div><small>いまの場面 · {player.step+1}/{stages.length}</small><h4>{stage.title}</h4></div><span className="s03-stage-type">{kind==='web'?'HTTPS とパケット':'SMTP・POP・IMAP'}</span></div>
+  <Notice title={stage.title}>{stage.detail}</Notice>
+ </div></Frame>
  {kind==='mail'&&<details className="s03-mx-note"><summary>補足：MXとは？</summary><p>MXはDNSにある「そのドメインへのメールを受け取るサーバ名」の記録です。MX自体はIPアドレスではありません。サーバ名を調べた後、そのIPアドレスを調べて配送します。この図では教科書に合わせ、その名前解決をまとめて示しています。 <a href="https://www.rfc-editor.org/rfc/rfc6950.html" target="_blank" rel="noreferrer">技術資料</a></p></details>}
- <Notice title={stage.title}>{stage.detail}</Notice><p className="in-small">05-02の「隣へ尋ねて経路表を育てる」は仕組みを学ぶための模型です。ここでは経路が記録済みとして転送します。DNSの名前の記憶とルータの経路表は別です。図のHTTPS・SMTPの内容は学習用に見せています。</p></Frame>;
+ <p className="in-small">05-02の「隣へ尋ねて経路表を育てる」は仕組みを学ぶための模型です。ここでは経路が記録済みとして転送します。DNSの名前の記憶とルータの経路表は別です。図のHTTPS・SMTPの内容は学習用に見せています。</p></>;
 }
-export function WebLesson(){return <Section id="web" n={1} title="Webページが表示されるまで" blank="①〜⑥" page="p.136"><p className="in-lead">URLを入力してから画面にページが現れるまで、05-02で育てた経路表を使って追おう。</p><Journey kind="web"/><Guide mood="understood"><b>DNSが返したのは住所。<br/>ページを返すのはWebサーバだよ。</b><p>ルータは宛先IPで次を選びます。HTTPSはWebの要求と応答をTLSで保護し、データは下位層の仕組みで運ばれます。</p></Guide><Terms section={1}/></Section>}
+export function WebLesson(){return <Section id="web" n={1} title="Webページが表示されるまで" blank="①〜⑥" page="p.136"><p className="in-lead">第4層（アプリケーション層）のHTTPSを使います。URLを入力してから画面にページが現れるまで、05-02で育てた経路表を使って追おう。</p><Journey kind="web"/><Guide mood="understood"><b>DNSが返したのは住所。<br/>ページを返すのはWebサーバだよ。</b><p>ルータは宛先IPで次を選びます。HTTPSはWebの要求と応答をTLSで保護し、データは下位層の仕組みで運ばれます。</p></Guide></Section>}
 function MailJourney(){const [receive,setReceive]=useState<Receive>('POP');return <Journey key={receive} kind="mail" receive={receive} onReceive={setReceive}/>}
-export function MailLesson(){return <Section id="mail" n={2} title="メールはどう届き、どう読む？" blank="⑦〜⑨" page="p.137"><p className="in-lead">送信側サーバから受信側サーバまでの道を追い、最後の受信方法を切り替えて比べよう。</p><MailJourney/><Guide mood="understood"><b>SMTPは届ける役、<br/>POPとIMAPは読むときの役だよ。</b><p>メールは受信側サーバに届いてから、受信者の端末が取りに行きます。POPはダウンロード、IMAPはサーバ上での管理が中心です。</p></Guide><Terms section={2}/></Section>}
+export function MailLesson(){return <Section id="mail" n={2} title="メールはどう届き、どう読む？" blank="⑦〜⑨" page="p.137"><p className="in-lead">メールの送受信には第4層（アプリケーション層）の仕組みを使います。送信側サーバから受信側サーバまでの道を追い、最後の受信方法を切り替えて比べよう。</p><MailJourney/><Guide mood="understood"><b>SMTPは届ける役、<br/>POPとIMAPは読むときの役だよ。</b><p>メールは受信側サーバに届いてから、受信者の端末が取りに行きます。POPはダウンロード、IMAPはサーバ上での管理が中心です。</p></Guide></Section>}
 
 

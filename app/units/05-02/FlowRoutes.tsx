@@ -2,6 +2,7 @@
 import {useEffect,useState,type CSSProperties} from 'react';
 import {Section,Frame,Guide,Notice} from './Parts';
 import {RoutingExperience} from './RoutingExperience';
+import {Observation} from './Observation';
 
 const people=[{id:'A',name:'Aさん',wish:'メールを送る',to:'メールサーバ'},{id:'B',name:'Bさん',wish:'資料を印刷する',to:'プリンター'},{id:'C',name:'Cさん',wish:'Webページを見る',to:'Webサーバ'}] as const;
 const contents:Record<string,{text:string;direction:'out'|'back'}>={A1:{text:'宛先と件名',direction:'out'},A2:{text:'メール本文',direction:'out'},A3:{text:'受付の返事',direction:'back'},B1:{text:'印刷設定',direction:'out'},B2:{text:'印刷データ',direction:'out'},B3:{text:'完了の返事',direction:'back'},C1:{text:'ページ要求',direction:'out'},C2:{text:'HTML',direction:'back'},C3:{text:'画像',direction:'back'}};
@@ -29,9 +30,9 @@ function SharingScene({mode,onMode,attachment,onAttachment}:{mode:'circuit'|'pac
   </div>
   <div className="in-slots in-nine-slots">{slots.map((id,i)=><span key={id} className={i<arrived?`from-${id[0].toLowerCase()} ${i===arrived-1?'current-slot':''}`:'future-slot'}>{i<arrived?id:'·'}</span>)}</div>
   <div className="in-flow-outcomes"><div><b>Aさんがメールを終える</b><span>{attachment?'占有なら8番目 ／ 交代なら14番目':'占有なら3番目 ／ 交代なら7番目'}</span></div><div><b>B・Cが初めて送る</b><span>{attachment?'占有なら9・12番目 ／ 交代なら2・3番目':'占有なら4・7番目 ／ 交代なら2・3番目'}</span></div></div>
-  <Notice title={mode==='circuit'?'回線交換：使用後に回線を手放す':'パケット交換：箱ごとに交代'}>{moving&&active?`${active}「${contents[active].text}」が回線を移動中。着いてから相手側に残ります。`:step===max?`${max}個が順に到着。帰りのデータも同じ回線を逆向きに通りました。`:mode==='circuit'?focus?`${focus}さんが使用中。返事まで終えたら共通回線を次の人へ渡します。`:arrived===0?'3人が送るのを待っています。「次へ」でAさんの箱から流そう。':'前の人が回線を手放しました。「次へ」で次の人が使えます。':'共通回線を3人で共有し、送る箱を1個ずつ交代します。'}</Notice>
+  <Notice title={mode==='circuit'?'回線交換方式：使用後に回線を手放す':'パケット交換方式：箱ごとに交代'}>{moving&&active?`${active}「${contents[active].text}」が回線を移動中。着いてから相手側に残ります。`:step===max?`${max}個が順に到着。帰りのデータも同じ回線を逆向きに通りました。`:mode==='circuit'?focus?`${focus}さんが使用中。返事まで終えたら共通回線を次の人へ渡します。`:arrived===0?'3人が送るのを待っています。「次へ」でAさんの箱から流そう。':'前の人が回線を手放しました。「次へ」で次の人が使えます。':'共通回線を3人で共有し、送る箱を1個ずつ交代します。'}</Notice>
  </Frame>;
 }
 function Sharing(){const [mode,setMode]=useState<'circuit'|'packet'>('circuit'),[attachment,setAttachment]=useState(false);return <SharingScene key={`${mode}-${attachment}`} mode={mode} onMode={setMode} attachment={attachment} onAttachment={setAttachment}/>}
 
-export function FlowRoutes(){return <Section id="routes" n={6} title="回線を分け、次の道を選ぶ" blank="通信の比較" page="p.135"><p className="in-lead">3人の箱を同じ回線に流し、経路を調べる会話とWeb要求の道を追おう。</p><Sharing/><RoutingExperience/><Guide mood="understood"><b>番号が分かっても、届く道が必要。</b><p>DNSで名前から宛先IPを調べ、ルータは宛先IPと経路表を比べて次の道を選びます。</p></Guide></Section>}
+export function FlowRoutes(){return <Section id="routes" n={6} title="回線を分け、次の道を選ぶ" blank="インターネットでのデータ通信と経路" page="p.135"><p className="in-lead">3人の箱を同じ回線に流し、経路を調べる会話とWeb要求の道を追おう。</p><Sharing/><RoutingExperience/><Guide mood="understood"><b>番号が分かっても、届く道が必要。</b><p>DNSで名前から宛先IPを調べ、ルータは宛先IPと経路表を比べて次の道を選びます。</p></Guide><Observation/></Section>}

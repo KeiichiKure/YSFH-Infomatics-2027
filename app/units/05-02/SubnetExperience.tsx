@@ -2,7 +2,7 @@
 import {useEffect,useState,type MouseEvent} from 'react';
 import {createPortal} from 'react-dom';
 import {bits,ipv4Number,ipText,maskPrefix,subnet} from './model';
-import {Section,Frame,Terms,Details} from './Parts';
+import {Section,Frame,Details} from './Parts';
 
 function BitRow({label,value,prefix,onBit}:{label:string;value:number;prefix:number;onBit:(i:number,e:MouseEvent<HTMLButtonElement>)=>void}){
  return <div className="in-octet-row"><b>{label}</b><div className="in-octet-groups">{ipText(value).split('.').map((part,group)=><div className="in-octet-group" key={group}><strong>{part}<small>10進数</small></strong><div>{bits(Number(part)).split('').map((bit,j)=>{const i=group*8+j;return <button key={i} className={i<prefix?'network-bit':'host-bit'} onClick={e=>onBit(i,e)} aria-label={`${label}の左から${i+1}番目、現在${bit}`}>{bit}</button>})}</div></div>)}</div></div>;
@@ -14,7 +14,7 @@ export function SubnetExperience(){
  const flipIp=(bit:number)=>{if(!result)return;setIp(ipText((ipv4Number(result.ip)!^(2**(31-bit)))>>>0))};
  const flipMask=(bit:number,e:MouseEvent<HTMLButtonElement>)=>{if(prefix===null)return;const next=bit===prefix-1?prefix-1:bit===prefix?prefix+1:null;if(next===null||next<8||next>30){const rect=e.currentTarget.getBoundingClientRect();setBubble({x:Math.max(8,Math.min(rect.left,innerWidth-270)),y:Math.min(rect.bottom+8,innerHeight-92),message:'× できないよ。マスクの1は左から連続。境界のビットだけ動かせます。'});return}setMask(ipText((2**32-2**(32-next))>>>0));setBubble(null)};
  const gateway=result?result.first:'',deviceCount=result?Math.max(0,result.hosts-1):0;
- return <Section id="subnet" n={3} title="ipconfigの数字から、LANの範囲を見つける" blank="⑧・⑬・⑯〜⑱" page="pp.132–133">
+ return <Section id="subnet" n={3} title="ipconfigの数字から、LANの範囲を見つける" blank="⑧・⑬〜⑳" page="pp.132–133">
   <p className="in-lead">自分のIPv4とマスクを入れ、0・1を押して数値の変化を試そう。</p>
   <Frame id="subnet-lab" title="IPv4・マスクから計算"><div className="in-input-row"><label>IPv4 アドレス<input value={ip} onChange={e=>setIp(e.target.value)} inputMode="decimal" placeholder="192.168.1.120"/></label><label>サブネットマスク<input value={mask} onChange={e=>{setMask(e.target.value);setBubble(null)}} inputMode="decimal" placeholder="255.255.255.0"/></label></div>
    {!result?<p className="in-error" role="status">IPv4は0～255の4組、マスクは左から1が続く形で入力してね。この教材では /8～/30 を扱います。</p>:<>
@@ -27,6 +27,6 @@ export function SubnetExperience(){
     <Details title="発展：デフォルトゲートウェイとは？"><p>別のネットワークへ出るとき、端末が最初に送る<strong>ルータの出入り口</strong>です。この模型では候補の先頭 <code>{gateway}</code> をルータに設定したとします。これはANDで求めたネットワークアドレス <code>{result.network}</code> とは別の番号です。ゲートウェイは必ず先頭の番号とは限らず、実際の設定は <code>ipconfig /all</code> で確認します。</p><p>教科書の計算は<strong>{result.hosts.toLocaleString()}個</strong>。そのうちルータが1個を使うこの例では、PC・スマホなど<strong>ほかの機器は{deviceCount.toLocaleString()}個</strong>までが住所の候補です。</p></Details>
     <div className="in-wifi-task"><b>自宅のWi-Fiにつなぐと、何台まで住所を付けられる？</b><p>自宅のPCで <code>ipconfig /all</code> を見て、IPv4とマスクを上に入れよう。ホスト部が {result.hostBits} ビットなら 2<sup>{result.hostBits}</sup> − 2 = <strong>{result.hosts.toLocaleString()}個</strong>。ネットワークアドレスとブロードキャストアドレスの2個を除く、教科書と同じ計算です。</p><small>実際の接続可能台数は、ルータなどが使う住所や機器の性能・設定によって少なくなります。</small></div>
    </>}
-  </Frame>{bubble&&typeof document!=='undefined'&&createPortal(<div className="in-bit-error-bubble" style={{left:bubble.x,top:bubble.y}} role="alert">{bubble.message}</div>,document.body)}<Terms section={3}/>
+  </Frame>{bubble&&typeof document!=='undefined'&&createPortal(<div className="in-bit-error-bubble" style={{left:bubble.x,top:bubble.y}} role="alert">{bubble.message}</div>,document.body)}
  </Section>;
 }

@@ -1,0 +1,101 @@
+.network-course .u27-content { padding-block-end: 16px; }
+.network-course .u27-content :is(.in-section, .net-section) { padding-top: 0; scroll-margin-top: 78px; }
+.network-course .u27-content :is(.in-heading, .net-heading) h2,
+.network-course .u27-content .u27-section > h2 { font-size: var(--u27-section); line-height: 1.4; }
+.network-course .u27-content :is(.in-frame, .nx-frame) {
+  height: auto;
+  min-height: 0;
+  max-height: none;
+  margin-block: 22px;
+  overflow: clip;
+  scroll-margin-top: 78px;
+}
+.network-course .u27-content .nx-body { flex: initial; overflow: visible; }
+.network-course .u27-content :is(.in-frame, .nx-frame) > header { gap: 8px 14px; flex-wrap: wrap; }
+.network-course .u27-content :is(.in-frame, .nx-frame, .in-panel, .net-panel) h3 { font-size: var(--u27-heading); }
+.network-course .u27-content :is(.in-frame > .in-controls,.nx-frame > footer) {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  min-height: 0;
+  border-top: 1px solid var(--u27-line);
+  border-bottom: 0;
+}
+.network-course .u27-content :is(.nx-frame > footer, .in-controls, .in-counter) { font-size: var(--u27-control); }
+.network-course .u27-content :is(.in-controls, .nx-frame > footer, .nx-answer-grid, .in-input-row, .in-buttons, .in-quiz-options, .in-quiz-pager) :is(button, input:not([type='range']), select):not(.worksheet-term-trigger),
+.network-course .u27-content :is(.in-frame, .nx-frame) > header button:not(.worksheet-term-trigger) {
+  min-height: 44px;
+  font-size: var(--u27-control);
+}
+.network-course .u27-content :is(.in-lead, .net-lead, .in-guide p, .net-guide p, .in-body > p:not(.in-small), .in-panel > p:not(.in-small), .net-panel > p, .in-notice b, .in-notice p, .nx-status, .in-quiz-feedback) {
+  font-size: var(--u27-body);
+  line-height: 1.55;
+}
+.network-course .u27-content :is(.in-small, .net-small, .nx-footnote, .in-kicker small, .net-kicker p) { font-size: var(--u27-small); }
+.network-course .u27-content :is(.in-table, .in-table code, .net-panel table, .in-device b, .nx-server-list b) { font-size: var(--u27-control); }
+.network-course .u27-content :is(.in-device code, .in-route-rows small, .nx-server-list small, .in-link-label) { font-size: var(--u27-small); }
+.network-course .u27-course-support :is(.in-guide, .net-guide, .in-mission, .net-mission) { margin: 0; }
+.network-course .u27-course-support :is(.in-guide, .net-guide) {
+  grid-template-columns: 76px minmax(0, 1fr);
+  gap: 14px;
+  padding: 12px;
+}
+.network-course .u27-course-support :is(.in-guide, .net-guide) img { width: 76px; height: 86px; }
+.network-course .u27-course-support :is(.in-guide, .net-guide) > div { padding: 10px 13px; }
+.network-course .u27-content .u27-course-paths a { min-width: 0; padding: 12px 15px; }
+.network-course .u27-content .lesson-footer { margin-top: 36px; padding-top: 18px; font-size: var(--u27-small); }
+.network-course .u27-content :is(.in-frame, .nx-frame) :is(code, output) { overflow-wrap: anywhere; }
+.network-course .u27-content .in-notice p { overflow-wrap: anywhere; }
+.network-course .u27-content .s03-story { display: grid; min-width: 0; gap: 8px; align-content: start; }
+.network-course .u27-content .s03-story > :is(.s03-stage, .in-notice) { margin: 0; }
+.network-course .u27-content .s03-story .s03-stage-type { white-space: normal; }
+.network-course .u27-content .rg-dialogue p { font-size: var(--u27-body); }
+.network-course .u27-content .rg-packet small { font-size: var(--u27-small); }
+.network-course .u27-content .rg-packet b { font-size: var(--u27-control); }
+.network-course .u27-content .worksheet-term-trigger { min-height: 0; }
+.network-course .u27-content :is(.in-frame, .nx-frame) > header .worksheet-term-trigger { white-space: normal; }
+
+@media (min-width: 960px) {
+  .network-course .u27-content :is(#web-journey,#mail-journey,#napt-lab,#dns-lab,#policy-lab,#subnet-lab) > .in-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+    align-items: start;
+    gap: 8px 14px;
+  }
+  .network-course .u27-content :is(#web-journey,#mail-journey) > .in-body {
+    grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr);
+    padding: 12px 16px;
+  }
+  .network-course :is(#web-journey,#mail-journey) > header { padding-block: 8px; }
+  .network-course .u27-content :is(#web-journey,#mail-journey) > .in-controls { padding-block: 8px; }
+  .network-course #mail-journey .s03-mode { grid-column: 1 / -1; margin: 0; }
+  .network-course :is(#web-journey,#mail-journey) .s03-map { width: 100%; }
+  .network-course #napt-lab > .in-body { grid-template-areas: "switch switch" "intro intro" "stage packet" "stage mapping" "stage result" "note note"; }
+  .network-course #napt-lab .in-napt-switch { grid-area: switch; }
+  .network-course #napt-lab > .in-body > .in-small { grid-area: intro; margin: 0; }
+  .network-course #napt-lab .in-napt-stage { grid-area: stage; min-width: 0; }
+  .network-course #napt-lab .in-napt-packet-card { grid-area: packet; min-width: 0; margin: 0; }
+  .network-course #napt-lab .in-napt-mapping { grid-area: mapping; min-width: 0; margin: 0; }
+  .network-course #napt-lab > .in-body > .in-notice { grid-area: result; margin: 0; }
+  .network-course #napt-lab > .in-body > .in-details { grid-area: note; margin: 0; }
+  .network-course #dns-lab > .in-body > :is(.in-dns-question,.in-dns-stage-grid,.in-small) { grid-column: 1 / -1; margin-block: 0; }
+  .network-course #dns-lab > .in-body > :is(.in-dns-browser-result,.in-notice) { margin: 0; }
+  .network-course #policy-lab > .in-body { grid-template-areas: "layers layers" "notice notice" "examples prompt" "examples choices"; }
+  .network-course #policy-lab .s03-policy-layers { grid-area: layers; }
+  .network-course #policy-lab .in-notice { grid-area: notice; margin: 0; }
+  .network-course #policy-lab .s03-policy-examples { grid-area: examples; margin: 0; }
+  .network-course #policy-lab .in-body > .in-small { grid-area: prompt; margin: 0; }
+  .network-course #policy-lab .s03-choice { grid-area: choices; margin: 0; }
+  .network-course #subnet-lab > .in-body > :not(.in-calculation-path,.in-range-diagram) { grid-column: 1 / -1; }
+}
+
+@media (max-width: 700px) {
+  .network-course .u27-content :is(.in-frame, .nx-frame) > header { padding: 10px 12px; }
+  .network-course .u27-content :is(.in-controls, .nx-frame > footer) { display: flex; flex-wrap: wrap; gap: 6px; }
+  .network-course .u27-content :is(.in-controls, .nx-frame > footer) button { white-space: normal; }
+  .network-course .u27-content :is(.in-body, .nx-body) { min-width: 0; padding: 12px; }
+  .network-course .u27-content .in-table { table-layout: auto; }
+  .network-course .u27-content .in-table :is(th, td) { font-size: var(--u27-small); }
+  .network-course .u27-content .lesson-footer { gap: 12px; }
+  .network-course .u27-content .lesson-footer > div:last-child { justify-items: start; }
+}

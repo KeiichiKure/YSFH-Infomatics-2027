@@ -1,7 +1,7 @@
 'use client';
 import {useState} from 'react';
 import {dnsSteps,type DnsMode} from './model';
-import {Section,Frame,Terms,Details,Guide,Notice,usePlayer} from './Parts';
+import {Section,Frame,Details,Guide,Notice,usePlayer} from './Parts';
 
 const initialCache:Record<string,string>={'www.weather.example.jp':'198.51.100.20','www.library.example.jp':'198.51.100.21','www.club.example.jp':'198.51.100.22'};
 const cacheLabel=(name:string)=>name.includes('weather')?'天気':name.includes('library')?'図書館':name.includes('club')?'部活動':name.includes('festival')?'文化祭':name.replace('www.','');
@@ -36,5 +36,5 @@ export function DnsJourney(){
  const [cache,setCache]=useState(initialCache),[delegation,setDelegation]=useState<Delegation>('none'),[chosen,setChosen]=useState<Query>(queries[0]),[run,setRun]=useState<Run|null>(null);
  const begin=(query:Query)=>setRun({query,mode:query.ip?cache[query.name]?'warm':'cold':'missing',delegation});
  const resolved=(name:string,ip:string)=>setCache(c=>c[name]?c:{...c,[name]:ip});
- return <Section id="dns" n={5} title="名前から宛先へ、サーバをたどる" blank="㉓㉔" page="p.134"><p className="in-lead">記憶にある名前、初めての名前、つづり違いを選んで比べよう。</p><Journey chosen={chosen} run={run} cache={cache} delegation={delegation} onSelect={q=>{setChosen(q);setRun(null)}} onBegin={begin} onResolved={resolved} onReferral={level=>setDelegation(level)}/><Guide mood="understood"><b>同じ名前をもう一度調べると？</b><p>初回の最後まで進めたら、同じ名前をもう一度調べよう。今度はいつものDNSの記憶だけで答えが返ります。別の名前も、example.jpの担当DNSまで記憶していれば途中から調べられます。</p></Guide><Details title="DNS階層とのつながり"><p>この模型はルートDNS → .jpのDNS → example.jpの権威DNSという委任を設定しています。AレコードはIPv4、AAAAレコードはIPv6、MXレコードはメールの配送先に関係します。</p><p><a href="https://jprs.jp/faq/use/" target="_blank" rel="noreferrer">JPRS：example.jp は例示用の名前</a></p></Details><Terms section={5}/></Section>;
+ return <Section id="dns" n={5} title="名前から宛先へ、サーバをたどる" blank="㉓㉔" page="p.134"><p className="in-lead">記憶にある名前、初めての名前、つづり違いを選んで比べよう。</p><Journey chosen={chosen} run={run} cache={cache} delegation={delegation} onSelect={q=>{setChosen(q);setRun(null)}} onBegin={begin} onResolved={resolved} onReferral={level=>setDelegation(level)}/><Guide mood="understood"><b>同じ名前をもう一度調べると？</b><p>初回の最後まで進めたら、同じ名前をもう一度調べよう。今度はいつものDNSの記憶だけで答えが返ります。別の名前も、example.jpの担当DNSまで記憶していれば途中から調べられます。</p></Guide><Details title="DNS階層とのつながり"><p>この模型はルートDNS → .jpのDNS → example.jpの権威DNSという委任を設定しています。AレコードはIPv4、AAAAレコードはIPv6、MXレコードはメールの配送先に関係します。</p><p><a href="https://jprs.jp/faq/use/" target="_blank" rel="noreferrer">JPRS：example.jp は例示用の名前</a></p></Details></Section>;
 }

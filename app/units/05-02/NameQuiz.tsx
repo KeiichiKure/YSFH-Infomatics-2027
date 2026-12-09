@@ -1,6 +1,6 @@
 'use client';
 import {useState} from 'react';
-import {Section,Frame,Terms,Details,Guide} from './Parts';
+import {Section,Frame,Details,Guide} from './Parts';
 
 const questions=[
  {url:'https://www.kantei.go.jp/',q:'このURLが指す相手は？',options:['日本の政府機関のWebサイト','日本の学校のメールアドレス','海外の通販サイト'],correct:0,feedback:['go.jp は日本の政府機関向け。www はWeb用の名前です。','メールなら通常「利用者名@ドメイン名」の形。これはhttps://で始まるWebのURLです。','右端が.jpで、go.jp は日本の政府機関向け。海外の通販とは読み取れません。']},
@@ -33,6 +33,6 @@ export function NameQuiz(){
  const select=(i:number)=>{setAnswers(a=>a.map((v,j)=>j===number?i:v));if(i===item.correct)setPassed(a=>a.map((v,j)=>j===number?true:v))};
  return <Section id="names" n={4} title="いつものURL・メールを読み解く" blank="㉑㉒" page="p.133"><p className="in-lead">ブラウザのアドレス欄で見る文字列。右端や区切りから役割を予想しよう。</p>
   <Frame id="name-lab" title="住所から読み解く7問クイズ"><div className="in-quiz-pager"><span>{number+1} / {questions.length} 問 · 正解 {passed.filter(Boolean).length} 問</span><div>{questions.map((_,i)=><button key={i} aria-label={`${i+1}問目`} aria-pressed={number===i} onClick={()=>setNumber(i)}>{passed[i]?'✓':answers[i]===null?'○':'△'}</button>)}</div></div><div className="in-address-bar"><span aria-hidden="true">◀　▶　↻</span><code>{item.url}</code></div><h4 className="in-quiz-prompt">{item.q}</h4><div className="in-quiz-options">{item.options.map((choice,i)=><button key={choice} className={answer===i?(i===item.correct?'is-correct':'is-wrong'):''} aria-pressed={answer===i} onClick={()=>select(i)}><span>{'ABC'[i]}</span>{choice}</button>)}</div><div className={`in-name-reveal ${answer===null?'':answer===item.correct?'is-correct':'is-wrong'}`} role="status"><b>{answer===null?'選んで理由を確かめよう':answer===item.correct?'✓ 正解！':'もう一度。どこを読めば分かる？'}</b><p>{answer===null?'ドメインは右から、メールは @ の左右から読もう。':item.feedback[answer]}</p></div>{all&&<div className="in-quiz-win" role="status"><strong>🎉 全問正解！</strong><span className="in-celebration" aria-hidden="true">★ ✦ ✧ ★ ✦ ✧</span><p>URLを見ただけで分かることと、確認が必要なことを区別できたね。</p></div>}<div className="in-quiz-navigation"><button disabled={number===0} onClick={()=>setNumber(number-1)}>← 前の問題</button><button disabled={number===questions.length-1} onClick={()=>setNumber(number+1)}>次の問題 →</button></div></Frame>
-  <DomainLevelUp/><Guide mood="understood"><b>見慣れたアドレスにも手掛かりがある。</b><p>URLは末尾のドメイン、メールは@の右側を読もう。HTTPSだけで運営者の信頼性は決まりません。</p></Guide><Details title="ほかの名前と安全性"><p>jpは国別、com・orgは一般的なトップレベルドメインの例です。HTTPSは通信を暗号化しますが、偽サイトにも使えます。公式案内からリンクをたどり、綴りと運営者を確かめましょう。</p></Details><Terms section={4}/>
+  <DomainLevelUp/><Guide mood="understood"><b>見慣れたアドレスにも手掛かりがある。</b><p>URLではホストの完全な名前（FQDN）、メールでは@の右側にあるドメイン名を読もう。HTTPSだけで運営者の信頼性は決まりません。</p></Guide><Details title="ほかの名前と安全性"><p>jpは国別、com・orgは一般的なトップレベルドメインの例です。HTTPSは通信を暗号化しますが、偽サイトにも使えます。公式案内からリンクをたどり、綴りと運営者を確かめましょう。</p></Details>
  </Section>;
 }
