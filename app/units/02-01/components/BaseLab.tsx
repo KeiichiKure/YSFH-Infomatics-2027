@@ -10,7 +10,7 @@ const bases = [10, 2, 16] as const;
 const MAX_VALUE = 0xFFFFFFFF;
 const patterns = { 2: /^[01]+$/, 10: /^\d+$/, 16: /^[0-9a-fA-F]+$/ };
 const maxDigits = { 2: 32, 10: 10, 16: 8 };
-const examples = { 2: '11100011', 10: '120', 16: 'FD' };
+const examples = { 2: '1110000111', 10: '120', 16: 'FD' };
 
 function parseValue(input: string, base: Base) {
   const text = input.trim();
@@ -68,7 +68,7 @@ function PracticeCard({ problem, onExplain }: { problem: Problem; onExplain: (pr
 }
 
 export function BaseLab() {
-  const [draft, setDraft] = useState<Conversion>({ from: 10, input: '0', target: 2 });
+  const [draft, setDraft] = useState<Conversion>({ from: 10, input: examples[10], target: 2 });
   const [run, setRun] = useState<Run>();
   const [invalid, setInvalid] = useState(false);
   const runKey = useRef(0);
@@ -76,7 +76,9 @@ export function BaseLab() {
   const heading = useRef<HTMLHeadingElement>(null);
   const value = run ? parseValue(run.input, run.from) : null;
   const typedBits = run?.from === 16 ? run.input.trim().length * 4 : run?.from === 2 ? run.input.trim().length : 0;
-  const width = value === null ? 8 : Math.max(8, Math.ceil(Math.max(value.toString(2).length, typedBits) / 8) * 8);
+  const width = value === null ? 8 : run?.from === 2 && run.target === 10
+    ? Math.max(8, typedBits)
+    : Math.max(8, Math.ceil(Math.max(value.toString(2).length, typedBits) / 8) * 8);
 
   function editDraft(next: Conversion) {
     setDraft(next);
@@ -130,7 +132,7 @@ export function BaseLab() {
         <form className="converter-source" onSubmit={start} data-ready={!run}>
           <label><span>変換前の進法</span><select value={draft.from} onChange={event => {
             const from = Number(event.target.value) as Base;
-            editDraft({ from, input: '0', target: from === 10 ? 2 : 10 });
+            editDraft({ from, input: examples[from], target: from === 10 ? 2 : 10 });
           }}>{bases.map(base => <option key={base} value={base}>{base}進数</option>)}</select></label>
           <label className="converter-value"><span>{draft.from}進数の値</span><input value={draft.input} onChange={event => editDraft({ ...draft, input: event.target.value })} inputMode={draft.from === 16 ? 'text' : 'numeric'} placeholder={`例：${examples[draft.from]}`} aria-invalid={invalid} aria-describedby={!run ? 'conversion-start-guide' : undefined} autoComplete="off" /></label>
           <label><span>変換先の進法</span><select value={draft.target} onChange={event => editDraft({ ...draft, target: Number(event.target.value) as Base })}>{bases.filter(base => base !== draft.from).map(base => <option key={base} value={base}>{base}進数にする</option>)}</select></label>

@@ -161,7 +161,7 @@ export function ConversionIntro() {
   return (
     <aside className="conversion-coach conversion-intro" id="conversion-start-guide">
       <Image src={arithmeticMascot} alt="" sizes="72px" />
-      <div><b>演算装置くんと計算してみよう</b><p>そのまま「開始」を押すと0を変換できるよ。120など、好きな数に変えて試してみよう。</p></div>
+      <div><b>演算装置くんと計算してみよう</b><p>そのまま「開始」を押すと、入力欄の例で変換を試せるよ。好きな数に書き換えてもいいよ。</p></div>
     </aside>
   );
 }
@@ -468,9 +468,11 @@ function WeightCards({ digits, base, value, stage, onDigitChange }: {
     const number = Number.parseInt(digit, base);
     return { digit, index, power, weight, number, product: weight * number };
   });
-  const columnCount = Math.min(places.length, 8);
+  const columnCount = places.length <= 10 ? places.length : 8;
   const rows = Array.from({ length: Math.ceil(places.length / columnCount) }, (_, index) =>
     places.slice(index * columnCount, (index + 1) * columnCount));
+  const multiplicationStage = base === 16 ? 2 : 1;
+  const showAddends = stage >= multiplicationStage;
 
   return (
     <section className="conversion-weights" data-base={base} data-extended={rows.length > 1} aria-labelledby="conversion-weights-title">
@@ -493,17 +495,24 @@ function WeightCards({ digits, base, value, stage, onDigitChange }: {
                     <b>{digit}</b><small>16<sup>{power}</sup></small>
                   </div>)}
             </div>
-            {base === 16 && <div className="bit-aligned-grid bit-multiplication-row" data-waiting={stage === 0 || undefined}>
-              {row.map(({ weight, number }) => <span key={weight}><small>{number} × {weight}</small></span>)}
-            </div>}
+            {base === 16 && <>
+              <div className="bit-aligned-grid bit-multiplication-row conversion-digit-values" data-waiting={stage === 0 || undefined}>
+                {row.map(({ digit, number, power }) => <span key={power}>
+                  <b>{digit}</b><i aria-hidden="true">→</i><b>{number}</b><small>10進数</small>
+                </span>)}
+              </div>
+              <div className="bit-aligned-grid bit-multiplication-row" data-waiting={!showAddends || undefined}>
+                {row.map(({ weight, number }) => <span key={weight}><small>{number} × {weight}</small></span>)}
+              </div>
+            </>}
             <div className="bit-aligned-grid bit-addition-row">
-              {row.map(({ power, product, index }) => <span key={power} className={stage > 0 && product ? 'active' : 'inactive'}>
-                {stage > 0 ? product : '—'}{stage > 0 && index < places.length - 1 && <i>＋</i>}
+              {row.map(({ power, product, index }) => <span key={power} className={showAddends && product ? 'active' : 'inactive'}>
+                {showAddends ? product : '—'}{showAddends && index < places.length - 1 && <i>＋</i>}
               </span>)}
             </div>
           </div>)}
         </div>
-        <output className="bit-total"><i aria-hidden="true">＝</i><strong>{stage === 2 ? value : '—'}</strong><span>10進数</span></output>
+        <output className="bit-total"><i aria-hidden="true">＝</i><strong>{stage > multiplicationStage ? value : '—'}</strong><span>10進数</span></output>
       </div>
     </section>
   );
@@ -520,9 +529,14 @@ function RadixWalkthrough({ value, base, target, binary, hex, onDigitChange }: {
   const [index, setIndex] = useState(0);
   const [selection, setSelection] = useState<{ value: number }>();
   const weights = target === 10;
-  const max = weights ? 2 : base === 2 ? binaryToHexStepCount(hex.length) : 2 * hex.length;
   const raw = base === 2 ? value.toString(2) : '';
-  const weightMessages = ['まず、それぞれの数字と位の重みを見よう。', '各桁の数字に位の重みを掛けると、足す値が出るよ。', '各桁が表す値を全部足そう。合計が10進数だよ。'];
+  const weightMessages = [
+    'まず、それぞれの数字と位の重みを見よう。',
+    ...(base === 16 ? ['各桁の数字が表す値を、10進数で書こう。'] : []),
+    '各桁の値に位の重みを掛けると、足す値が出るよ。',
+    '各桁が表す値を全部足そう。合計が10進数だよ。',
+  ];
+  const max = weights ? weightMessages.length - 1 : base === 2 ? binaryToHexStepCount(hex.length) : 2 * hex.length;
   const message = weights ? weightMessages[index] : base === 2
     ? forwardMessage(index, binary, raw)
     : hexToBinaryMessage(index, hex, binary);
@@ -548,7 +562,7 @@ export function ConversionWalkthrough({ value, base, target, width, onDigitChang
   onDigitChange: (index: number, digit: string) => void;
 }) {
   const binary = value.toString(2).padStart(width, '0');
-  const hex = value.toString(16).toUpperCase().padStart(width / 4, '0');
+  const hex = value.toString(16).toUpperCase().padStart(Math.ceil(width / 4), '0');
 
   if (base === 10) return <DecimalWalkthrough value={value} target={target === 16 ? 16 : 2} binary={binary} hex={hex} />;
   return <RadixWalkthrough value={value} base={base} target={target} binary={binary} hex={hex} onDigitChange={onDigitChange} />;

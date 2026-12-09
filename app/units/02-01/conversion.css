@@ -210,6 +210,8 @@
 .analog-unit .conversion-weight-calculation :is(.bit-place-values,.bit-multiplication-row,.bit-addition-row) { overflow-wrap: anywhere; }
 .analog-unit .conversion-weight-calculation .bit-multiplication-row small { font-size: 14px; }
 .analog-unit .conversion-weight-calculation .bit-multiplication-row[data-waiting] { visibility: hidden; }
+.analog-unit .conversion-digit-values > span { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 2px 5px; }
+.analog-unit .conversion-digit-values > span > i { color: var(--teal-dark); font-style: normal; }
 .analog-unit .conversion-weight-row + .conversion-weight-row { margin-top: 14px; }
 .analog-unit .conversion-weights[data-base='16'] .conversion-weight-calculation {
   flex: 0 1 calc(var(--conversion-places) * 112px);
