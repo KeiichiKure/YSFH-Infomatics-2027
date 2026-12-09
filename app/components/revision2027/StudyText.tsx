@@ -1,4 +1,4 @@
-import { cloneElement, Fragment, isValidElement, type ReactNode } from 'react';
+import { Children, cloneElement, Fragment, isValidElement, type ReactNode } from 'react';
 import { WorksheetPopup, type WorksheetExcerpt } from './WorksheetPopup';
 
 const excluded = new Set([
@@ -33,10 +33,7 @@ export function createStudyHighlighter(
           : <mark className="u27-study-term" key={index}>{part}</mark>;
       });
     }
-    if (Array.isArray(node)) {
-      const children = node.map(markContent);
-      return children.some((child, index) => child !== node[index]) ? children : node;
-    }
+    if (Array.isArray(node)) return Children.map(node, markContent);
     if (!isValidElement<{ children?: ReactNode; 'aria-hidden'?: boolean | string }>(node)) return node;
     if (worksheet && (node.props['aria-hidden'] === true || node.props['aria-hidden'] === 'true')) return node;
     if (node.type !== Fragment && (typeof node.type !== 'string' || excluded.has(node.type))) return node;
