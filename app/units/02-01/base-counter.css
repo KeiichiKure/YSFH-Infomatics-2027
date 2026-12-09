@@ -230,6 +230,7 @@
 
 .base-table-scroll {
   --base-table-row-height: 30px;
+  position: relative;
   max-height: calc(34px + 11 * var(--base-table-row-height));
   overflow: auto;
   overflow-anchor: none;

@@ -64,7 +64,7 @@
 .analog-unit .lesson-nav li a:hover { background: #e6f0e3; }
 .analog-unit .nav-note { margin-top: 20px; }
 .analog-unit .lesson-shell { display: block; max-width: calc(var(--lesson-width) + 48px); padding-inline: 24px; }
-.analog-unit .lesson-content { width: 100%; max-width: none; padding: 36px 0 64px; }
+.analog-unit .lesson-content { width: 100%; max-width: none; padding: 36px 0 16px; }
 .analog-unit .learning-section { margin-top: 64px; scroll-margin-top: 80px; }
 .analog-unit .section-title-row { grid-template-columns: minmax(0, 1fr) 300px; gap: 24px; margin-bottom: 20px; }
 .analog-unit .section-title-row h2 { font-size: 36px; line-height: 1.4; }
