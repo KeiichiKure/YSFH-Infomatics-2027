@@ -35,11 +35,12 @@ function showWithin(scroller: HTMLElement | null, item: HTMLElement | null) {
   if (offset) scroller.scrollTo({ top: scroller.scrollTop + offset, behavior: 'instant' });
 }
 
-function HexToBinaryGroups({ binary, hex, stage, sourceDigits }: {
+function HexToBinaryGroups({ binary, hex, stage, sourceDigits, onLookup }: {
   binary: string;
   hex: string;
   stage: number;
   sourceDigits?: RefObject<HTMLSpanElement | null>;
+  onLookup: (value: number) => void;
 }) {
   const groups = binary.match(/.{4}/g) ?? [];
   const current = groups.length - Math.ceil(stage / 2);
@@ -70,7 +71,7 @@ function HexToBinaryGroups({ binary, hex, stage, sourceDigits }: {
     <section className="conversion-nibble-panel conversion-reverse-panel" aria-labelledby="conversion-nibble-title">
       <div className="conversion-group-heading">
         <h4 id="conversion-nibble-title">2進数の作り方</h4>
-        <span>16進数の1桁を4ビットに分け、同じ位置の枠に入れる。</span>
+        <span>1桁を4ビットに分けて下の枠へ。16進数の桁を押すと対応表を確認できます。</span>
       </div>
       <ol className="conversion-nibbles" data-pair={groups.length === 2} ref={cards}>
         {groups.map((group, index) => {
@@ -83,13 +84,16 @@ function HexToBinaryGroups({ binary, hex, stage, sourceDigits }: {
             <li key={place} data-current={active || undefined} ref={active ? source : undefined}>
               <div className="conversion-nibble-digit">
                 <span>右から{place}桁目</span>
-                <strong className="conversion-hex-source-slot">
+                <button type="button" className="conversion-hex-source-slot conversion-lookup-digit"
+                  data-activity-jump aria-controls="conversion-hex-lookup"
+                  aria-label={hex[index] + '（16進数）、右から' + place + '桁目を対応表で確認'}
+                  onClick={() => onLookup(amount)}>
                   <span className="conversion-rack-value">{hex[index]}</span>
                   {stage === 0 && sourceDigits && <span className="conversion-moving-copy" aria-hidden="true">{hex[index]}</span>}
-                </strong>
+                </button>
               </div>
               <div className="conversion-nibble-sum">
-                {revealed && <><b>{amount}＝</b><span>{amounts.join('＋')}</span></>}
+                {revealed && <><b>{amount}（10進数）＝</b><span>{amounts.join('＋')}</span></>}
               </div>
               <div className="conversion-nibble-bits">{[...group].map((bit, bitIndex) => (
                 <span key={bitIndex} data-one={revealed && bit === '1'}>
@@ -157,11 +161,12 @@ export function ConversionIntro() {
   );
 }
 
-function ForwardNibbles({ binary, raw, stage, sourceBits }: {
+function ForwardNibbles({ binary, raw, stage, sourceBits, onLookup }: {
   binary: string;
   raw: string;
   stage: number;
   sourceBits?: RefObject<HTMLSpanElement | null>;
+  onLookup: (value: number) => void;
 }) {
   const groups = binary.match(/.{4}/g) ?? [];
   const received = stage >= 2;
@@ -183,9 +188,9 @@ function ForwardNibbles({ binary, raw, stage, sourceBits }: {
     const source = sourceBits?.current ?? localSource.current;
     const bits = [...(source?.querySelectorAll<HTMLElement>('[data-answer-bit]') ?? [])];
     const slots = [...(rack.current?.querySelectorAll<HTMLElement>('.conversion-rack-slot') ?? [])];
-    const animations = slots.flatMap((slot, index) => animateIntoSlot(slot, bits[index], index * 24));
+    const animations = bits.flatMap((bit, index) => animateIntoSlot(slots[padding + index], bit, index * 24));
     return () => animations.forEach(animation => animation.cancel());
-  }, [stage, sourceBits]);
+  }, [stage, sourceBits, padding]);
 
   useLayoutEffect(() => {
     if (!finished) return;
@@ -199,30 +204,30 @@ function ForwardNibbles({ binary, raw, stage, sourceBits }: {
     <section className="conversion-nibble-panel conversion-forward-panel" aria-labelledby="conversion-forward-title">
       <div className="conversion-group-heading">
         <h4 id="conversion-forward-title">16進数の作り方</h4>
-        <span>右から4ビットずつ区切り、1組を16進数の1桁にする。</span>
+        <span>右から4ビットずつ区切る。</span>
       </div>
       {!sourceBits && <p className="conversion-inline-answer">元の2進数 <strong><span ref={localSource}>
         {[...raw].map((bit, index) => <span data-answer-bit key={index}>{bit}</span>)}
       </span></strong></p>}
       <div className="conversion-group-strip conversion-forward-strip" ref={rack} data-split={split} aria-label="16進数に変換する2進数">
         {groups.map((group, index) => {
-          if (!padded && (index + 1) * 4 <= padding) return null;
           const position = groups.length - index;
           const converted = finished || position < place || (position === place && phase === 3);
           return <span key={index} data-current={position === place && !finished || undefined}>
             <span className="conversion-rack-bits">
               {[...group].map((bit, offset) => {
                 const addedZero = index * 4 + offset < padding;
-                if (addedZero && !padded) return null;
-                return <b className="conversion-rack-slot" key={offset} data-padding={addedZero || undefined}>
-                  <span className="conversion-rack-value">{received ? bit : '·'}</span>
-                  {stage === 2 && <span className="conversion-moving-copy" aria-hidden="true">{bit}</span>}
+                return <b className="conversion-rack-slot" key={offset} data-padding={addedZero && padded || undefined}>
+                  <span className="conversion-rack-value">{(addedZero ? padded : received) ? bit : '·'}</span>
+                  {stage === 2 && !addedZero && <span className="conversion-moving-copy" aria-hidden="true">{bit}</span>}
                 </b>;
               })}
             </span>
-            {split && <b className="conversion-rack-hex" data-waiting={!converted || undefined}>
-              {converted ? digits[index] : '·'}
-            </b>}
+            {split && (converted ? <button type="button" className="conversion-rack-hex conversion-lookup-digit"
+              data-activity-jump aria-controls="conversion-hex-lookup"
+              aria-label={digits[index] + '（16進数）、右から' + position + '組目を対応表で確認'}
+              onClick={() => onLookup(Number.parseInt(group, 2))}>{digits[index]}</button>
+              : <span className="conversion-rack-hex conversion-lookup-digit" data-waiting aria-hidden="true">·</span>)}
           </span>;
         })}
       </div>
@@ -238,7 +243,13 @@ function ForwardNibbles({ binary, raw, stage, sourceBits }: {
           </span>)}
         </div>
         <div className="conversion-nibble-totals" data-waiting={phase < 2 || undefined}>
-          {phase >= 2 && <b className="conversion-reveal">＝{Number.parseInt(focusBits, 2)}（10進数）</b>}
+          {phase >= 2 && <>
+            <b className="conversion-reveal">＝{Number.parseInt(focusBits, 2)}（10進数）＝</b>
+            <button type="button" className="conversion-lookup-digit" data-activity-jump aria-controls="conversion-hex-lookup"
+              onClick={() => onLookup(Number.parseInt(focusBits, 2))}>
+              <span>{digits[groups.length - place]}（16進数）</span><small>対応表で確認</small>
+            </button>
+          </>}
         </div>
       </div>}
       {finished && <div className="conversion-final-answer">
@@ -255,8 +266,8 @@ function ForwardNibbles({ binary, raw, stage, sourceBits }: {
 }
 
 function forwardMessage(stage: number, binary: string, raw: string) {
-  if (stage < 2) return 'まず、2進数の答えを下の枠に移そう。';
-  if (stage === 2) return '2進数が枠に入ったね。この数字を、右から4ビットずつ区切ろう。';
+  if (stage < 2) return '上の2進数の答えを、下の枠の右端にそろえよう。';
+  if (stage === 2) return '右端にそろったね。右から4ビットずつ区切ろう。';
   if (stage === 3) return raw.length < binary.length
     ? '右から区切ったよ。左端で足りない桁には0を入れよう。'
     : '右から区切ったよ。どの組にも4ビットそろっているね。';
@@ -289,10 +300,11 @@ function animateCopy(token: HTMLElement | null, from: HTMLElement | null, to: HT
   ], { duration, delay, easing: 'ease-in-out' });
 }
 
-function animateIntoSlot(slot: HTMLElement, from: HTMLElement | undefined, delay: number) {
+function animateIntoSlot(slot: HTMLElement | undefined, from: HTMLElement | undefined, delay: number) {
+  if (!slot || !from) return [];
   const value = slot.querySelector<HTMLElement>('.conversion-rack-value');
   const copy = slot.querySelector<HTMLElement>('.conversion-moving-copy');
-  if (!from || !value || !copy) return [];
+  if (!value || !copy) return [];
   const flight = animateCopy(copy, from, slot, delay, groupCopyDuration);
   if (!flight) return [];
   const arrival = value.animate([{ opacity: 0 }, { opacity: 1 }], {
@@ -301,15 +313,32 @@ function animateIntoSlot(slot: HTMLElement, from: HTMLElement | undefined, delay
   return [flight, arrival];
 }
 
-function HexLookup() {
+function HexLookup({ selection }: { selection?: { value: number } }) {
+  const details = useRef<HTMLDetailsElement>(null);
+  const scroller = useRef<HTMLDivElement>(null);
+  const match = useRef<HTMLTableRowElement>(null);
+
+  useLayoutEffect(() => {
+    const panel = details.current;
+    const scroll = scroller.current;
+    const row = match.current;
+    if (!selection || !panel || !scroll || !row) return;
+    panel.open = true;
+    const box = scroll.getBoundingClientRect();
+    const line = row.getBoundingClientRect();
+    scroll.scrollTop += (line.top + line.bottom - box.top - box.bottom) / 2;
+    if (window.innerWidth <= 880) panel.scrollIntoView({ block: 'nearest' });
+  }, [selection]);
+
   return (
-    <details className="conversion-lookup">
+    <details className="conversion-lookup" id="conversion-hex-lookup" ref={details}>
       <summary><span>対応表を開く</span><span>対応表を閉じる</span></summary>
-      <div className="conversion-lookup-scroll" role="region" tabIndex={0} aria-label="2進数・10進数・16進数の対応表">
+      <div className="conversion-lookup-scroll" role="region" tabIndex={0} aria-label="2進数・10進数・16進数の対応表" ref={scroller}>
         <table aria-label="2進数・10進数・16進数の対応">
           <thead><tr><th scope="col">2進数</th><th scope="col">10進数</th><th scope="col">16進数</th></tr></thead>
           <tbody>{Array.from({ length: 17 }, (_, value) => (
-            <tr key={value} data-boundary={value === 16 || undefined}>
+            <tr key={value} data-boundary={value === 16 || undefined}
+              aria-current={selection?.value === value || undefined} ref={selection?.value === value ? match : undefined}>
               <td>{value.toString(2).padStart(4, '0')}</td><td>{value}</td><td>{value.toString(16).toUpperCase()}</td>
             </tr>
           ))}</tbody>
@@ -321,6 +350,7 @@ function HexLookup() {
 
 function DecimalWalkthrough({ value, target, binary, hex }: { value: number; target: 2 | 16; binary: string; hex: string }) {
   const [{ index, forward }, setProgress] = useState({ index: 0, forward: false });
+  const [selection, setSelection] = useState<{ value: number }>();
   const steps = divisionSteps(value, target);
   const length = steps.length;
   const divisionEnd = 2 * length - 1;
@@ -362,7 +392,7 @@ function DecimalWalkthrough({ value, target, binary, hex }: { value: number; tar
   if (solved) message = '商は ' + step.quotient + '、余りは ' + remainder + '。' +
     (step.quotient > 0 ? '次はこの商を使って割るよ。' : '商が0になったね。左の式の一番下から、余りを読もう。');
   if (read > 0 && read < length) message = '左の式から余り ' + raw.slice(-1) + ' を取って、答えの右に置こう。次は1行上だよ。';
-  if (read === length) message = '余りを下から並べると ' + raw + '。これが' + target + '進数だよ。この答えを使ってもう一方の進法に変えよう。';
+  if (read === length) message = target + '進数の答えが出たよ。この下で、もう一方の進法に変えよう。';
   if (groupStage > 0) message = reverse
     ? hexToBinaryMessage(groupStage - 1, hex, binary)
     : forwardMessage(groupStage, binary, raw);
@@ -396,10 +426,8 @@ function DecimalWalkthrough({ value, target, binary, hex }: { value: number; tar
             </ol>
           </section>
           <section className="conversion-nibble-panel conversion-answer-panel">
-            {!grouping && <>
-              <h4>式の余りを下から読む</h4>
-              <p>商が0になったら、左の式から余りを一つずつ取り、読んだ順に右へ並べます。</p>
-            </>}
+            <h4>式の余りを下から読む</h4>
+            <p>商が0になったら、式の余りを下から一つずつ、読んだ順に並べます。</p>
             <div className="conversion-built-bits">
               <span>{read === length ? target + '進数の答え' : '読み取った数字'}</span>
               <strong>
@@ -412,12 +440,12 @@ function DecimalWalkthrough({ value, target, binary, hex }: { value: number; tar
                 </> : '—'}</span>
               </strong>
             </div>
-            {grouping && <HexLookup />}
+            {grouping && (reverse
+              ? <HexToBinaryGroups binary={binary} hex={hex} stage={groupStage - 1} sourceDigits={answerBits} onLookup={value => setSelection({ value })} />
+              : <ForwardNibbles binary={binary} raw={raw} stage={groupStage} sourceBits={answerBits} onLookup={value => setSelection({ value })} />)}
           </section>
+          {grouping && <HexLookup selection={selection} />}
       </div>
-      {grouping && (reverse
-        ? <HexToBinaryGroups binary={binary} hex={hex} stage={groupStage - 1} sourceDigits={answerBits} />
-        : <ForwardNibbles binary={binary} raw={raw} stage={groupStage} sourceBits={answerBits} />)}
     </div>
   );
 }
@@ -471,6 +499,7 @@ function RadixWalkthrough({ value, base, target, binary, hex, onDigitChange }: {
   onDigitChange: (index: number, digit: string) => void;
 }) {
   const [index, setIndex] = useState(0);
+  const [selection, setSelection] = useState<{ value: number }>();
   const weights = target === 10;
   const max = weights ? 2 : base === 2 ? binaryToHexStepCount(hex.length) : 2 * hex.length;
   const raw = base === 2 ? value.toString(2) : '';
@@ -485,8 +514,9 @@ function RadixWalkthrough({ value, base, target, binary, hex, onDigitChange }: {
       <Coach message={message} />
       {weights
         ? <WeightCards digits={base === 2 ? binary : hex} base={base} value={value} stage={index} onDigitChange={onDigitChange} />
-        : base === 2 ? <ForwardNibbles binary={binary} raw={raw} stage={index} /> : <HexToBinaryGroups binary={binary} hex={hex} stage={index} />}
-      {!weights && <HexLookup />}
+        : base === 2 ? <ForwardNibbles binary={binary} raw={raw} stage={index} onLookup={value => setSelection({ value })} />
+          : <HexToBinaryGroups binary={binary} hex={hex} stage={index} onLookup={value => setSelection({ value })} />}
+      {!weights && <HexLookup selection={selection} />}
     </div>
   );
 }
