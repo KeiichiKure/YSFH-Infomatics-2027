@@ -1,3 +1,4 @@
+import { siteName } from '@/app/site-name';
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import thinking from '@/public/mascots/student-thinking.png';
@@ -11,7 +12,7 @@ import '@/app/components/revision2027/course.css';
 import '@/app/components/revision2027/network-course.css';
 import '@/app/components/revision2027/worksheet-popup.css';
 
-const title = '05-01 ネットワークとプロトコル｜2027年度改訂版・理数情報ラボ';
+const title = `05-01 ネットワークとプロトコル｜2027年度改訂版・${siteName}`;
 const description = 'LAN・サーバ・TCP/IP・ヘッダの働きを、接続とデータ転送の体験で学ぶ高校情報Ⅰの教材。';
 export const metadata: Metadata = { title, description, robots: { index: false, follow: false }, openGraph: { title, description, images: [] }, twitter: { title, description, images: [] } };
 

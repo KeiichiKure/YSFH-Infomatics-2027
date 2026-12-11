@@ -1,3 +1,4 @@
+import { siteName } from '@/app/site-name';
 import Image from 'next/image';
 import Link from 'next/link';
 import type { Metadata } from 'next';
@@ -14,7 +15,7 @@ import '@/app/components/revision2027/worksheet-popup.css';
 import './revision.css';
 
 export const metadata: Metadata = {
-  title: '02-02 情報のデジタル化｜2027年度改訂版・理数情報ラボ',
+  title: `02-02 情報のデジタル化｜2027年度改訂版・${siteName}`,
   description: '標本化・量子化・符号化、画像、動画、立体表現、データ量を操作しながら学ぶ教材',
   openGraph: { images: [] },
   twitter: { images: [] },
@@ -25,7 +26,7 @@ export default function DigitalizationUnit() {
   return (
     <main className="digital-unit">
       <RevisionLayout header={<header className="site-header unit-header">
-        <Link className="brand" href="/"><span className="brand-mark" aria-hidden="true">01</span><span>理数情報ラボ</span></Link>
+        <Link className="brand" href="/"><span className="brand-mark" aria-hidden="true">01</span><span>{siteName}</span></Link>
         <span className="lesson-progress">02-02 · 情報のデジタル化 · 教科書 pp.57–61</span>
       </header>} navigation={
         <nav className="lesson-nav" aria-label="単元内メニュー">
@@ -48,7 +49,7 @@ export default function DigitalizationUnit() {
           <ImageLab />
           <MotionLab />
           <DataSizeLab />
-          <footer className="lesson-footer"><div><b>理数情報ラボ</b><span>高校 情報Ⅰ · Web教材</span></div><p>プリントと教科書の学習順序に合わせ、図解と操作画面は本教材用に独自作成しています。</p><div><Link href="/third-party-notices.txt">第三者ライセンス</Link><Link href="/">単元一覧へ戻る ↑</Link></div></footer>
+          <footer className="lesson-footer"><div><b>{siteName}</b><span>高校 情報Ⅰ · Web教材</span></div><p>プリントと教科書の学習順序に合わせ、図解と操作画面は本教材用に独自作成しています。</p><div><Link href="/third-party-notices.txt">第三者ライセンス</Link><Link href="/">単元一覧へ戻る ↑</Link></div></footer>
       </RevisionLayout>
     </main>
   );

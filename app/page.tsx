@@ -1,12 +1,13 @@
+import { siteName } from '@/app/site-name';
 import Link from 'next/link';
 
 export default function Home() {
   return (
     <main>
       <header className="site-header">
-        <Link className="brand" href="/" aria-label="理数情報ホーム">
+        <Link className="brand" href="/" aria-label={siteName + ' ホーム'}>
           <span className="brand-mark" aria-hidden="true">01</span>
-          <span>理数情報ラボ</span>
+          <span>{siteName}</span>
         </Link>
         <span className="privacy-pill">ログイン不要</span>
       </header>

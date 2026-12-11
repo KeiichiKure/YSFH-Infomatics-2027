@@ -1,3 +1,4 @@
+import { siteName } from '@/app/site-name';
 import Image from 'next/image';
 import Link from 'next/link';
 import type { Metadata } from 'next';
@@ -14,7 +15,7 @@ import '@/app/components/revision2027/worksheet-popup.css';
 import './revision.css';
 
 export const metadata: Metadata = {
-  title: '02-03 データの圧縮｜2027年度改訂版・理数情報ラボ',
+  title: `02-03 データの圧縮｜2027年度改訂版・${siteName}`,
   description: '可逆・非可逆圧縮、圧縮率、圧縮方式と画像形式を操作しながら学ぶ教材',
   robots: { index: false, follow: false },
   openGraph: { images: [] },
@@ -26,7 +27,7 @@ export default function CompressionUnit() {
     <main className="compression-unit">
       <RevisionLayout header={
         <header className="site-header unit-header">
-          <Link className="brand" href="/"><span className="brand-mark" aria-hidden="true">01</span><span>理数情報ラボ</span></Link>
+          <Link className="brand" href="/"><span className="brand-mark" aria-hidden="true">01</span><span>{siteName}</span></Link>
           <span className="lesson-progress">02-03 · データの圧縮 · 教科書 pp.62–65</span>
         </header>
       } navigation={
@@ -60,7 +61,7 @@ export default function CompressionUnit() {
         <FormatsLab />
         <LosslessLab />
         <ImageCompressionLab />
-        <footer className="lesson-footer"><div><b>理数情報ラボ</b><span>高校 情報Ⅰ · Web教材</span></div><p>プリントと教科書の学習順序に合わせ、図解と操作画面は本教材用に独自作成しています。</p><div><Link href="/third-party-notices.txt">第三者ライセンス</Link><Link href="/">単元一覧へ戻る ↑</Link></div></footer>
+        <footer className="lesson-footer"><div><b>{siteName}</b><span>高校 情報Ⅰ · Web教材</span></div><p>プリントと教科書の学習順序に合わせ、図解と操作画面は本教材用に独自作成しています。</p><div><Link href="/third-party-notices.txt">第三者ライセンス</Link><Link href="/">単元一覧へ戻る ↑</Link></div></footer>
       </RevisionLayout>
     </main>
   );

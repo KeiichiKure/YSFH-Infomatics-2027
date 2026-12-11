@@ -1,3 +1,4 @@
+import { siteName } from '@/app/site-name';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { RevisionLayout } from './RevisionLayout';
@@ -16,7 +17,7 @@ type Props = {
 export function NetworkCourse({ unit, title, pages, print, sections, previous, footerNote, children }: Props) {
   return <RevisionLayout
     header={<header className="site-header unit-header">
-      <Link className="brand" href="/"><span className="brand-mark" aria-hidden="true">01</span><span>理数情報ラボ</span></Link>
+      <Link className="brand" href="/"><span className="brand-mark" aria-hidden="true">01</span><span>{siteName}</span></Link>
       <span className="lesson-progress">{unit} · 教科書 {pages}</span>
     </header>}
     navigation={<nav className="u27-course-menu" aria-label="単元内メニュー">
@@ -32,7 +33,7 @@ export function NetworkCourse({ unit, title, pages, print, sections, previous, f
   >
     {children}
     <footer className="lesson-footer">
-      <div><b>理数情報ラボ</b><span>高校 情報Ⅰ · {unit}</span></div>
+      <div><b>{siteName}</b><span>高校 情報Ⅰ · {unit}</span></div>
       <p>{footerNote}</p>
       <div><Link href="/third-party-notices.txt">第三者ライセンス</Link><Link href="/">単元一覧へ戻る ↑</Link></div>
     </footer>

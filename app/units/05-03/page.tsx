@@ -1,3 +1,4 @@
+import { siteName } from '@/app/site-name';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { NetworkCourse } from '@/app/components/revision2027/NetworkCourse';
@@ -13,7 +14,7 @@ import '@/app/components/revision2027/course.css';
 import '@/app/components/revision2027/network-course.css';
 import '@/app/components/revision2027/worksheet-popup.css';
 
-const title = '05-03 Webページとネットワークセキュリティ｜2027年度改訂版・理数情報ラボ';
+const title = `05-03 Webページとネットワークセキュリティ｜2027年度改訂版・${siteName}`;
 const description = 'Web閲覧・メール送受信の流れと、ネットワークセキュリティ、誤り検出をプリント09と連動して学ぶ教材。';
 export const metadata: Metadata = { title, description, robots: { index: false, follow: false }, openGraph: { title, description, images: [] }, twitter: { title, description, images: [] } };
 

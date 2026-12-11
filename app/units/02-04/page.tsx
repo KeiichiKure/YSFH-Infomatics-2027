@@ -1,3 +1,4 @@
+import { siteName } from '@/app/site-name';
 import type { Metadata } from 'next';
 import { RevisionLayout } from '@/app/components/revision2027/RevisionLayout';
 import { sections } from './components/lessonData';
@@ -17,14 +18,14 @@ import '@/app/components/revision2027/course.css';
 import './revision.css';
 
 const basePath = process.env.PAGES_BASE_PATH ?? '';
-const title = '02-04 コミュニケーションとメディア｜2027年度改訂版・理数情報ラボ';
+const title = `02-04 コミュニケーションとメディア｜2027年度改訂版・${siteName}`;
 const description = '時間・場所・人数の特性を活かし、通信の歴史・実データの分析・メールを体験する、プリント10連動教材。';
 export const metadata: Metadata = { title, description, robots: { index: false, follow: false }, openGraph: { title, description, images: [] }, twitter: { title, description, images: [] } };
 
 export default function CommunicationUnit() {
   return <main className="communication-unit"><a className="cm-skip" href="#time-place">学習内容へ進む</a>
     <RevisionLayout header={
-      <header className="site-header unit-header"><a className="brand" href={`${basePath}/`}><span className="brand-mark" aria-hidden="true">01</span><span>理数情報ラボ</span></a><span className="lesson-progress">02-04 · 教科書 pp.38–41</span></header>
+      <header className="site-header unit-header"><a className="brand" href={`${basePath}/`}><span className="brand-mark" aria-hidden="true">01</span><span>{siteName}</span></a><span className="lesson-progress">02-04 · 教科書 pp.38–41</span></header>
     } navigation={
       <nav className="lesson-nav u27-course-menu" aria-label="単元内メニュー"><a href={`${basePath}/`}>← 単元一覧</a><p>コミュニケーション<br />とメディア</p><small>教科書 第08節 pp.38–41<br />２学期プリント10</small><ol>{sections.map((s, i) => <li key={s.id}><a href={`#${s.id}`}><span>{i + 1}</span>{s.title}</a></li>)}</ol><aside className="nav-note"><b>投票は全クラスで共有</b><p>第1節の選択と理由は、投票先へ保存して匿名で共有します。他の体験は模擬画面です。</p></aside><a className="cm-previous" href={`${basePath}/units/02-03/`}>前の単元：データの圧縮</a></nav>
     }>
@@ -38,7 +39,7 @@ export default function CommunicationUnit() {
       <MediaImpactLab basePath={basePath} />
       <MailComposeLab />
       <MailVisibilityLab basePath={basePath} />
-      <footer className="lesson-footer"><div><b>理数情報ラボ</b><span>高校 情報Ⅰ · 02-04</span></div><p>教科書第08節・プリント10の学習順序に対応。説明・図・操作画面は本教材用に作成しています。</p><div><a href={`${basePath}/third-party-notices.txt`}>第三者ライセンス</a><a href={`${basePath}/`}>単元一覧へ戻る ↑</a></div></footer>
+      <footer className="lesson-footer"><div><b>{siteName}</b><span>高校 情報Ⅰ · 02-04</span></div><p>教科書第08節・プリント10の学習順序に対応。説明・図・操作画面は本教材用に作成しています。</p><div><a href={`${basePath}/third-party-notices.txt`}>第三者ライセンス</a><a href={`${basePath}/`}>単元一覧へ戻る ↑</a></div></footer>
     </RevisionLayout>
   </main>;
 }

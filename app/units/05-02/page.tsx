@@ -1,3 +1,4 @@
+import { siteName } from '@/app/site-name';
 import type { Metadata } from 'next';
 import { NetworkCourse } from '@/app/components/revision2027/NetworkCourse';
 import { sections } from './model';
@@ -19,7 +20,7 @@ import '@/app/components/revision2027/course.css';
 import '@/app/components/revision2027/network-course.css';
 import '@/app/components/revision2027/worksheet-popup.css';
 
-const title = '05-02 インターネットの仕組み｜2027年度改訂版・理数情報ラボ';
+const title = `05-02 インターネットの仕組み｜2027年度改訂版・${siteName}`;
 const description = 'IPアドレス・DHCP・NAPT・サブネット・DNS・回線共有・経路表を、プリント08と連動した体験で学ぶ高校情報Ⅰの教材。';
 export const metadata: Metadata = { title, description, robots: { index: false, follow: false }, openGraph: { title, description, images: [] }, twitter: { title, description, images: [] } };
 

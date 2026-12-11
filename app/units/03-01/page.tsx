@@ -1,3 +1,4 @@
+import { siteName } from '@/app/site-name';
 import Image from 'next/image';
 import Link from 'next/link';
 import type { Metadata } from 'next';
@@ -16,7 +17,7 @@ import '@/app/components/revision2027/foundation.css';
 import './revision.css';
 import '@/app/components/revision2027/worksheet-popup.css';
 
-const title = '03-01 ハードウェアとソフトウェア｜2027年度改訂版・理数情報ラボ';
+const title = `03-01 ハードウェアとソフトウェア｜2027年度改訂版・${siteName}`;
 const description = '機器・OS・アプリの協力を、接続、印刷、ファイル、IoTの模擬実験で学ぶ高校情報Ⅰの教材。';
 
 export const metadata: Metadata = {
@@ -29,7 +30,7 @@ export default function HardwareSoftwareUnit() {
   return <main className="hw-unit">
     <a className="hw-skip" href="#hardware">学習内容へ進む</a>
     <RevisionLayout
-      header={<header className="site-header unit-header"> <Link className="brand" href="/"><span className="brand-mark" aria-hidden="true">01</span><span>理数情報ラボ</span></Link> <span className="lesson-progress">03-01 · 教科書 pp.68–71</span> </header>}
+      header={<header className="site-header unit-header"> <Link className="brand" href="/"><span className="brand-mark" aria-hidden="true">01</span><span>{siteName}</span></Link> <span className="lesson-progress">03-01 · 教科書 pp.68–71</span> </header>}
       navigation={<nav className="u27-course-menu u27-foundation-menu" aria-label="単元内メニュー">
         <Link href="/">← 単元一覧</Link>
         <p>ハードウェアとソフトウェア</p>
@@ -53,7 +54,7 @@ export default function HardwareSoftwareUnit() {
       <SoftwareLab />
       <OsPurposeLab />
       <IoTLab />
-      <footer className="lesson-footer"><div><b>理数情報ラボ</b><span>高校 情報Ⅰ · 03-01</span></div><p>プリントと教科書の学習順序に合わせ、説明・図解・操作画面は本教材用に独自作成しています。</p><div><Link href="/third-party-notices.txt">第三者ライセンス</Link><Link href="/">単元一覧へ戻る ↑</Link></div></footer>
+      <footer className="lesson-footer"><div><b>{siteName}</b><span>高校 情報Ⅰ · 03-01</span></div><p>プリントと教科書の学習順序に合わせ、説明・図解・操作画面は本教材用に独自作成しています。</p><div><Link href="/third-party-notices.txt">第三者ライセンス</Link><Link href="/">単元一覧へ戻る ↑</Link></div></footer>
     </RevisionLayout>
   </main>;
 }

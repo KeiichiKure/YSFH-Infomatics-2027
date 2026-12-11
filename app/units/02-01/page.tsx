@@ -1,3 +1,4 @@
+import { siteName } from '@/app/site-name';
 import Link from 'next/link';
 import Image from 'next/image';
 import thinkingMascot from '@/public/mascots/student-thinking.png';
@@ -12,7 +13,7 @@ import '@/app/components/revision2027/worksheet-popup.css';
 import './revision.css';
 
 export const metadata: Metadata = {
-  title: '02-01 アナログとデジタル｜2027年度改訂版・理数情報ラボ',
+  title: `02-01 アナログとデジタル｜2027年度改訂版・${siteName}`,
   robots: { index: false, follow: false },
 };
 
@@ -22,7 +23,7 @@ export default function AnalogDigitalUnit() {
       <header className="site-header unit-header">
         <Link className="brand" href="/">
           <span className="brand-mark" aria-hidden="true">01</span>
-          <span>理数情報ラボ</span>
+          <span>{siteName}</span>
         </Link>
         <span className="lesson-progress">02-01 · アナログとデジタル · 教科書 pp.54–56</span>
       </header>
@@ -67,7 +68,7 @@ export default function AnalogDigitalUnit() {
           <CharacterLab />
 
           <footer className="lesson-footer">
-            <div><b>理数情報ラボ</b><span>高校 情報Ⅰ · Web教材</span></div>
+            <div><b>{siteName}</b><span>高校 情報Ⅰ · Web教材</span></div>
             <p>図解と操作画面は本教材用に独自作成しています。規格に関する補足はUnicode Standard、JIS・SIの一般的な規格情報に基づきます。</p>
             <div><Link href="/third-party-notices.txt">第三者ライセンス</Link><Link href="/">← 単元一覧へ戻る</Link></div>
           </footer>

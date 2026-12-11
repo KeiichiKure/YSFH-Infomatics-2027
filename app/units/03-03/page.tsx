@@ -1,3 +1,4 @@
+import { siteName } from '@/app/site-name';
 import Image from 'next/image';
 import Link from 'next/link';
 import type { Metadata } from 'next';
@@ -16,7 +17,7 @@ import '@/app/components/revision2027/foundation.css';
 import './revision.css';
 import '@/app/components/revision2027/worksheet-popup.css';
 
-const title = '03-03 論理回路と論理演算｜2027年度改訂版・理数情報ラボ';
+const title = `03-03 論理回路と論理演算｜2027年度改訂版・${siteName}`;
 const description = '論理回路、真理値表、半加算回路、論理演算を、スイッチとビット操作で学ぶ高校情報Ⅰの教材。';
 
 export const metadata: Metadata = {
@@ -30,7 +31,7 @@ export default function LogicCircuitUnit() {
   return <main className="logic-unit">
     <a className="logic-skip" href="#gates">学習内容へ進む</a>
     <RevisionLayout
-      header={<header className="site-header unit-header"><Link className="brand" href="/"><span className="brand-mark" aria-hidden="true">01</span><span>理数情報ラボ</span></Link><span className="lesson-progress">03-03 · 教科書 pp.76–79</span></header>}
+      header={<header className="site-header unit-header"><Link className="brand" href="/"><span className="brand-mark" aria-hidden="true">01</span><span>{siteName}</span></Link><span className="lesson-progress">03-03 · 教科書 pp.76–79</span></header>}
       navigation={<nav className="u27-course-menu u27-foundation-menu" aria-label="単元内メニュー">
         <Link href="/">← 単元一覧</Link>
         <p>論理回路と論理演算</p>
@@ -54,7 +55,7 @@ export default function LogicCircuitUnit() {
       <CircuitCombinationLab />
       <AdderLab />
       <BitwiseLab />
-      <footer className="lesson-footer"><div><b>理数情報ラボ</b><span>高校 情報Ⅰ · 03-03</span></div><p>プリントと教科書の学習順序に合わせ、説明・回路図・操作画面は本教材用に独自作成しています。</p><div><Link href="/third-party-notices.txt">第三者ライセンス</Link><Link href="/">単元一覧へ戻る ↑</Link></div></footer>
+      <footer className="lesson-footer"><div><b>{siteName}</b><span>高校 情報Ⅰ · 03-03</span></div><p>プリントと教科書の学習順序に合わせ、説明・回路図・操作画面は本教材用に独自作成しています。</p><div><Link href="/third-party-notices.txt">第三者ライセンス</Link><Link href="/">単元一覧へ戻る ↑</Link></div></footer>
     </RevisionLayout>
   </main>;
 }

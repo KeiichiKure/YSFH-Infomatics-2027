@@ -1,3 +1,4 @@
+import { siteName } from '@/app/site-name';
 import type {Metadata} from 'next';
 import { RevisionLayout } from '@/app/components/revision2027/RevisionLayout';
 import {sections} from './components/lessonData';
@@ -14,12 +15,12 @@ import '@/app/components/revision2027/worksheet-popup.css';
 import '@/app/components/revision2027/course.css';
 import './revision.css';
 const basePath=process.env.PAGES_BASE_PATH??'';
-const title='02-05 情報デザイン｜2027年度改訂版・理数情報ラボ';
+const title=`02-05 情報デザイン｜2027年度改訂版・${siteName}`;
 const description='可視化・構造化・抽象化を、ポスター・グラフ・案内図の具体例から理解するプリント11連動教材。';
 export const metadata:Metadata={title,description,robots:{index:false,follow:false},openGraph:{title,description,images:[]},twitter:{title,description,images:[]}};
 export default function InformationDesignUnit(){return <main className="information-design-unit"><a className="id-skip" href="#design-purpose">学習内容へ進む</a>
     <RevisionLayout header={
-      <header className="site-header unit-header"><a className="brand" href={`${basePath}/`}><span className="brand-mark" aria-hidden="true">01</span><span>理数情報ラボ</span></a><span className="lesson-progress">02-05 · 教科書 pp.42–47</span></header>
+      <header className="site-header unit-header"><a className="brand" href={`${basePath}/`}><span className="brand-mark" aria-hidden="true">01</span><span>{siteName}</span></a><span className="lesson-progress">02-05 · 教科書 pp.42–47</span></header>
     } navigation={
       <nav className="lesson-nav u27-course-menu" aria-label="単元内メニュー"><a href={`${basePath}/`}>← 単元一覧</a><p>情報デザイン</p><small>教科書 第09節 pp.42–47<br/>２学期プリント11</small><ol>{sections.map((s,i)=><li key={s.id}><a href={`#${s.id}`}><span>{i+1}</span>{s.title}</a></li>)}</ol><aside className="nav-note"><b>受け手から考えよう</b><p>理解できる？ 利用できる？<br/>次の行動が分かる？</p></aside><div className="id-class-plan"><b>3時間の学び</b><span>1時間目：情報デザイン・可視化</span><span>2時間目：構造化</span><span>3時間目：抽象化・受け手の工夫</span></div><a className="id-text-link" href={`${basePath}/units/02-04/`}>前の単元：コミュニケーションとメディア</a></nav>
     }>
@@ -32,6 +33,6 @@ export default function InformationDesignUnit(){return <main className="informat
       <FrameworksLab/>
       <AbstractionLab/>
       <UniversalDesignLab/>
-      <footer className="lesson-footer"><div><b>理数情報ラボ</b><span>高校 情報Ⅰ · 02-05</span></div><p>教科書第09節・プリント11に対応。実データ・指摘事例の原資料へのリンクと、教材用の生成図・模式図を掲載しています。</p><div><a href={`${basePath}/third-party-notices.txt`}>第三者ライセンス</a><a href={`${basePath}/`}>単元一覧へ戻る ↑</a></div></footer>
+      <footer className="lesson-footer"><div><b>{siteName}</b><span>高校 情報Ⅰ · 02-05</span></div><p>教科書第09節・プリント11に対応。実データ・指摘事例の原資料へのリンクと、教材用の生成図・模式図を掲載しています。</p><div><a href={`${basePath}/third-party-notices.txt`}>第三者ライセンス</a><a href={`${basePath}/`}>単元一覧へ戻る ↑</a></div></footer>
     </RevisionLayout>
   </main>;}
