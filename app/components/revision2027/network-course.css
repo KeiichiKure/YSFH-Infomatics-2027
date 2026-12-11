@@ -46,9 +46,6 @@
 .network-course .u27-content .lesson-footer { margin-top: 36px; padding-top: 18px; font-size: var(--u27-small); }
 .network-course .u27-content :is(.in-frame, .nx-frame) :is(code, output) { overflow-wrap: anywhere; }
 .network-course .u27-content .in-notice p { overflow-wrap: anywhere; }
-.network-course .u27-content .s03-story { display: grid; min-width: 0; gap: 8px; align-content: start; }
-.network-course .u27-content .s03-story > :is(.s03-stage, .in-notice) { margin: 0; }
-.network-course .u27-content .s03-story .s03-stage-type { white-space: normal; }
 .network-course .u27-content .rg-dialogue p { font-size: var(--u27-body); }
 .network-course .u27-content .rg-packet small { font-size: var(--u27-small); }
 .network-course .u27-content .rg-packet b { font-size: var(--u27-control); }
@@ -56,20 +53,12 @@
 .network-course .u27-content :is(.in-frame, .nx-frame) > header .worksheet-term-trigger { white-space: normal; }
 
 @media (min-width: 960px) {
-  .network-course .u27-content :is(#web-journey,#mail-journey,#napt-lab,#dns-lab,#policy-lab,#subnet-lab) > .in-body {
+  .network-course .u27-content :is(#napt-lab,#dns-lab,#policy-lab,#subnet-lab) > .in-body {
     display: grid;
     grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
     align-items: start;
     gap: 8px 14px;
   }
-  .network-course .u27-content :is(#web-journey,#mail-journey) > .in-body {
-    grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr);
-    padding: 12px 16px;
-  }
-  .network-course :is(#web-journey,#mail-journey) > header { padding-block: 8px; }
-  .network-course .u27-content :is(#web-journey,#mail-journey) > .in-controls { padding-block: 8px; }
-  .network-course #mail-journey .s03-mode { grid-column: 1 / -1; margin: 0; }
-  .network-course :is(#web-journey,#mail-journey) .s03-map { width: 100%; }
   .network-course #napt-lab > .in-body { grid-template-areas: "switch switch" "intro intro" "stage packet" "stage mapping" "stage result" "note note"; }
   .network-course #napt-lab .in-napt-switch { grid-area: switch; }
   .network-course #napt-lab > .in-body > .in-small { grid-area: intro; margin: 0; }

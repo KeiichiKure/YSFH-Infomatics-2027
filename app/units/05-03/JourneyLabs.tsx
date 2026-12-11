@@ -1,6 +1,6 @@
 'use client';
 import {useState,type CSSProperties} from 'react';
-import {Frame,Guide,Notice,Section,StepControls,useSteps} from './LessonParts';
+import {Frame,Guide,Section,StepControls,useSteps} from './LessonParts';
 
 type NodeId='client'|'dns'|'sender'|'r1'|'r2'|'r3'|'r4'|'r5'|'r6'|'target'|'reader';
 type Packet={destination:string;protocol:string;content:string;part?:string};
@@ -49,7 +49,7 @@ function mailStages(receive:Receive):Stage[]{return [
 ]}
 
 const positions:Record<NodeId,{x:number;y:number}>={
- client:{x:8,y:55},dns:{x:25,y:16},sender:{x:25,y:55},r1:{x:47,y:55},r2:{x:61,y:22},r3:{x:61,y:65},r4:{x:74,y:13},r5:{x:74,y:42},r6:{x:74,y:65},target:{x:88,y:43},reader:{x:88,y:12},
+ client:{x:10,y:55},dns:{x:27,y:18},sender:{x:30,y:55},r1:{x:46,y:55},r2:{x:59,y:23},r3:{x:59,y:77},r4:{x:73,y:16},r5:{x:73,y:46},r6:{x:73,y:77},target:{x:89,y:47},reader:{x:89,y:16},
 };
 const webLinks:[NodeId,NodeId][]=[['client','dns'],['client','r1'],['r1','r2'],['r1','r3'],['r2','r4'],['r2','r5'],['r3','r5'],['r3','r6'],['r4','target']];
 const mailLinks:[NodeId,NodeId][]=[['client','sender'],['sender','dns'],['sender','r1'],['r1','r2'],['r1','r3'],['r2','r4'],['r2','r5'],['r3','r5'],['r3','r6'],['r6','target'],['target','reader']];
@@ -63,12 +63,13 @@ function Map({kind,receive,stage,step,selected,onSelect,prepareIndex,arrived}:{k
  const name=(id:NodeId)=>nodes.find(node=>node.id===id)?.label??id;
  const packet=stage.packet;
  const held=stage.heldAt?positions[stage.heldAt]:null;
- const packetLane=kind==='mail'?'calc(100% - 105px)':'calc(100% - 88px)';
- return <><div className={`s03-map ${kind==='mail'?'is-mail':''}`} aria-label="経路と通信の図"><div className="s03-network">
+
+ return <><div className={`s03-map ${kind==='mail'?'is-mail':''}`} aria-label="経路と通信の図"><div className="s03-network"><div className="s03-topology">
   <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">{links.map(([a,b])=><line key={`${a}-${b}`} x1={positions[a].x} y1={positions[a].y} x2={positions[b].x} y2={positions[b].y} className="s03-link"/>)}{start&&end&&<line key={`${step}-${stage.from}-${stage.to}`} x1={start.x} y1={start.y} x2={end.x} y2={end.y} className="s03-active-line"/>}</svg>
   {nodes.map(({id,label,subtitle,ip})=>{const p=positions[id],classes=`s03-node ${id===stage.actor?'is-actor':''} ${id===selected?'is-selected':''} ${routerIds.includes(id)?'is-router':''}`;return routerIds.includes(id)?<button key={id} type="button" className={classes} style={{left:`${p.x}%`,top:`${p.y}%`}} onClick={()=>onSelect(id)} aria-label={`${label}の経路表を表示`}>{label}</button>:<div key={id} className={classes} style={{left:`${p.x}%`,top:`${p.y}%`}}>{subtitle?<><strong className="s03-node-service">{label}</strong><span>{subtitle}</span></>:label}{ip&&<small>IP {ip}</small>}</div>})}
-  {((start&&end)||held)&&<div key={`${step}-${stage.payload}-${packet?.part}`} className={`s03-moving ${packet?'has-packet':''} ${held?'is-held':''}`} style={{left:`clamp(76px, ${held?.x??start?.x}%, calc(100% - 76px))`,top:packet?packetLane:`${held?.y??start?.y}%`,'--end-x':`clamp(76px, ${end?.x??held?.x}%, calc(100% - 76px))`,'--end-y':packet?packetLane:`${end?.y??held?.y}%`} as CSSProperties}>{packet?<><b>宛先IP {packet.destination}</b><b>{packet.protocol}</b><span>{packet.part&&`${packet.part} `}{packet.content}</span></>:<span>{stage.payload}</span>}</div>}
- </div><aside className="s03-map-side"><RouteTable kind={kind} selected={selected} destination={kind==='web'&&step>=prepareIndex?'192.0.2.10':packet?.destination}/>{kind==='web'&&step>=prepareIndex&&<ServerPackets step={step} prepareIndex={prepareIndex} arrived={arrived}/ >}{kind==='mail'&&<MailMailbox step={step} receive={receive}/>}</aside></div><div className="s03-mobile-route"><b>{start&&end?`${name(stage.from!)} → ${name(stage.to!)}`:stage.heldAt?`${name(stage.heldAt)}で宛先を確認`:`いま動く：${name(stage.actor)}`}</b><span key={`${step}-${stage.payload}-${packet?.part}`}>{packet?`宛先IP ${packet.destination} ／ ${packet.protocol} ／ ${packet.part??''} ${packet.content}`:stage.payload??'経路表と画面の状態を確認'}</span></div><div className="s03-mobile-map-state">{kind==='web'&&step>=prepareIndex&&<ServerPackets step={step} prepareIndex={prepareIndex} arrived={arrived}/ >}{kind==='mail'&&<MailMailbox step={step} receive={receive}/>}<RouteTable kind={kind} selected={selected} destination={kind==='web'&&step>=prepareIndex?'192.0.2.10':packet?.destination}/></div></>;
+  </div><div className="s03-packet-lane">
+  {((start&&end)||held)&&<div key={`${step}-${stage.payload}-${packet?.part}`} className={`s03-moving ${packet?'has-packet':''} ${held?'is-held':''}`} style={{left:`clamp(120px, ${held?.x??start?.x}%, calc(100% - 120px))`,'--end-x':`clamp(120px, ${end?.x??held?.x}%, calc(100% - 120px))`} as CSSProperties}>{packet?<><b>宛先IP {packet.destination}</b><b>{packet.protocol}</b><span>{packet.part&&`${packet.part} `}{packet.content}</span></>:<span>{stage.payload}</span>}</div>}
+ </div></div><aside className="s03-map-side"><RouteTable kind={kind} selected={selected} destination={kind==='web'&&step>=prepareIndex?'192.0.2.10':packet?.destination}/>{kind==='web'&&step>=prepareIndex&&<ServerPackets step={step} prepareIndex={prepareIndex} arrived={arrived}/ >}{kind==='mail'&&<MailMailbox step={step} receive={receive}/>}</aside></div><div className="s03-mobile-route"><b>{start&&end?`${name(stage.from!)} → ${name(stage.to!)}`:stage.heldAt?`${name(stage.heldAt)}で宛先を確認`:`いま動く：${name(stage.actor)}`}</b><span key={`${step}-${stage.payload}-${packet?.part}`}>{packet?`宛先IP ${packet.destination} ／ ${packet.protocol} ／ ${packet.part??''} ${packet.content}`:stage.payload??'経路表と画面の状態を確認'}</span></div><div className="s03-mobile-map-state">{kind==='web'&&step>=prepareIndex&&<ServerPackets step={step} prepareIndex={prepareIndex} arrived={arrived}/ >}{kind==='mail'&&<MailMailbox step={step} receive={receive}/>}<RouteTable kind={kind} selected={selected} destination={kind==='web'&&step>=prepareIndex?'192.0.2.10':packet?.destination}/></div></>;
 }
 function RouteTable({kind,selected,destination}:{kind:Kind;selected:NodeId;destination?:string}){
  const web:Record<string,string>={r1:'R2',r2:'R4',r3:'この模型では行なし',r4:'Webサーバへ直結',r5:'この模型では行なし',r6:'この模型では行なし'};
@@ -86,11 +87,12 @@ function Journey({kind,receive='IMAP',onReceive}:{kind:Kind;receive?:Receive;onR
  return <><Frame id={kind==='web'?'web-journey':'mail-journey'} title={kind==='web'?'Webページはどう届く？':'メールはどう届き、どう読む？'} controls={<StepControls player={player} max={stages.length-1}/>}>
  {kind==='mail'&&onReceive&&<div className="s03-mode is-inside" role="group" aria-label="メールの受信方法"><b>受信方法を選ぶ</b><button type="button" aria-pressed={receive==='POP'} onClick={()=>onReceive('POP')}>POP：PCへ取り込む</button><button type="button" aria-pressed={receive==='IMAP'} onClick={()=>onReceive('IMAP')}>IMAP：サーバに残す</button></div>}
 
- <Map kind={kind} receive={receive} stage={stage} step={player.step} selected={selected} onSelect={select} prepareIndex={prepareIndex} arrived={arrived}/>
  <div className="s03-story">
- <div className="s03-stage"><div><small>いまの場面 · {player.step+1}/{stages.length}</small><h4>{stage.title}</h4></div><span className="s03-stage-type">{kind==='web'?'HTTPS とパケット':'SMTP・POP・IMAP'}</span></div>
-  <Notice title={stage.title}>{stage.detail}</Notice>
- </div></Frame>
+  <div className="s03-stage"><div><small>いまの場面 · {player.step+1}/{stages.length}</small><h4>{stage.title}</h4></div><span className="s03-stage-type">{kind==='web'?'HTTPS とパケット':'SMTP・POP・IMAP'}</span></div>
+  <div className="in-notice" role="status"><p>{stage.detail}</p></div>
+ </div>
+ <Map kind={kind} receive={receive} stage={stage} step={player.step} selected={selected} onSelect={select} prepareIndex={prepareIndex} arrived={arrived}/>
+ </Frame>
  {kind==='mail'&&<details className="s03-mx-note"><summary>補足：MXとは？</summary><p>MXはDNSにある「そのドメインへのメールを受け取るサーバ名」の記録です。MX自体はIPアドレスではありません。サーバ名を調べた後、そのIPアドレスを調べて配送します。この図では教科書に合わせ、その名前解決をまとめて示しています。 <a href="https://www.rfc-editor.org/rfc/rfc6950.html" target="_blank" rel="noreferrer">技術資料</a></p></details>}
  <p className="in-small">05-02の「隣へ尋ねて経路表を育てる」は仕組みを学ぶための模型です。ここでは経路が記録済みとして転送します。DNSの名前の記憶とルータの経路表は別です。図のHTTPS・SMTPの内容は学習用に見せています。</p></>;
 }
